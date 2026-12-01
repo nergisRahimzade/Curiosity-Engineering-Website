@@ -40,3 +40,4 @@ Both follow the same rules in [`AGENTS.md`](../AGENTS.md).
 | 2026-11-27 | `W3D1-FE` | Claude Code | Built the projects list and detail pages, reshaped the project data layer to the public schema fields, ran lint, build and Playwright/axe checks, wrote the handoff and PR description |
 | 2026-11-30 | `W3D1-BE` | Codex | Implemented projects routes, validation and Prisma public reads; publication/archive policy deferred; see backend handoff for checks |
 | 2026-11-30 | `W3D1-BE` review fixes | Codex | Scoped Home Suspense, memoized detail reads with React.cache, removed sample code and lockfile noise, tightened image paths, updated handoff and prepared PR text; lint/build passed; Azure connectivity blocked live role checks |
+| 2026-11-30 | `W3D2-BE` | Codex | Implemented membership/role management, private overview and dashboard APIs; multiple leads approved by Nergis; lint/build, validation and visitor checks passed; Azure checks blocked by connectivity |
