@@ -1,11 +1,14 @@
 // Home page (/). Added in W2D4-FE. Featured projects come from getPublicProjects()
 // (the same data layer as /projects); events are still placeholder data.
+// W3D1-BE: Stream only featured projects while the rest of Home renders immediately.
+import { Suspense } from "react";
+import { unstable_rethrow } from "next/navigation";
 import Link from "next/link";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
-import { getPublicProjects, isUsingSampleData } from "@/lib/projects";
+import { getPublicProjects } from "@/lib/projects";
 import { nextEvents } from "@/lib/sample-home";
 import { site } from "@/lib/site";
 
@@ -27,16 +30,7 @@ function formatEventTime(startsAt) {
   });
 }
 
-export default async function HomePage() {
-  // Same source as the /projects page. If it fails, hide the section
-  // instead of breaking the whole Home page.
-  let featured = [];
-  try {
-    featured = (await getPublicProjects()).slice(0, 3);
-  } catch (error) {
-    console.error(error);
-  }
-
+export default function HomePage() {
   return (
     <>
       {/* Hero: text only. "See projects" is the main action, Join sits next to it. */}
@@ -54,34 +48,18 @@ export default async function HomePage() {
           brings real events. */}
       <Container>
         <p className="rounded-md border border-line px-4 py-3 text-sm text-muted">
-          {isUsingSampleData
-            ? "Showing sample projects and events."
-            : "Showing sample events."}{" "}
-          Real ones will load from the club database once it is connected.
+          Showing sample events. Real events will load when the calendar is connected.
         </p>
       </Container>
 
       {/* Featured projects */}
-      {featured.length > 0 && (
+      <Suspense fallback={
         <Container as="section" className="py-12">
-          <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => (
-              <li key={p.id}>
-                {/* W3D1-FE: links to the project's page. The team line was
-                    removed (names are membership data; see projects.js). */}
-                <Card
-                  href={`/projects/${p.id}`}
-                  eyebrow={p.dateLabel || null}
-                  title={p.title}
-                >
-                  {p.summary}
-                </Card>
-              </li>
-            ))}
-          </ul>
+          <p role="status">Loading featured projects...</p>
         </Container>
-      )}
+      }>
+        <FeaturedProjects />
+      </Suspense>
 
       {/* Next three events. Each row opens the calendar for full details. */}
       <Container as="section" className="py-12">
@@ -109,5 +87,40 @@ export default async function HomePage() {
         </div>
       </Container>
     </>
+  );
+}
+
+// Keep the database wait inside the featured section's Suspense boundary.
+async function FeaturedProjects() {
+  // Same source as the /projects page. If it fails, hide the section
+  // instead of breaking the whole Home page.
+  let featured = [];
+  try {
+    featured = (await getPublicProjects()).slice(0, 3);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Project read failed:", error?.code ?? error?.name);
+  }
+
+  if (!featured.length) return null;
+  return (
+    <Container as="section" className="py-12">
+      <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
+      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {featured.map((p) => (
+          <li key={p.id}>
+            {/* W3D1-FE: links to the project's page. The team line was
+                removed (names are membership data; see projects.js). */}
+            <Card
+              href={`/projects/${p.id}`}
+              eyebrow={p.dateLabel || null}
+              title={p.title}
+            >
+              {p.summary}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </Container>
   );
 }

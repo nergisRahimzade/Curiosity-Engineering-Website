@@ -1,27 +1,8 @@
-// Project data for the public pages (/, /projects, /projects/[id]).
-// Added in setup; W3D1-FE reshaped it to the Prisma schema and added
-// getPublicProject(id) for the detail page.
-//
-// This is the ONE place that decides what "public project info" means.
-// Server components call these functions directly (the architecture lets
-// them read the database). When W3D1-BE adds GET /api/projects and
-// GET /api/projects/[id], those route handlers should call the same two
-// functions, so the page and the API can never disagree.
-//
-// TODO W3D1-BE: replace the sample-data lines in getPublicProjects() and
-// getPublicProject() with the Prisma queries written next to them, set
-// isUsingSampleData to false, and delete sample-projects.js. Let database
-// errors throw: the pages show an error state, never an empty list.
-
-import { cacheLife, cacheTag } from "next/cache";
-import { sampleProjects } from "@/lib/sample-projects";
-
-// The pages show a visible "sample projects" notice while this is true.
-export const isUsingSampleData = true;
-
-// Cache tag for project data. When the officer forms land (W3D5-FE), call
-// revalidateTag("projects") after a create or edit so pages update at once.
-export const PROJECTS_TAG = "projects";
+// W3D1-BE: Shared request-time public project reads from Azure PostgreSQL.
+import { cache } from "react";
+import { isSiteImagePath } from "@/lib/project-images";
+import { connection } from "next/server";
+import { prisma, databaseUrlMissing } from "@/lib/db";
 
 // Only these columns may leave the server for public pages. Members, leads,
 // overviews and the isPublic/archived flags are left out on purpose.
@@ -64,15 +45,14 @@ function toProject(row) {
     // Photos are skipped until W3D3 allows the Blob Storage host in
     // next.config.mjs; a remote URL next/image doesn't allow would crash
     // the page. Site paths ("/photos/x.jpg") work already.
-    imageUrl: row.imageUrl?.startsWith("/") ? row.imageUrl : null,
+    imageUrl: isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
     startDate,
     endDate,
     dateLabel: formatDateRange(startDate, endDate),
   };
 }
 
-// Prisma returns a Date for DATE columns; the sample rows use strings.
-// Either way, keep "YYYY-MM-DD" so <time dateTime> gets a valid value.
+// Keep Prisma DATE values as YYYY-MM-DD for the page and API.
 function toIsoDate(value) {
   if (!value) return null;
   const d = value instanceof Date ? value : new Date(value);
@@ -123,36 +103,17 @@ export function parseProjectId(value) {
   return id <= 2147483647 ? id : null;
 }
 
-// All public projects, newest first.
+// Uncached reads avoid stale public copies after visibility changes.
 export async function getPublicProjects() {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(PROJECTS_TAG);
-
-  // W3D1-BE: const rows = await prisma.project.findMany({
-  //   where: publicProjectWhere, select: publicProjectSelect,
-  //   orderBy: { startDate: "desc" },
-  // });
-  const rows = sampleProjects.filter(isPublicRow);
+  await connection();
+  if (databaseUrlMissing("getPublicProjects")) throw new Error("Database unavailable");
+  const rows = await prisma.project.findMany({ where: publicProjectWhere, select: publicProjectSelect });
   return rows.map(toProject).sort(byNewest);
 }
-
-// One public project by its number id, or null when it doesn't exist, is
-// private or is archived. Those cases look the same on purpose, so nobody
-// can tell a private project exists. Pass a number from parseProjectId().
-export async function getPublicProject(id) {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(PROJECTS_TAG);
-
-  // W3D1-BE: const row = await prisma.project.findFirst({
-  //   where: { id, ...publicProjectWhere }, select: publicProjectSelect,
-  // });
-  const row = sampleProjects.find((p) => p.id === id && isPublicRow(p));
+// Deduplicate metadata/page reads within a render, without caching across requests.
+export const getPublicProject = cache(async (id) => {
+  await connection();
+  if (databaseUrlMissing("getPublicProject")) throw new Error("Database unavailable");
+  const row = await prisma.project.findFirst({ where: { id, ...publicProjectWhere }, select: publicProjectSelect });
   return row ? toProject(row) : null;
-}
-
-function isPublicRow(row) {
-  return row.isPublic === publicProjectWhere.isPublic &&
-    row.archived === publicProjectWhere.archived;
-}
+});
