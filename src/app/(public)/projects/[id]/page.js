@@ -17,8 +17,7 @@ import {
   parseProjectId,
 } from "@/lib/projects";
 
-// Looks the project up once per request. Both functions below call it, and
-// getPublicProject() is cached, so the data is only read once.
+// W3D1-BE: Both metadata and content read current public project data.
 async function findProject(params) {
   const { id } = await params;
   const projectId = parseProjectId(id);

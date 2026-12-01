@@ -1,3 +1,5 @@
+// W3D1-BE: Preserve Next runtime signals and keep database errors out of logs.
+import { unstable_rethrow } from "next/navigation";
 // Projects grid for /projects. Added in setup; W3D1-FE links cards to
 // /projects/[id], uses h2 titles and shows only public fields.
 import Image from "next/image";
@@ -15,7 +17,8 @@ export default async function ProjectGrid() {
   try {
     projects = await getPublicProjects();
   } catch (error) {
-    console.error(error);
+    unstable_rethrow(error);
+    console.error("Project read failed:", error?.code ?? error?.name);
     return <ProjectsError />;
   }
 

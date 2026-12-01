@@ -1,3 +1,5 @@
+// W3D1-BE: Preserve Next runtime signals and keep database errors out of logs.
+import { unstable_rethrow } from "next/navigation";
 // Home page (/). Added in W2D4-FE. Featured projects come from getPublicProjects()
 // (the same data layer as /projects); events are still placeholder data.
 import Link from "next/link";
@@ -34,7 +36,8 @@ export default async function HomePage() {
   try {
     featured = (await getPublicProjects()).slice(0, 3);
   } catch (error) {
-    console.error(error);
+    unstable_rethrow(error);
+    console.error("Project read failed:", error?.code ?? error?.name);
   }
 
   return (
