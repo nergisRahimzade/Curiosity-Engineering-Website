@@ -33,7 +33,10 @@ export const publicProjectWhere = { isPublic: true, archived: false };
 
 // Every public page reads projects through toProject(), so the shape the
 // pages use stays the same whatever the database returns.
-function toProject(row) {
+// W3D2-FE: exported so the dashboard and overview editor (project-editor.js)
+// format the same fields the same way. It only reads the columns in
+// publicProjectSelect, so it never adds private data.
+export function toProject(row) {
   const startDate = toIsoDate(row.startDate);
   const endDate = toIsoDate(row.endDate);
   return {
