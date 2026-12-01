@@ -8,16 +8,14 @@ import Container from "@/components/Container";
 import BackToProjects from "@/components/projects/BackToProjects";
 import {
   ProjectStatus,
-  SampleDataNotice,
 } from "@/components/projects/ProjectGrid";
 import {
   formatMonth,
   getPublicProject,
-  isUsingSampleData,
   parseProjectId,
 } from "@/lib/projects";
 
-// W3D1-BE: Both metadata and content read current public project data.
+// W3D1-BE: React.cache shares this read between metadata and page in one render.
 async function findProject(params) {
   const { id } = await params;
   const projectId = parseProjectId(id);
@@ -42,8 +40,6 @@ export default async function ProjectPage({ params }) {
   return (
     <Container as="article" size="narrow" className="py-16">
       <BackToProjects />
-
-      {isUsingSampleData && <SampleDataNotice className="mt-6" />}
 
       <header className="mt-8">
         <h1 className="text-3xl font-semibold tracking-tight">

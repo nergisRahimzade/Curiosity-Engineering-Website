@@ -1,7 +1,8 @@
 // W3D1-BE: Shared request-time public project reads from Azure PostgreSQL.
+import { cache } from "react";
+import { isSiteImagePath } from "@/lib/project-images";
 import { connection } from "next/server";
 import { prisma, databaseUrlMissing } from "@/lib/db";
-export const isUsingSampleData = false;
 
 // Only these columns may leave the server for public pages. Members, leads,
 // overviews and the isPublic/archived flags are left out on purpose.
@@ -44,15 +45,14 @@ function toProject(row) {
     // Photos are skipped until W3D3 allows the Blob Storage host in
     // next.config.mjs; a remote URL next/image doesn't allow would crash
     // the page. Site paths ("/photos/x.jpg") work already.
-    imageUrl: row.imageUrl?.startsWith("/") ? row.imageUrl : null,
+    imageUrl: isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
     startDate,
     endDate,
     dateLabel: formatDateRange(startDate, endDate),
   };
 }
 
-// Prisma returns a Date for DATE columns; the sample rows use strings.
-// Either way, keep "YYYY-MM-DD" so <time dateTime> gets a valid value.
+// Keep Prisma DATE values as YYYY-MM-DD for the page and API.
 function toIsoDate(value) {
   if (!value) return null;
   const d = value instanceof Date ? value : new Date(value);
@@ -110,9 +110,10 @@ export async function getPublicProjects() {
   const rows = await prisma.project.findMany({ where: publicProjectWhere, select: publicProjectSelect });
   return rows.map(toProject).sort(byNewest);
 }
-export async function getPublicProject(id) {
+// Deduplicate metadata/page reads within a render, without caching across requests.
+export const getPublicProject = cache(async (id) => {
   await connection();
   if (databaseUrlMissing("getPublicProject")) throw new Error("Database unavailable");
   const row = await prisma.project.findFirst({ where: { id, ...publicProjectWhere }, select: publicProjectSelect });
   return row ? toProject(row) : null;
-}
+});

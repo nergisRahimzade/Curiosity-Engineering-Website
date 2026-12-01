@@ -1,12 +1,12 @@
-// W3D1-BE: Preserve Next runtime signals and keep database errors out of logs.
-import { unstable_rethrow } from "next/navigation";
 // Projects grid for /projects. Added in setup; W3D1-FE links cards to
 // /projects/[id], uses h2 titles and shows only public fields.
+// W3D1-BE: Preserve runtime signals and log safe database error details.
+import { unstable_rethrow } from "next/navigation";
 import Image from "next/image";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
-import { getPublicProjects, isUsingSampleData } from "@/lib/projects";
+import { getPublicProjects } from "@/lib/projects";
 
 const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
@@ -30,7 +30,6 @@ export default async function ProjectGrid() {
 
   return (
     <>
-      {isUsingSampleData && <SampleDataNotice />}
       <ul className={gridClass}>
         {projects.map((p, i) => (
           <li key={p.id}>
@@ -120,18 +119,6 @@ function ProjectsError() {
         Try again
       </Button>
     </div>
-  );
-}
-
-// Visible on purpose, so nobody mistakes sample data for real projects.
-// Shown on the list and detail pages while isUsingSampleData is true; it
-// disappears by itself when W3D1-BE switches projects.js to the database.
-export function SampleDataNotice({ className = "mb-6" }) {
-  return (
-    <p className={`rounded-md border border-line px-4 py-3 text-sm text-muted ${className}`}>
-      Showing sample projects. Real projects will load from the club
-      database once it is connected.
-    </p>
   );
 }
 

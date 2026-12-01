@@ -1,12 +1,13 @@
 // W3D1-BE: Shared project request validation and safe API errors.
 import { z } from "zod";
+import { isSiteImagePath } from "./project-images.js";
 
 const date = z.iso.date().nullable();
 const fields = z.object({
   title: z.string().trim().min(1).max(200),
   summary: z.string().trim().min(1).max(10000),
   status: z.string().trim().min(1).max(100),
-  imageUrl: z.string().max(2048).refine((value) => /^\/(?!\/)/.test(value), "Use a site-relative image path.").nullable().optional(),
+  imageUrl: z.string().max(2048).refine(isSiteImagePath, "Use a site-relative image path.").nullable().optional(),
   startDate: date.optional(),
   endDate: date.optional(),
 }).strict();
