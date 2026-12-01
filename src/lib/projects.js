@@ -45,10 +45,9 @@ export function toProject(row) {
     summary: row.summary ?? "",
     status: row.status ?? "",
     statusLabel: formatStatus(row.status),
-    // Photos are skipped until W3D3 allows the Blob Storage host in
-    // next.config.mjs; a remote URL next/image doesn't allow would crash
-    // the page. Site paths ("/photos/x.jpg") work already.
-    imageUrl: isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
+    // W3D3-BE: Stored blob locations are served through visibility-checked routes.
+    // Existing site-relative photos continue to work.
+    imageUrl: row.imageUrl?.startsWith("https://") ? `/api/projects/${row.id}/image` : isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
     startDate,
     endDate,
     dateLabel: formatDateRange(startDate, endDate),
