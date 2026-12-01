@@ -1,9 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // W3D3-BE: Azure credentials use native Node tools; do not bundle their OS lookups.
+  serverExternalPackages: ["@azure/identity", "@azure/storage-blob"],
   images: {
-    // Project photos will live in Azure Blob Storage (W3D3-BE). next/image
-    // only loads remote images from hosts listed here, so add the storage
-    // account's host (<account>.blob.core.windows.net) in that task.
+    // W3D3-BE: Photos are served through app routes from private Blob Storage.
+    // No remote image hosts are needed.
     remotePatterns: [],
   },
   experimental: {
