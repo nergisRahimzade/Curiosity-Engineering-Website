@@ -60,6 +60,7 @@ export default async function ProjectPage({ params }) {
           {/* The schema has no alt-text column yet, so the alt names the
               project. Ask backend for one when uploads land (W3D3). */}
           <Image
+            unoptimized // W3D3-BE: delivery checks visibility on every request.
             src={project.imageUrl}
             alt={`Photo of the ${project.title} project`}
             width={1200}

@@ -55,6 +55,7 @@ function ProjectCard({ project: p, showMedia, priority }) {
           // alt="" because the card title right below already names the
           // project; repeating it would make screen readers say it twice.
           <Image
+            unoptimized // W3D3-BE: delivery checks visibility on every request.
             src={p.imageUrl}
             alt=""
             width={800}
