@@ -3,7 +3,7 @@
 
 **Branch:** `W3D2-FE` (from `main` @ `6b85109`, which includes W3D1-FE #22, W3D1-BE #23, W3D2-BE #24)
 **Plan task:** "Dashboard "Projects I lead" section; project edit and private overview pages"
-**Status:** Done, uncommitted for Coby's review. Lint and build pass. Checked against a throwaway
+**Status:** Done. Review fixes applied (see "Review fixes"). Lint and build pass. Checked against a throwaway
 local PostgreSQL with the real APIs and permission helpers. **Not checked against Azure** (no `.env`).
 
 ## What's done
@@ -15,8 +15,8 @@ local PostgreSQL with the real APIs and permission helpers. **Not checked agains
     archived ones excluded. Being an officer adds nothing. Unpublished projects are included and
     marked **Not published**; public ones say **Published**. Each card has an
     "Edit project" button (screen readers hear "Edit project: <title>").
-  - Non-leads get no "Projects I lead" heading (the plan shows it only to leads), just one line
-    saying projects appear when an officer makes them a lead.
+  - Non-leads see no "Projects I lead" section and no "you lead nothing" note: the plan shows
+    the section only to leads (review fix).
   - Tasks, RSVPs and "My projects" are **not** built (later tasks).
   - `error.js`: "Your dashboard couldn't load" + Try again. A database failure never looks like
     "you lead nothing".
@@ -30,8 +30,8 @@ local PostgreSQL with the real APIs and permission helpers. **Not checked agains
   - Tab title and metadata are always "Edit project", `noindex, nofollow`: a private project's
     name never reaches `<title>` or history.
   - `ProjectInfoForm.js`: title, summary, status, start and end dates →
-    `PATCH /api/projects/[id]` (W3D1-BE). Browser check reuses `updateProjectSchema` and
-    `projectDatesSchema` from `src/lib/project-api.js`.
+    `PATCH /api/projects/[id]` (W3D1-BE). Browser check reuses `updateProjectSchema` from
+    `src/lib/project-api.js`. The end-after-start rule is left to the API (see "Review fixes").
   - `OverviewForm.js`: goals, plan, budget notes, risks → `PATCH /api/projects/[id]/overview`
     (W3D2-BE). Empty (or only spaces) is sent as `null`, the API's "clear".
   - `error.js`: "This project couldn't load" + Try again.
@@ -41,10 +41,17 @@ local PostgreSQL with the real APIs and permission helpers. **Not checked agains
   database error throws to `error.js`.
 - **`src/components/projects/SaveForm.js`** (new, client): `useSaveForm`, `FormProblem`, `SaveBar`,
   shared by both forms.
+- **`src/components/projects/ProjectGrid.js`:** new `PublishedBadge` next to `ProjectStatus`,
+  used by the dashboard and the editor (review fix: it was written twice).
 - **`src/lib/projects.js`:** `toProject()` is now exported (comment added) so the dashboard formats
   dates and status like the public pages. No other change.
 
 ### How the forms behave
+
+- Both `<form>`s have `method="post"`. If Save is pressed before the page's JavaScript loads, the
+  browser submits the form itself; the default GET would put goals, plan, budget notes and risks in
+  the URL (history, server logs). A POST keeps them in the body; the server just returns the edit
+  page and saves nothing. Once JavaScript runs, the form sends its PATCH instead.
 
 - Only **changed** fields are sent, so a save never overwrites someone else's edit to a field you
   didn't touch. Nothing changed → "No changes to save." and no request.
@@ -63,6 +70,18 @@ local PostgreSQL with the real APIs and permission helpers. **Not checked agains
   message, and near 10,000 characters the overview hint shows a running count.
 - **Half-typed dates:** a date box with "03/__/2026" reads as `""` in browsers, which would clear the
   saved date. The form checks `validity.badInput` and asks you to finish or clear it.
+
+## Review fixes (after the first review, 2026-12-01)
+
+Reviewed by Coby with help from Claude Code and Codex.
+
+- **Private overview could end up in the URL** → `method="post"` on both forms (above).
+- **Stale dates could block a valid save:** the browser compared the dates from page load, so if
+  another lead moved the end date meanwhile, changing only the start date was refused in the
+  browser though the API would accept it. The browser `projectDatesSchema` check is gone; the API
+  compares against the saved dates and its 400 shows on End date.
+- **Non-leads saw "You don't lead any projects…"** → removed, per the plan.
+- **Published badge written twice** → shared `PublishedBadge` in `ProjectGrid.js`.
 
 ## Setup
 
@@ -137,15 +156,22 @@ Run on 2026-12-01.
     none either.
   - A valid token for a **deleted user** passes the proxy, and the pages themselves redirect to
     `/login`. A **member holding an officer-role token** gets "can't edit" (role read from DB).
-- **Browser (Playwright + Chrome, axe-core WCAG 2.0/2.1 A+AA + best practice): 68/68**, plus the
+- **Browser (Playwright + Chrome, axe-core WCAG 2.0/2.1 A+AA + best practice): 75/75** after the
+  review fixes (68/68 before them), plus the
   database-down run below. Lines marked [MOCKED] replace the API reply in the browser; everything
   else hit the real API and database.
   - Real login form → navbar shows Dashboard → dashboard → "Edit project: …" → editor.
   - Real saves persisted and were read back from the database: status trimmed (`"  paused  "` →
     `paused`), overview goals trimmed, plan and risks cleared to `NULL`; officer saving a project
     they don't lead; the public `/projects/1` page showed a lead's status change immediately.
-  - No changes → no request. Validation: empty title + end before start (focus on Title, no
-    request); half-typed date; 10,001-character paste kept whole, error shown, no request.
+  - No changes → no request. Validation: empty title (focus on Title, no request); half-typed
+    date; 10,001-character paste kept whole, error shown, no request.
+  - **Real API 400:** end before start → message on End date, focus there, database unchanged.
+  - **Stale dates:** end date moved in the database after the page loaded; changing only the start
+    date to a day after the page's old end date saved (real), and the newer end date was kept.
+  - **Before JavaScript loads** (app bundles blocked): both forms are `method="post"`; Save sends a
+    POST to the page URL with no query string, the private text never appears in the URL, the
+    server answers 200 with the edit page and saves nothing, and its log doesn't print the body.
   - Duplicate submission: 3 clicks + Enter during a slowed request → **1** PATCH.
   - [MOCKED] network failure → message focused, values kept → Save again succeeded (real).
   - [MOCKED] 500 / 403 / 404 / 401 replies → right message, values kept; 401 offers Log in again.

@@ -7,11 +7,10 @@
 // projects they really lead. Being an officer doesn't add projects here.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
-import { ProjectStatus } from "@/components/projects/ProjectGrid";
+import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid";
 import { getProjectsILead } from "@/lib/project-editor";
 
 export const metadata = {
@@ -45,15 +44,9 @@ async function DashboardContent() {
         projects, tasks and RSVPs will show here in a later update.
       </p>
 
-      {projects.length > 0 ? (
-        <LeadProjects projects={projects} />
-      ) : (
-        // The plan shows "Projects I lead" only to project leads.
-        <p className="mt-10 max-w-xl text-sm text-muted">
-          You don&apos;t lead any projects right now. When an officer makes you a
-          project lead, the project shows up here so you can edit it.
-        </p>
-      )}
+      {/* The plan shows "Projects I lead" only to project leads, so
+          everyone else sees nothing here (no "you lead nothing" note). */}
+      {projects.length > 0 && <LeadProjects projects={projects} />}
     </>
   );
 }
@@ -90,11 +83,7 @@ function LeadProjects({ projects }) {
             >
               <div className="flex flex-wrap gap-2">
                 {project.statusLabel && <ProjectStatus label={project.statusLabel} />}
-                {project.isPublic ? (
-                  <Badge tone="success">Published</Badge>
-                ) : (
-                  <Badge>Not published</Badge>
-                )}
+                <PublishedBadge isPublic={project.isPublic} />
               </div>
               {project.summary && <p className="mt-3 line-clamp-3">{project.summary}</p>}
             </Card>

@@ -85,7 +85,12 @@ export default function OverviewForm({ projectId, overview }) {
   const { values, errors, saving } = form;
 
   return (
-    <form onSubmit={form.handleSubmit} noValidate className="mt-6 space-y-6">
+    // method="post": if Save is pressed before the page's JavaScript has
+    // loaded, the browser submits the form itself. The default (GET) would put
+    // every field in the URL, and so in browser history and server logs.
+    // A POST keeps the text in the request body. Once the JavaScript runs,
+    // handleSubmit stops that and sends the PATCH instead.
+    <form method="post" onSubmit={form.handleSubmit} noValidate className="mt-6 space-y-6">
       <FormProblem problem={form.problem} problemRef={form.problemRef} />
 
       {FIELDS.map((name) => (

@@ -13,10 +13,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
-import { ProjectStatus } from "@/components/projects/ProjectGrid";
+import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid";
 import { getProjectForEditing } from "@/lib/project-editor";
 import { parseProjectId } from "@/lib/projects";
 import OverviewForm from "./OverviewForm";
@@ -104,10 +103,6 @@ async function Editor({ params }) {
       </section>
     </>
   );
-}
-
-function PublishedBadge({ isPublic }) {
-  return isPublic ? <Badge tone="success">Published</Badge> : <Badge>Not published</Badge>;
 }
 
 // Denied and missing say nothing about the project itself, not even its name.

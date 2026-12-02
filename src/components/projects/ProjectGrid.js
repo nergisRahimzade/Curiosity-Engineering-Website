@@ -79,6 +79,13 @@ function ProjectCard({ project: p, showMedia, priority }) {
 
 // The status as a text label ("Active", "Completed"), never colour alone.
 // Status is free text for now, so every value gets the neutral tone.
+// W3D2-FE: whether a project is published, for leads and officers only
+// (the dashboard and the overview editor). Public pages never show it:
+// everything they list is published.
+export function PublishedBadge({ isPublic }) {
+  return isPublic ? <Badge tone="success">Published</Badge> : <Badge>Not published</Badge>;
+}
+
 export function ProjectStatus({ label, className = "" }) {
   return (
     <Badge className={className}>

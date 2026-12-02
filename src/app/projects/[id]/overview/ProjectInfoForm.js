@@ -2,8 +2,13 @@
 
 // W3D2-FE: The "Public information" form on /projects/[id]/overview.
 // Saves through PATCH /api/projects/[id] (W3D1-BE), which allows officers and
-// this project's lead. The browser check reuses the API's own Zod schemas
-// from src/lib/project-api.js, so both sides apply the same rules.
+// this project's lead. The browser check reuses the API's own Zod schema
+// (updateProjectSchema in src/lib/project-api.js), so both sides apply the
+// same rules to each field.
+//
+// The "end date on or after start date" rule is left to the API on purpose:
+// it compares against the dates saved right now, which may have changed since
+// this page loaded (another lead's edit). Its 400 reply shows on End date.
 //
 // Not here on purpose: the photo (uploads are W3D3) and publishing/archiving
 // (the API rejects isPublic and archived until the club decides who may
@@ -11,7 +16,7 @@
 
 import FormField from "@/components/FormField";
 import { FormProblem, SaveBar, issuesToFieldErrors, useSaveForm } from "@/components/projects/SaveForm";
-import { projectDatesSchema, updateProjectSchema } from "@/lib/project-api";
+import { updateProjectSchema } from "@/lib/project-api";
 
 const FIELDS = ["title", "summary", "status", "startDate", "endDate"];
 const LABELS = {
@@ -37,7 +42,7 @@ function toBody(values, changed) {
   return body;
 }
 
-function check(values, body, fieldRefs) {
+function check(_values, body, fieldRefs) {
   // A half-typed date ("03/__/2026") reads as "" in browsers, which would
   // quietly clear the saved date. badInput tells the two apart.
   const errors = {};
@@ -50,15 +55,6 @@ function check(values, body, fieldRefs) {
   const fieldCheck = updateProjectSchema.safeParse(body);
   if (!fieldCheck.success) {
     Object.assign(errors, { ...issuesToFieldErrors(fieldCheck.error.issues, LABELS), ...errors });
-  }
-
-  // The API compares the dates after merging with the saved ones; so do we.
-  const dateCheck = projectDatesSchema.safeParse({
-    startDate: values.startDate || null,
-    endDate: values.endDate || null,
-  });
-  if (!dateCheck.success) {
-    Object.assign(errors, { ...issuesToFieldErrors(dateCheck.error.issues, LABELS), ...errors });
   }
   return errors;
 }
@@ -107,7 +103,12 @@ export default function ProjectInfoForm({ project }) {
 
   return (
     // noValidate: our own messages replace the browser's pop-up bubbles.
-    <form onSubmit={form.handleSubmit} noValidate className="mt-6 space-y-6">
+    // method="post": if Save is pressed before the page's JavaScript has
+    // loaded, the browser submits the form itself. The default (GET) would put
+    // every field in the URL, and so in browser history and server logs.
+    // A POST keeps the text in the request body. Once the JavaScript runs,
+    // handleSubmit stops that and sends the PATCH instead.
+    <form method="post" onSubmit={form.handleSubmit} noValidate className="mt-6 space-y-6">
       <FormProblem problem={form.problem} problemRef={form.problemRef} />
 
       {/* No maxLength: it silently cuts pasted text. The 200-character limit
