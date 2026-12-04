@@ -150,11 +150,11 @@ async function seedSampleAccounts() {
     console.log("Skipping the sample lead and member accounts (set SEED_SAMPLE_PASSWORD in .env to add them).");
     return {};
   }
-  if (password.length < 12) throw new SetupError("SEED_SAMPLE_PASSWORD must be at least 12 characters.");
-
   const account = async (name, email) => {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return existing;
+    // Checked only when an account is really created: reusing one needs no password.
+    if (password.length < 12) throw new SetupError("SEED_SAMPLE_PASSWORD must be at least 12 characters.");
     return prisma.user.create({
       // role "member": the lead is a lead only inside one project (project_members),
       // which is how the plan lets a regular member lead a project.
