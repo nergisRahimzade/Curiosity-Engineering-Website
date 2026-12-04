@@ -217,7 +217,7 @@ async function seedSampleData(officer, accounts = {}) {
   );
 
   // W3D5-BE: more projects, so the projects page shows a realistic mix.
-  await findOrCreate(
+  const solar = await findOrCreate(
     prisma.project,
     { title: sample("Solar Phone Charger") },
     {
@@ -356,13 +356,12 @@ async function seedSampleData(officer, accounts = {}) {
     { title: "Finals Week Study Night", type: "general_meeting", startsAt: "2026-12-09T18:00:00-08:00", endsAt: "2026-12-09T20:30:00-08:00", location: "Library, Group Study Room 3" },
     // A private project's meeting: shows on the calendar without the project's name.
     { title: "Website Sprint Review", type: "project_meeting", startsAt: "2026-12-11T20:00:00-08:00", endsAt: "2026-12-11T21:00:00-08:00", location: "Online", projectId: website.id },
-    { title: "Solar Charger Build Session", type: "project_meeting", startsAt: "2027-01-13T16:00:00-08:00", endsAt: "2027-01-13T18:00:00-08:00", location: "Makerspace" },
+    { title: "Solar Charger Build Session", type: "project_meeting", startsAt: "2027-01-13T16:00:00-08:00", endsAt: "2027-01-13T18:00:00-08:00", location: "Makerspace", projectId: solar.id },
     { title: "Spring Kickoff Meeting", type: "general_meeting", startsAt: "2027-01-20T18:00:00-08:00", endsAt: "2027-01-20T19:30:00-08:00", location: "Engineering Building, Room 101" },
     // Runs across a month boundary (Jan 31 to Feb 1), so the calendar shows it in both months.
     { title: "Hardware Hackathon", type: "competition", startsAt: "2027-01-31T10:00:00-08:00", endsAt: "2027-02-01T16:00:00-08:00", location: "Student Union Ballroom" },
     { title: "Women in Engineering Panel", type: "conference", startsAt: "2027-03-05T12:00:00-08:00", endsAt: "2027-03-05T13:30:00-08:00", location: "Online" },
   ];
-  const solar = await prisma.project.findFirst({ where: { title: sample("Solar Phone Charger") } });
   for (const event of moreEvents) {
     const title = sample(event.title);
     await findOrCreate(prisma.event, { title }, {
@@ -370,7 +369,6 @@ async function seedSampleData(officer, accounts = {}) {
       title,
       startsAt: new Date(event.startsAt),
       endsAt: new Date(event.endsAt),
-      projectId: event.title === "Solar Charger Build Session" ? solar.id : event.projectId,
     });
   }
 
