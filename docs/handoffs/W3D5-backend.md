@@ -76,8 +76,8 @@ check stops before storage), and logout (it only clears the cookie).
 ## Things the next person should know
 
 - Every sample title ends in `(sample)`, as in W1D5. The check script finds its data by those titles.
-- Re-running the seed doesn't update rows that already exist. To get the new sample data on an
-  older dev database, the new rows are simply added; the old ones are left as they were.
+- Re-running the seed on an older dev database adds only the new sample rows. Rows that already
+  exist are left exactly as they are (the seed never updates them).
 
 ## Verification
 
