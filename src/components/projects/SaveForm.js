@@ -224,7 +224,8 @@ export function useSaveForm({ fields, labels, initial, url, toBody, check, readS
 
 // The failure message above a form. A login link is offered when the session
 // ended; it opens in a new tab so the unsaved text on this page survives.
-export function FormProblem({ problem, problemRef }) {
+// W3D3-FE: retryVerb lets the photo uploader say "upload" instead of "save".
+export function FormProblem({ problem, problemRef, retryVerb = "save" }) {
   if (!problem) return null;
   return (
     <div
@@ -243,7 +244,7 @@ export function FormProblem({ problem, problemRef }) {
           >
             Log in again<span className="sr-only"> (opens in new tab)</span>
           </Link>
-          , then come back to this tab and save.
+          , then come back to this tab and {retryVerb}.
         </p>
       )}
     </div>
