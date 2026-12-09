@@ -1,6 +1,6 @@
 # Handoff — W3D5-BE Backend: Realistic seed data and role checks
 
-**Branch:** `W3D5-BE` (from `W3D4-BE`, because the checks cover the events API)
+**Branch:** `W3D5-BE` (from `main` @ `4f652b2`, after W3D4-BE was merged)
 **Plan task:** "\* Seed realistic projects, events and activities; test every route as visitor, member, lead and officer"
 **Status:** Done
 
@@ -64,6 +64,9 @@ checks matched the plan.
 
 Not covered here: real photo uploads to Azure Blob Storage (needs the storage account; the
 check stops before storage), and logout (it only clears the cookie).
+
+This also covers what the W3D4-BE handoff left pending: the signed-in role checks for the
+events API (member and lead get `403` on writes, the officer can create, edit and delete).
 
 ## Decisions to check with the team
 
