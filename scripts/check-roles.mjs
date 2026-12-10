@@ -1,0 +1,192 @@
+// W3D5-BE: checks every API route as a visitor, a member, a project lead and an officer,
+// and prints a table of what each role got back compared to what the plan allows.
+//
+// It's a script, not a test suite (the team hasn't picked a test runner yet). Run it
+// against your LOCAL dev server and dev database, after seeding the sample data:
+//
+//   npx prisma db seed            # with SEED_SAMPLE_DATA=true and SEED_SAMPLE_PASSWORD set
+//   npm run dev                   # in one terminal
+//   node scripts/check-roles.mjs  # in another
+//
+// It logs in with the officer and sample accounts from .env. The only data it saves is
+// one temporary event, which it deletes again. Other writes send an empty body, so they
+// stop at validation. It refuses to run against anything but localhost.
+
+import "dotenv/config";
+
+const BASE = (process.env.CHECK_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const host = new URL(BASE).hostname;
+if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) {
+  console.error(`Refusing to run against ${host}: this script logs in and changes data, so it only runs on localhost.`);
+  process.exit(1);
+}
+
+// --- Logging in ---------------------------------------------------------------
+
+const ROLES = ["visitor", "member", "lead", "officer"];
+const accounts = {
+  member: { email: "sample.member@example.com", password: process.env.SEED_SAMPLE_PASSWORD },
+  lead: { email: "sample.lead@example.com", password: process.env.SEED_SAMPLE_PASSWORD },
+  officer: { email: process.env.SEED_OFFICER_EMAIL, password: process.env.SEED_OFFICER_PASSWORD },
+};
+
+// Logs in and returns the session cookie ("name=value"), so later requests are made as that person.
+async function login(role) {
+  const { email, password } = accounts[role];
+  if (!email || !password) {
+    throw new Error(`Missing login for ${role}: set SEED_OFFICER_EMAIL/SEED_OFFICER_PASSWORD and SEED_SAMPLE_PASSWORD in .env.`);
+  }
+  const res = await fetch(`${BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).find(Boolean);
+  if (res.status !== 200 || !cookie) {
+    throw new Error(`Login as ${role} (${email}) failed with ${res.status}. Did you seed the sample accounts?`);
+  }
+  return cookie;
+}
+
+// One request as one role. Returns { status, body }.
+async function call(cookie, method, path, body) {
+  const headers = {};
+  if (cookie) headers.Cookie = cookie;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${BASE}${path}`, {
+    method, headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: "manual",
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch { /* not JSON, e.g. an image */ }
+  return { status: res.status, body: json };
+}
+
+// --- The checks -----------------------------------------------------------------
+
+// Each check lists the status every role should get, in ROLES order:
+// [visitor, member, lead, officer]. A body of {} on a write is on purpose: a 400 then
+// proves the role got past the permission check without saving anything.
+function checks(ids) {
+  const { publicProject, ledProject, privateProject, missingProject, activity, event } = ids;
+  const newEvent = {
+    title: "Route check event (temporary)", type: "general_meeting",
+    startsAt: "2027-06-01T18:00:00-07:00", endsAt: "2027-06-01T19:00:00-07:00",
+  };
+  return [
+    // Auth
+    { name: "Register with an empty body", method: "POST", path: "/api/auth/register", body: {}, expect: [400, 400, 400, 400] },
+    { name: "Login with a wrong password", method: "POST", path: "/api/auth/login", body: { email: accounts.member.email, password: "wrong-password-123" }, expect: [401, 401, 401, 401] },
+    { name: "Who am I", method: "GET", path: "/api/auth/me", expect: [401, 200, 200, 200] },
+    { name: "My projects (dashboard)", method: "GET", path: "/api/me/projects", expect: [401, 200, 200, 200] },
+
+    // Projects
+    { name: "List public projects", method: "GET", path: "/api/projects", expect: [200, 200, 200, 200] },
+    { name: "Get a public project", method: "GET", path: `/api/projects/${publicProject}`, expect: [200, 200, 200, 200] },
+    { name: "Get a private project", method: "GET", path: `/api/projects/${privateProject}`, expect: [404, 404, 404, 404] },
+    { name: "Get a project that doesn't exist", method: "GET", path: `/api/projects/${missingProject}`, expect: [404, 404, 404, 404] },
+    { name: "Create a project (empty body)", method: "POST", path: "/api/projects", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Edit the lead's project (empty body)", method: "PATCH", path: `/api/projects/${ledProject}`, body: {}, expect: [401, 403, 400, 400] },
+    { name: "Edit a project the lead doesn't lead", method: "PATCH", path: `/api/projects/${publicProject}`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Read the lead's private overview", method: "GET", path: `/api/projects/${ledProject}/overview`, expect: [401, 403, 200, 200] },
+    { name: "Save the lead's overview (empty body)", method: "PATCH", path: `/api/projects/${ledProject}/overview`, body: {}, expect: [401, 403, 400, 400] },
+    { name: "List project members", method: "GET", path: `/api/projects/${ledProject}/members`, expect: [401, 403, 403, 200] },
+    { name: "Add a project member (empty body)", method: "POST", path: `/api/projects/${ledProject}/members`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Change a project role (empty body)", method: "PATCH", path: `/api/projects/${ledProject}/members/1`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Upload a project photo (no file)", method: "POST", path: `/api/projects/${ledProject}/image`, expect: [401, 403, 400, 400] },
+    { name: "Private project's photo", method: "GET", path: `/api/projects/${privateProject}/image`, expect: [401, 403, 403, 404] },
+
+    // Activities
+    { name: "List activities", method: "GET", path: "/api/activities", expect: [200, 200, 200, 200] },
+    { name: "Get an activity", method: "GET", path: `/api/activities/${activity}`, expect: [200, 200, 200, 200] },
+    { name: "Create an activity (empty body)", method: "POST", path: "/api/activities", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Edit an activity (empty body)", method: "PATCH", path: `/api/activities/${activity}`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Upload an activity photo (no file)", method: "POST", path: `/api/activities/${activity}/image`, expect: [401, 403, 403, 400] },
+
+    // Events (W3D4-BE)
+    { name: "List events", method: "GET", path: "/api/events", expect: [200, 200, 200, 200] },
+    { name: "List events in January 2027", method: "GET", path: "/api/events?from=2027-01-01T00:00:00-08:00&to=2027-02-01T00:00:00-08:00", expect: [200, 200, 200, 200] },
+    { name: "Get an event", method: "GET", path: `/api/events/${event}`, expect: [200, 200, 200, 200] },
+    { name: "Create an event (empty body)", method: "POST", path: "/api/events", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Edit an event (empty body)", method: "PATCH", path: `/api/events/${event}`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Delete a missing event", method: "DELETE", path: "/api/events/2147483647", expect: [401, 403, 403, 404] },
+    // Officer-only round trip: create, edit and delete one real event, so nothing is left behind.
+    { name: "Create, edit and delete an event", officerRoundTrip: newEvent, expect: [null, null, null, "ok"] },
+  ];
+}
+
+// Finds the ids the checks need from the seeded sample data, through the API itself.
+async function findIds(cookies) {
+  const titled = (rows, text) => rows.find((row) => row.title === `${text} (sample)`)?.id;
+  const projects = (await call(null, "GET", "/api/projects")).body?.projects ?? [];
+  const mine = (await call(cookies.lead, "GET", "/api/me/projects")).body?.projects ?? [];
+  const memberOf = (await call(cookies.member, "GET", "/api/me/projects")).body?.projects ?? [];
+  const activities = (await call(null, "GET", "/api/activities")).body?.activities ?? [];
+  const events = (await call(null, "GET", "/api/events")).body?.events ?? [];
+  const ids = {
+    publicProject: titled(projects, "Line-Following Robot"),
+    ledProject: mine.find((p) => p.projectRole === "lead")?.id,
+    // The member is on the private website project, so it shows on their dashboard.
+    privateProject: titled(memberOf, "Club Website"),
+    activity: titled(activities, "Soldering Workshop"),
+    event: titled(events, "Spring Kickoff Meeting"),
+  };
+  // The largest id an Int can hold: no real project has it. (The archived sample project
+  // can't be looked up here, because the API hides it everywhere; that's the point.)
+  ids.missingProject = 2147483647;
+  const missing = Object.entries(ids).filter(([, id]) => !id).map(([key]) => key);
+  if (missing.length) throw new Error(`Couldn't find seeded data for: ${missing.join(", ")}. Run the seed with SEED_SAMPLE_DATA=true first.`);
+  return ids;
+}
+
+// Create → edit → delete as the officer, and check the other roles can't touch the new event.
+async function eventRoundTrip(cookies, data) {
+  const created = await call(cookies.officer, "POST", "/api/events", data);
+  if (created.status !== 201) return `create gave ${created.status}`;
+  const id = created.body.event.id;
+  try {
+    for (const role of ["visitor", "member", "lead"]) {
+      const res = await call(cookies[role], "DELETE", `/api/events/${id}`);
+      if (res.status !== (role === "visitor" ? 401 : 403)) return `${role} delete gave ${res.status}`;
+    }
+    const edited = await call(cookies.officer, "PATCH", `/api/events/${id}`, { location: "Room 204" });
+    if (edited.status !== 200 || edited.body.event.location !== "Room 204") return `edit gave ${edited.status}`;
+    return "ok";
+  } finally {
+    // Always clean up, even if a step above failed.
+    const deleted = await call(cookies.officer, "DELETE", `/api/events/${id}`);
+    if (deleted.status !== 204) console.error(`Couldn't delete the temporary event ${id} (status ${deleted.status}). Delete it by hand.`);
+  }
+}
+
+// --- Run ------------------------------------------------------------------------
+
+async function main() {
+  const cookies = { visitor: null };
+  for (const role of ["member", "lead", "officer"]) cookies[role] = await login(role);
+  const list = checks(await findIds(cookies));
+
+  let failed = 0;
+  const rows = [];
+  for (const check of list) {
+    const got = [];
+    for (const [i, role] of ROLES.entries()) {
+      if (check.expect[i] === null) { got.push("—"); continue; }
+      const result = check.officerRoundTrip
+        ? await eventRoundTrip(cookies, check.officerRoundTrip)
+        : (await call(cookies[role], check.method, check.path, check.body)).status;
+      const ok = result === check.expect[i];
+      if (!ok) failed += 1;
+      got.push(ok ? String(result) : `${result}≠${check.expect[i]}`);
+    }
+    rows.push({ check: check.name, visitor: got[0], member: got[1], lead: got[2], officer: got[3] });
+  }
+  console.table(rows);
+  console.log(failed ? `${failed} result(s) differ from the plan (shown as got≠expected).` : "Every role got what the plan allows.");
+  process.exitCode = failed ? 1 : 0;
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

@@ -1,5 +1,8 @@
 // W1D5-BE: seed script. Fills the database with the first officer account and,
 // only when SEED_SAMPLE_DATA=true, some sample data so pages have something to show.
+// W3D5-BE: more realistic projects, events and activities, plus a sample project
+// lead and member account (when SEED_SAMPLE_PASSWORD is set) so every role can be
+// tested, for example with scripts/check-roles.mjs.
 //
 // Run it with:  npx prisma db seed
 // (prisma.config.ts tells Prisma to run this file.)
@@ -133,7 +136,47 @@ async function findOrCreate(model, where, data) {
   return existing ?? model.create({ data });
 }
 
-async function seedSampleData(officer) {
+// W3D5-BE: two sample accounts so pages and routes can be tried as a project lead
+// and as a plain member, not only as the officer. Their emails use example.com,
+// a domain reserved for examples, so they can never be a real student's address.
+// The password comes from .env (never from this file); without it the accounts
+// are skipped. An existing account is reused as it is: its password isn't changed.
+const SAMPLE_LEAD_EMAIL = "sample.lead@example.com";
+const SAMPLE_MEMBER_EMAIL = "sample.member@example.com";
+
+async function seedSampleAccounts() {
+  const password = process.env.SEED_SAMPLE_PASSWORD;
+  if (!password) {
+    console.log("Skipping the sample lead and member accounts (set SEED_SAMPLE_PASSWORD in .env to add them).");
+    return {};
+  }
+  const account = async (name, email) => {
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) return existing;
+    // Checked only when an account is really created: reusing one needs no password.
+    if (password.length < 12) throw new SetupError("SEED_SAMPLE_PASSWORD must be at least 12 characters.");
+    return prisma.user.create({
+      // role "member": the lead is a lead only inside one project (project_members),
+      // which is how the plan lets a regular member lead a project.
+      data: { name, email, passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS), role: "member" },
+    });
+  };
+  return {
+    lead: await account("Sample Lead", SAMPLE_LEAD_EMAIL),
+    member: await account("Sample Member", SAMPLE_MEMBER_EMAIL),
+  };
+}
+
+// Adds a person to a project, or leaves an existing membership as it is.
+async function addMember(projectId, userId, projectRole) {
+  await prisma.projectMember.upsert({
+    where: { projectId_userId: { projectId, userId } },
+    update: {},
+    create: { projectId, userId, projectRole },
+  });
+}
+
+async function seedSampleData(officer, accounts = {}) {
   // Projects. Status is free text until the team agrees on values (W1D3 handoff).
   const robot = await findOrCreate(
     prisma.project,
@@ -170,6 +213,47 @@ async function seedSampleData(officer) {
       startDate: new Date("2026-11-16"),
       // Left private to show that new projects start hidden.
       isPublic: false,
+    },
+  );
+
+  // W3D5-BE: more projects, so the projects page shows a realistic mix.
+  const solar = await findOrCreate(
+    prisma.project,
+    { title: sample("Solar Phone Charger") },
+    {
+      title: sample("Solar Phone Charger"),
+      summary: "A portable charger that stores solar power in a small battery pack for the quad's picnic tables.",
+      status: "active",
+      startDate: new Date("2026-10-20"),
+      isPublic: true,
+    },
+  );
+
+  await findOrCreate(
+    prisma.project,
+    { title: sample("Balsa Bridge Team") },
+    {
+      title: sample("Balsa Bridge Team"),
+      summary: "Designed and tested a 30 cm balsa wood bridge for the spring bridge-loading contest.",
+      status: "completed",
+      startDate: new Date("2026-02-02"),
+      endDate: new Date("2026-04-18"),
+      isPublic: true,
+    },
+  );
+
+  // Archived: shows that an archived project disappears from public pages and
+  // can't be given new events.
+  await findOrCreate(
+    prisma.project,
+    { title: sample("Drone Mapping") },
+    {
+      title: sample("Drone Mapping"),
+      summary: "Paused: mapping the campus garden with a small drone camera.",
+      status: "paused",
+      startDate: new Date("2026-03-01"),
+      isPublic: true,
+      archived: true,
     },
   );
 
@@ -266,6 +350,28 @@ async function seedSampleData(officer) {
     },
   );
 
+  // W3D5-BE: more events across the winter, so the calendar has something in
+  // every month and every type. Pacific time, written as -08:00 (winter, no DST).
+  const moreEvents = [
+    { title: "Finals Week Study Night", type: "general_meeting", startsAt: "2026-12-09T18:00:00-08:00", endsAt: "2026-12-09T20:30:00-08:00", location: "Library, Group Study Room 3" },
+    // A private project's meeting: shows on the calendar without the project's name.
+    { title: "Website Sprint Review", type: "project_meeting", startsAt: "2026-12-11T20:00:00-08:00", endsAt: "2026-12-11T21:00:00-08:00", location: "Online", projectId: website.id },
+    { title: "Solar Charger Build Session", type: "project_meeting", startsAt: "2027-01-13T16:00:00-08:00", endsAt: "2027-01-13T18:00:00-08:00", location: "Makerspace", projectId: solar.id },
+    { title: "Spring Kickoff Meeting", type: "general_meeting", startsAt: "2027-01-20T18:00:00-08:00", endsAt: "2027-01-20T19:30:00-08:00", location: "Engineering Building, Room 101" },
+    // Runs across a month boundary (Jan 31 to Feb 1), so the calendar shows it in both months.
+    { title: "Hardware Hackathon", type: "competition", startsAt: "2027-01-31T10:00:00-08:00", endsAt: "2027-02-01T16:00:00-08:00", location: "Student Union Ballroom" },
+    { title: "Women in Engineering Panel", type: "conference", startsAt: "2027-03-05T12:00:00-08:00", endsAt: "2027-03-05T13:30:00-08:00", location: "Online" },
+  ];
+  for (const event of moreEvents) {
+    const title = sample(event.title);
+    await findOrCreate(prisma.event, { title }, {
+      ...event,
+      title,
+      startsAt: new Date(event.startsAt),
+      endsAt: new Date(event.endsAt),
+    });
+  }
+
   // An RSVP form for the general meeting. eventId is unique, so upsert by it.
   await prisma.rsvpForm.upsert({
     where: { eventId: generalMeeting.id },
@@ -302,6 +408,17 @@ async function seedSampleData(officer) {
     },
   );
 
+  // W3D5-BE: more past activities.
+  const moreActivities = [
+    { title: "Arduino Basics Workshop", description: "Twelve new members wired their first circuits and made an LED blink with an Arduino Uno.", date: "2026-09-24" },
+    { title: "Engineering Lab Tour", description: "Members toured the university's materials testing lab and watched a concrete cylinder break test.", date: "2026-10-08" },
+    { title: "3D Printing Night", description: "Members designed key chains in Tinkercad and printed them on the makerspace printers.", date: "2026-11-05" },
+  ];
+  for (const activity of moreActivities) {
+    const title = sample(activity.title);
+    await findOrCreate(prisma.activity, { title }, { ...activity, title, date: new Date(activity.date) });
+  }
+
   // Budget for the term, and one expense against it. Money is in whole cents.
   // The term label stays "2026-fall" (no suffix) because it names a real term;
   // update is empty, so a real budget for that term is never changed.
@@ -324,7 +441,29 @@ async function seedSampleData(officer) {
     },
   );
 
-  console.log("Sample data ready: 3 projects, 4 events, 1 RSVP form, 2 activities, 1 task, budget + 1 expense.");
+  // W3D5-BE: the sample lead leads the weather station (a regular member leading a
+  // project), and the sample member works on the weather station and the website.
+  if (accounts.lead && accounts.member) {
+    await addMember(weather.id, accounts.lead.id, "lead");
+    await addMember(weather.id, accounts.member.id, "member");
+    await addMember(website.id, accounts.member.id, "member");
+    await prisma.projectOverview.upsert({
+      where: { projectId: weather.id },
+      update: {},
+      create: {
+        projectId: weather.id,
+        goals: "Log temperature, humidity and wind every 10 minutes for a full term.",
+        plan: "Mount the sensors in December, build the data dashboard in January.",
+        budgetNotes: "Waiting on the spring budget for a rain gauge.",
+        risks: "Roof access needs facilities approval each visit.",
+      },
+    });
+  }
+
+  console.log(
+    "Sample data ready: 6 projects (1 archived), 10 events, 1 RSVP form, 5 activities, 1 task, budget + 1 expense" +
+      (accounts.lead ? ", plus the sample lead and member accounts." : "."),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -349,7 +488,7 @@ async function main() {
     console.log("Skipping sample data (set SEED_SAMPLE_DATA=true in .env to add it).");
     return;
   }
-  await seedSampleData(officer);
+  await seedSampleData(officer, await seedSampleAccounts());
 }
 
 main()
