@@ -32,13 +32,15 @@ export function failure(error) {
   console.error("Projects API failed:", error?.code ?? error?.name);
   return Response.json({ error: "Unable to load or save projects. Please try again later." }, { status: 500 });
 }
-export async function readBody(request, schema) {
+// W3D4-BE: other APIs pass their own onInvalid, so a bad event body doesn't
+// answer "Invalid project details.". Projects keep the default.
+export async function readBody(request, schema, onInvalid = invalid) {
   let body;
   try { body = await request.json(); } catch {
     return { response: Response.json({ error: "Send a valid JSON body." }, { status: 400 }) };
   }
   const result = schema.safeParse(body);
-  return result.success ? { data: result.data } : { response: invalid(result.error.issues) };
+  return result.success ? { data: result.data } : { response: onInvalid(result.error.issues) };
 }
 export function databaseData(data) {
   const result = { ...data };
