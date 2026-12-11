@@ -4,6 +4,7 @@ import Container from "@/components/Container";
 import Badge from "@/components/Badge";
 import FormField from "@/components/FormField";
 import Table from "@/components/Table";
+import ImageUploadDemo from "./ImageUploadDemo";
 import ModalDemo from "./ModalDemo";
 
 // Internal reference page: every shared component and color on one screen.
@@ -214,6 +215,11 @@ export default function StyleguidePage() {
 
         <Section title="Modal">
           <ModalDemo />
+        </Section>
+
+        {/* W3D3-FE */}
+        <Section title="Image upload">
+          <ImageUploadDemo />
         </Section>
 
         <Section title="Container widths">

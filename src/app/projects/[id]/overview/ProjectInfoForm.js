@@ -10,7 +10,8 @@
 // it compares against the dates saved right now, which may have changed since
 // this page loaded (another lead's edit). Its 400 reply shows on End date.
 //
-// Not here on purpose: the photo (uploads are W3D3) and publishing/archiving
+// Not here on purpose: the photo (its own "Photo" section on the page, with
+// the shared ImageUpload, since W3D3-FE) and publishing/archiving
 // (the API rejects isPublic and archived until the club decides who may
 // change them; see the W3D1-BE handoff).
 

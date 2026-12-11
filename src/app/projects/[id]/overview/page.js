@@ -8,6 +8,10 @@
 // is an officer or this project's lead BEFORE reading anything private.
 // Saves go through the API routes, which check again.
 //
+// W3D3-FE: adds the "Photo" section (shared ImageUpload → POST
+// /api/projects/[id]/image). It sits outside both forms and never reloads the
+// page, so uploading a photo keeps any unsaved text in the forms.
+//
 // It lives outside (public)/ on purpose, as in the plan's folder layout, so it
 // doesn't pick up the public project page's loading and "not found" screens.
 import { Suspense } from "react";
@@ -15,6 +19,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import ImageUpload from "@/components/ImageUpload";
 import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid";
 import { getProjectForEditing } from "@/lib/project-editor";
 import { parseProjectId } from "@/lib/projects";
@@ -80,6 +85,25 @@ async function Editor({ params }) {
         )}{" "}
         Publishing and archiving can&apos;t be changed on the site yet.
       </p>
+
+      <section aria-labelledby="photo-heading" className="mt-12 border-t border-line pt-10">
+        <h2 id="photo-heading" className="text-xl font-semibold tracking-tight">
+          Photo
+        </h2>
+        <p className="mt-2 text-sm text-muted">
+          Shown on the projects pages once the project is published. It&apos;s uploaded as soon
+          as you press Upload photo, separately from the forms below.
+        </p>
+        <div className="mt-6">
+          <ImageUpload
+            uploadUrl={`/api/projects/${project.id}/image`}
+            currentImageUrl={project.imageUrl}
+            imageAlt={`Photo of the ${project.title} project`}
+            recordName="project"
+            deniedText="You no longer have permission to edit this project, so the photo wasn't uploaded. Ask an officer if you think this is a mistake."
+          />
+        </div>
+      </section>
 
       <section aria-labelledby="public-info-heading" className="mt-12 border-t border-line pt-10">
         <h2 id="public-info-heading" className="text-xl font-semibold tracking-tight">
