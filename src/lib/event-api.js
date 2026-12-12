@@ -1,6 +1,7 @@
 // W3D4-BE: Events API request validation (Zod), database checks and safe responses.
 import { z } from "zod";
-import { EVENT_TYPES } from "@/lib/events";
+// W3D5-FE: Validation can now run in forms without importing the database.
+import { EVENT_TYPES } from "@/lib/event-types";
 
 // Largest id a PostgreSQL Int column can hold (same limit as permissions.js).
 const MAX_INT_ID = 2147483647;

@@ -1,7 +1,10 @@
-// Officer home (/officer), the plan's name for the old /admin page.
-// proxy.js will block it for non-officers (W2D4-BE). Officer pages start
-// with the add/edit forms in W3D5-FE.
-import PagePlaceholder from "@/components/PagePlaceholder";
+// W3D5-FE: Officer home links to the three content editors; current role checked.
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import Button from "@/components/Button";
+import Container from "@/components/Container";
+import { OfficerDenied } from "@/components/officer/ContentPage";
+import { getOfficerContent } from "@/lib/officer-content";
 
 export const metadata = {
   title: "Officer home",
@@ -9,11 +12,29 @@ export const metadata = {
 };
 
 export default function OfficerPage() {
-  return (
-    <PagePlaceholder
-      title="Officer home"
-      description="Quick links and stats for officers: expenses, meetings, RSVP forms, tasks, events, projects, activities and members."
-      task="W3D5-FE onward"
-    />
-  );
+  return <Container as="section" className="py-16">
+    <h1 className="text-3xl font-semibold tracking-tight">Officer home</h1>
+    <Suspense fallback={<p role="status" className="mt-8 text-muted">Checking officer access…</p>}>
+      <OfficerHome />
+    </Suspense>
+  </Container>;
+}
+
+async function OfficerHome() {
+  const result = await getOfficerContent();
+  if (result.status === 401) redirect("/login");
+  if (result.status === 403) return <OfficerDenied />;
+  return <>
+    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities and calendar.</p>
+    <ul className="mt-10 divide-y divide-line border-y border-line">
+      {[
+        ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
+        ["activities", "Activities", "Share past club activities, dates and photos."],
+        ["events", "Events", "Add calendar events and update their Pacific times, location and linked project."],
+      ].map(([path, title, description]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
+        <div className="max-w-prose"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
+        <Button href={`/officer/${path}`} variant="secondary">Manage {path}</Button>
+      </li>)}
+    </ul>
+  </>;
 }

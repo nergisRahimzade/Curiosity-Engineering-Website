@@ -1,0 +1,71 @@
+// W3D5-FE: Shared request-time list and editor for the three planned officer routes.
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import Button from "@/components/Button";
+import Container from "@/components/Container";
+import { getOfficerContent } from "@/lib/officer-content";
+import { CONTENT_LABELS, CONTENT_ARTICLES } from "@/lib/officer-forms";
+import { parseProjectId } from "@/lib/projects";
+import { formatEventDate, formatEventTime } from "@/lib/calendar";
+import { formatActivityDate } from "@/components/activities/ActivityList";
+import ContentForm from "./ContentForm";
+
+export function OfficerDenied() {
+  return <div className="mt-8">
+    <h2 className="text-xl font-semibold">Officer access required</h2>
+    <p className="mt-3 text-muted">Your account doesn&apos;t currently have officer access. Ask an officer if you think this is a mistake.</p>
+    <Button href="/dashboard" variant="secondary" className="mt-6">Go to your dashboard</Button>
+  </div>;
+}
+
+export default function ContentPage({ kind, searchParams }) {
+  const title = { projects: "Projects", activities: "Activities", events: "Events" }[kind];
+  return <Container as="section" className="py-16">
+    <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+    <h1 className="mt-8 text-3xl font-semibold tracking-tight">{title}</h1>
+    <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading {kind}…</p>}>
+      <Content kind={kind} searchParams={searchParams} />
+    </Suspense>
+  </Container>;
+}
+
+async function Content({ kind, searchParams }) {
+  const result = await getOfficerContent(kind);
+  if (result.status === 401) redirect("/login");
+  if (result.status === 403) return <OfficerDenied />;
+  const query = await searchParams;
+  const editing = query.edit !== undefined;
+  const id = typeof query.edit === "string" ? parseProjectId(query.edit) : null;
+  const record = editing ? result.records.find((row) => Number(row.id) === id) : undefined;
+  const noun = CONTENT_LABELS[kind];
+  return <>
+    <p className="mt-3 max-w-prose text-muted">Choose {CONTENT_ARTICLES[kind]} to edit, or add a new one.</p>
+    <div className="mt-8 flex flex-wrap gap-3 border-b border-line pb-8">
+      <Button href={`/officer/${kind}`}>Add {noun}</Button>
+      <Button href={kind === "events" ? "/calendar" : `/${kind}`} variant="secondary">View public {kind === "events" ? "calendar" : kind}</Button>
+    </div>
+    <div className="mt-10 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <section aria-labelledby="records-heading" className="min-w-0">
+        <h2 id="records-heading" className="text-lg font-semibold">Saved {kind}</h2>
+        {result.records.length === 0 ? <p className="mt-4 text-sm text-muted">No {kind} yet. Add the first {noun} using the form.</p> :
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {result.records.map((row) => <li key={row.id}>
+              <Link href={`/officer/${kind}?edit=${row.id}`} prefetch={false} aria-current={Number(row.id) === id ? "true" : undefined} className="block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
+                <span className="block font-medium">{row.title}</span>
+                <span className="mt-1 block text-sm text-muted">
+                  {kind === "projects" ? `${row.statusLabel} · ${row.isPublic ? "Published" : "Private"}`
+                    : kind === "events" ? `${formatEventDate(row.startsAt)}, ${formatEventTime(row.startsAt)} · ${row.typeLabel}`
+                    : formatActivityDate(row.date)}
+                </span>
+              </Link>
+            </li>)}
+          </ul>}
+      </section>
+      {editing && !record ? <section>
+        <h2 className="text-xl font-semibold">{noun === "activity" ? "Activity" : noun === "project" ? "Project" : "Event"} not found</h2>
+        <p className="mt-3 text-muted">This link is invalid, or the {noun} no longer exists or was archived. Choose another item or add a new one.</p>
+      </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}
+    </div>
+  </>;
+}

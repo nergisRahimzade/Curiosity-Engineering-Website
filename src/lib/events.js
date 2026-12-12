@@ -8,17 +8,13 @@
 // Validation and API responses live in event-api.js, so this file has no Zod.
 import { connection } from "next/server";
 import { prisma, databaseUrlMissing } from "@/lib/db";
+import { EVENT_TYPE_LABELS } from "@/lib/event-types";
 
 // The plan's four event types (the EventType enum in schema.prisma), with the
 // text label pages show. The calendar must name each type in words, not only
 // by colour (architecture, "Calendar"), so the label comes from one place.
-export const EVENT_TYPE_LABELS = {
-  conference: "Conference",
-  competition: "Competition",
-  general_meeting: "General meeting",
-  project_meeting: "Project meeting",
-};
-export const EVENT_TYPES = Object.keys(EVENT_TYPE_LABELS);
+// W3D5-FE: Existing server callers keep these exports; forms use event-types.
+export { EVENT_TYPE_LABELS, EVENT_TYPES } from "@/lib/event-types";
 
 // The columns an event read may load. The linked project's isPublic/archived
 // flags are loaded only so toEvent() can decide whether to show its title;

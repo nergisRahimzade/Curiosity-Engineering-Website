@@ -1,7 +1,8 @@
 "use client";
 
 // W3D2-FE: Saving logic shared by the two forms on /projects/[id]/overview
-// (public info and private overview). It follows the login form (W2D3-FE),
+// (public info and private overview) and, since W3D5-FE, the officer add/edit
+// forms (through useOfficerForm). It follows the login form (W2D3-FE),
 // so every form on the site behaves the same for keyboard and screen reader
 // users:
 // - Fields are checked in the browser first, with the same rules as the API.
@@ -15,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
-import { firstInvalidField } from "@/lib/form-errors";
+import { firstInvalidField, issuesToFieldErrors } from "@/lib/form-errors";
 
 const NO_NETWORK =
   "We couldn't reach the server, so nothing was saved. Your changes are still here. Check your connection and try again.";
@@ -23,43 +24,17 @@ const SERVER_ERROR =
   "Something went wrong on our side, so nothing was saved. Your changes are still here. Please try again.";
 const NO_REPLY =
   "The server didn't confirm the save. Reload the page to check what was saved.";
-const DENIED =
-  "You no longer have permission to edit this project, so nothing was saved. Ask an officer if you think this is a mistake.";
-const MISSING =
-  "This project no longer exists or was archived, so nothing was saved.";
+// W3D5-FE: the officer forms pass their own noun ("activity", "event").
+const denied = (noun) =>
+  `You no longer have permission to edit this ${noun}, so nothing was saved. Ask an officer if you think this is a mistake.`;
+const missing = (noun) => `This ${noun} no longer exists or was archived, so nothing was saved.`;
 const SESSION_ENDED =
   "Your login has expired, so nothing was saved. Copy anything you need first: leaving this page loses unsaved changes.";
 
-// Turns one Zod issue (from the browser check or the API's 400 reply) into a
-// sentence that names the field. Zod's own wording ("Too small: expected
-// string to have >=1 characters") is too technical for the page.
-export function describeIssue(issue, label) {
-  switch (issue?.code) {
-    case "too_small":
-      return `${label} is required.`;
-    case "too_big":
-      return `${label} can be at most ${Number(issue.maximum).toLocaleString("en-US")} characters.`;
-    case "invalid_format":
-      return `Enter ${label.toLowerCase()} as a full date.`;
-    case "invalid_type":
-      return `${label} has a value we can't save.`;
-    default:
-      // Custom rules (like "End date must be on or after start date.")
-      // already have a readable message.
-      return issue?.message || `Check ${label.toLowerCase()}.`;
-  }
-}
-
-// [{ path: ["title"], code, … }] → { title: "Title is required." }.
-// First message per field only; issues for other fields are ignored.
-export function issuesToFieldErrors(issues = [], labels) {
-  const errors = {};
-  for (const issue of issues) {
-    const field = issue?.path?.[0];
-    if (labels[field] && !errors[field]) errors[field] = describeIssue(issue, labels[field]);
-  }
-  return errors;
-}
+// W3D5-FE: describeIssue and issuesToFieldErrors moved to lib/form-errors.js,
+// so browser-safe libraries (officer-forms.js) can use them too. Re-exported
+// here so existing imports keep working.
+export { describeIssue, issuesToFieldErrors } from "@/lib/form-errors";
 
 // fields:    field names in page order (focus goes to the first wrong one)
 // labels:    { field: "Label" }, for error messages
@@ -69,7 +44,17 @@ export function issuesToFieldErrors(issues = [], labels) {
 // check(values, body, fieldRefs) → { field: message } for browser-side problems
 // readSaved(data) → the saved values from a 200 reply, or null
 // savedText: what the status line says after a save
-export function useSaveForm({ fields, labels, initial, url, toBody, check, readSaved, savedText }) {
+// W3D5-FE additions for the officer add/edit forms (all optional):
+// method:     "POST" to create a record (default "PATCH")
+// isNew:      true for a create form: every field counts as changed
+// noun:       what the record is called in failure messages (default "project")
+// linked:     { field: [other fields to reset when it changes] }
+// afterSave(data, confirmed) → true when it navigates away (e.g. to the new
+//             record's editor); the form then stays locked so Enter can't send twice
+export function useSaveForm({
+  fields, labels, initial, url, toBody, check, readSaved, savedText,
+  method = "PATCH", isNew = false, noun = "project", linked = {}, afterSave,
+}) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   // The values the server last confirmed. "Changed" means different from these.
@@ -121,7 +106,10 @@ export function useSaveForm({ fields, labels, initial, url, toBody, check, readS
 
   function update(event) {
     const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
+    // A linked field (an event time's "which occurrence?" choice) only makes
+    // sense for the value it was picked for, so it resets too.
+    const reset = Object.fromEntries((linked[name] ?? []).map((other) => [other, ""]));
+    setValues((current) => ({ ...current, ...reset, [name]: value }));
     if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
     // "Saved" stops being true once something is typed again.
     if (notice) setNotice(null);
@@ -146,7 +134,8 @@ export function useSaveForm({ fields, labels, initial, url, toBody, check, readS
     setProblem(null);
     setNotice(null);
 
-    const changed = fields.filter((field) => values[field] !== saved[field]);
+    // A new record sends everything, so an empty form shows "required" messages.
+    const changed = isNew ? fields : fields.filter((field) => values[field] !== saved[field]);
     if (changed.length === 0) {
       setErrors({});
       setNotice({ kind: "info", text: "No changes to save." });
@@ -171,7 +160,7 @@ export function useSaveForm({ fields, labels, initial, url, toBody, check, readS
     let data = {};
     try {
       response = await fetch(url, {
-        method: "PATCH",
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
         cache: "no-store",
@@ -190,6 +179,12 @@ export function useSaveForm({ fields, labels, initial, url, toBody, check, readS
     if (response.ok) {
       const confirmed = readSaved(data);
       if (!confirmed) return showProblem("error", NO_REPLY);
+      if (afterSave?.(data, confirmed)) {
+        // Navigating to another page: stay locked until it arrives.
+        sendingRef.current = true;
+        setSaving(true);
+        return;
+      }
       // The API trims spaces and turns empty text into null; show what it stored.
       setSaved(confirmed);
       setValues(confirmed);
@@ -204,8 +199,8 @@ export function useSaveForm({ fields, labels, initial, url, toBody, check, readS
       return showProblem("error", data.error ?? SERVER_ERROR);
     }
     if (response.status === 401) return showProblem("session", SESSION_ENDED);
-    if (response.status === 403) return showProblem("denied", DENIED);
-    if (response.status === 404) return showProblem("missing", MISSING);
+    if (response.status === 403) return showProblem("denied", denied(noun));
+    if (response.status === 404) return showProblem("missing", missing(noun));
     return showProblem("error", SERVER_ERROR);
   }
 
