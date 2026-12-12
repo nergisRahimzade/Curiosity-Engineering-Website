@@ -1,0 +1,31 @@
+/* W3D4-FE: Map FullCalendar's classic theme to the existing site tokens.
+   Scope these values to the calendar; other pages keep their own styles. */
+.club-calendar {
+  --fc-classic-primary: var(--accent);
+  --fc-classic-primary-foreground: var(--on-accent);
+  --fc-classic-event: var(--accent);
+  --fc-classic-event-contrast: var(--on-accent);
+  --fc-classic-background: var(--background);
+  --fc-classic-foreground: var(--foreground);
+  --fc-classic-muted-foreground: var(--muted);
+  --fc-classic-faint-foreground: var(--muted);
+  --fc-classic-border: var(--line);
+  --fc-classic-strong-border: var(--muted);
+  --fc-classic-faint: color-mix(in srgb, var(--line) 30%, transparent);
+  --fc-classic-muted: var(--line);
+  --fc-classic-strong: var(--line);
+  --fc-classic-today: color-mix(in srgb, var(--accent) 8%, transparent);
+  --fc-classic-highlight: var(--line);
+  --fc-classic-now: var(--accent);
+  font-size: 0.875rem;
+}
+
+.club-calendar a[href^="#calendar-event-"] {
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.club-calendar a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
