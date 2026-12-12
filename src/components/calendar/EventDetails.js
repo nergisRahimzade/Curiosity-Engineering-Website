@@ -1,0 +1,44 @@
+// W3D4-FE: Complete public event details, used by the phone and desktop list.
+import Link from "next/link";
+import Badge from "@/components/Badge";
+import { formatEventDate, formatEventTime } from "@/lib/calendar";
+
+export default function EventDetails({ event }) {
+  const startDate = formatEventDate(event.startsAt);
+  const endDate = formatEventDate(event.endsAt);
+
+  return (
+    <article
+      id={`calendar-event-${event.id}`}
+      tabIndex={-1}
+      className="scroll-mt-6 rounded-md py-6 focus:outline-2 focus:outline-offset-4 focus:outline-accent"
+    >
+      <div className="flex flex-wrap items-start gap-3">
+        <h3 className="min-w-0 flex-1 text-lg font-semibold tracking-tight break-words [overflow-wrap:anywhere]">
+          {event.title}
+        </h3>
+        <Badge>{event.typeLabel}</Badge>
+      </div>
+      <p className="mt-2 text-sm leading-6">
+        <time dateTime={event.startsAt}>{startDate}, {formatEventTime(event.startsAt)}</time>
+        {" – "}
+        <time dateTime={event.endsAt}>
+          {endDate !== startDate ? `${endDate}, ` : ""}{formatEventTime(event.endsAt)}
+        </time>
+      </p>
+      <p className="mt-2 break-words whitespace-pre-line text-muted [overflow-wrap:anywhere]">
+        {event.location || "Location to be announced"}
+      </p>
+      {/* Only the backend's public project object is safe to show or link.
+          A projectId by itself may belong to a private or archived project. */}
+      {event.project && (
+        <p className="mt-2 text-sm break-words [overflow-wrap:anywhere]">
+          Project: <Link
+            href={`/projects/${event.project.id}`}
+            className="rounded-sm text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          >{event.project.title}</Link>
+        </p>
+      )}
+    </article>
+  );
+}

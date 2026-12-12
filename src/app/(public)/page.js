@@ -1,34 +1,22 @@
 // Home page (/). Added in W2D4-FE. Featured projects come from getPublicProjects()
-// (the same data layer as /projects); events are still placeholder data.
-// W3D1-BE: Stream only featured projects while the rest of Home renders immediately.
+// (the same data layer as /projects). W3D4-FE connects the next three events.
+// W3D1-BE: Stream featured projects while the rest of Home renders immediately.
 import { Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
-import Link from "next/link";
+import { connection } from "next/server";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
 import { getPublicProjects } from "@/lib/projects";
-import { nextEvents } from "@/lib/sample-home";
+import { getEvents } from "@/lib/events";
+import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { site } from "@/lib/site";
 
 // The one-line pitch. Kept here, not in site.js, so the shared site
 // description (used for search engines) stays unchanged.
 const pitch =
   "Build real-world hardware and software projects together—from robotics to autonomous systems.";
-
-// "Jan 12, 6:00 PM". The time zone is fixed so every visitor sees Pacific
-// time, whatever zone the server runs in. Real events from the W3D4 API
-// only have a timestamp, so this works for them too.
-function formatEventTime(startsAt) {
-  return new Date(startsAt).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "America/Los_Angeles",
-  });
-}
 
 export default function HomePage() {
   return (
@@ -43,15 +31,6 @@ export default function HomePage() {
         </div>
       </Container>
 
-      {/* Visible on purpose, so nobody mistakes sample data for real data.
-          The events are always sample for now; remove this when W3D4-FE
-          brings real events. */}
-      <Container>
-        <p className="rounded-md border border-line px-4 py-3 text-sm text-muted">
-          Showing sample events. Real events will load when the calendar is connected.
-        </p>
-      </Container>
-
       {/* Featured projects */}
       <Suspense fallback={
         <Container as="section" className="py-12">
@@ -61,27 +40,12 @@ export default function HomePage() {
         <FeaturedProjects />
       </Suspense>
 
-      {/* Next three events. Each row opens the calendar for full details. */}
+      {/* Next three events. Each row opens that event's month and details. */}
       <Container as="section" className="py-12">
         <h2 className="text-2xl font-semibold tracking-tight">Next events</h2>
-        <ul className="mt-6 divide-y divide-line border-y border-line">
-          {nextEvents.map((e) => (
-            <li key={e.id}>
-              {/* Stacked on phones, one line from the "sm" width up. The side
-                  padding keeps the hover highlight off the text edge. */}
-              <Link
-                href="/calendar"
-                className="-mx-3 flex flex-col gap-1 rounded-md px-3 py-4 hover:bg-line/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-4"
-              >
-                <time dateTime={e.startsAt} className="text-sm text-muted sm:w-40">
-                  {formatEventTime(e.startsAt)}
-                </time>
-                <span className="font-medium sm:flex-1">{e.title}</span>
-                <Badge className="self-start">{e.type}</Badge>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<p role="status" className="mt-6 text-muted">Loading upcoming events…</p>}>
+          <UpcomingEvents />
+        </Suspense>
         <div className="mt-6">
           <Button href="/calendar" variant="ghost">See full calendar</Button>
         </div>
@@ -122,5 +86,42 @@ async function FeaturedProjects() {
         ))}
       </ul>
     </Container>
+  );
+}
+
+// W3D4-FE: This read has its own loading/failure state so an unavailable
+// calendar does not hide the club introduction or the featured projects.
+async function UpcomingEvents() {
+  // Read the clock only after a request arrives (cacheComponents).
+  await connection();
+  let events;
+  try {
+    events = await getEvents({ from: new Date(), limit: 3 });
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Home event read failed:", error?.code ?? error?.name);
+    return <p className="mt-6 text-muted">Upcoming events couldn&apos;t load. Try the full calendar again in a few minutes.</p>;
+  }
+
+  if (!events.length) return <p className="mt-6 text-muted">No upcoming events yet. Check back for the next club meeting.</p>;
+  return (
+    <ul className="mt-6 divide-y divide-line border-y border-line">
+      {events.map((event) => (
+        <li key={event.id}>
+          {/* A full navigation resets a calendar Next may have kept alive
+              after the visitor browsed away from this event's month. */}
+          <a
+            href={`/calendar?event=${event.id}#calendar-event-${event.id}`}
+            className="-mx-3 flex flex-col gap-2 rounded-md px-3 py-4 hover:bg-line/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-row sm:items-center sm:gap-4"
+          >
+            <time dateTime={event.startsAt} className="text-sm text-muted sm:w-60 sm:shrink-0">
+              {formatEventDate(event.startsAt)}, {formatEventTime(event.startsAt)}
+            </time>
+            <span className="min-w-0 font-medium break-words [overflow-wrap:anywhere] sm:flex-1">{event.title}</span>
+            <Badge className="self-start">{event.typeLabel}</Badge>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
