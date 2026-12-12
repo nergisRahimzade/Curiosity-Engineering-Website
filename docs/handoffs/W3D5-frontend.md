@@ -3,7 +3,7 @@
 
 **Branch:** `W3D5-FE` (from `main` @ `3f50e8d`, merged PR #30)
 **Plan task:** "Officer forms to add and edit projects, activities and events"
-**Status:** Implemented and locally verified. Ready for Claude review and fixes before merge.
+**Status:** Implemented by Codex, then reviewed and fixed by Claude Code (Dec 12). Ready for the project lead's review.
 
 ## What's done
 
@@ -18,7 +18,8 @@
 - Active private and public projects appear to officers, with publication labels.
   No membership or private overview data is loaded. Project creation uses the API's
   private-by-default behavior. Publication/archive controls remain unavailable.
-- `ContentForm.js` and `useOfficerForm.js` use existing POST/PATCH endpoints.
+- `ContentForm.js` and `useOfficerForm.js` use existing POST/PATCH endpoints. Since the
+  review, `useOfficerForm` is a thin wrapper around W3D2's shared `useSaveForm` hook.
   Browser checks reuse the API schemas; the server remains responsible for security.
   Edits send only changed fields; clearing optional dates/location/project sends null.
   Double submissions are blocked; creation opens the saved record for further edits.
@@ -98,6 +99,38 @@ Agent-run on Dec 12, 2026, against the final source:
 - Temporary checks/screenshots: `/tmp/w3d5-fe/` (not a committed test suite).
 - **Not verified:** Azure database/storage, Safari/Firefox, physical phones, a real
   screen reader or large-dataset performance. Streamed forms require JavaScript.
+
+## Claude Code review (Dec 12)
+
+Reviewed against `tasks.md`, `architecture.md` and the W3D1/W3D2 frontend conventions.
+Security, routes and API use matched the plan. Changes made:
+
+- **One save lifecycle.** `useOfficerForm` had copied most of W3D2's `useSaveForm`
+  (focus, double-submit lock, failure messages). It now calls `useSaveForm`, which gained
+  optional `method`, `isNew`, `noun`, `linked` and `afterSave` settings. The two overview
+  forms behave the same as before. `describeIssue`/`issuesToFieldErrors` moved to
+  `lib/form-errors.js` (re-exported from `SaveForm.js`), replacing a second copy in
+  `officer-forms.js`.
+- **Empty event form.** Submitting it showed only the two time errors and focused Start
+  time; Title, the first field, had no message. All missing fields are now listed and focus
+  goes to Title.
+- **Half-typed dates.** The schema's "required" message overwrote the more useful "Finish
+  typing date" message. Browser-input and Pacific-time messages now win, as in W3D2.
+- **Time boxes.** `step="0.001"` made Chrome show seconds and milliseconds boxes in both
+  event time fields. Removed; saved times on a whole minute now load as `HH:MM`. Times
+  with seconds still keep them, and unrelated edits still don't resend times.
+- **Activity list dates** use `formatActivityDate` ("Nov 20, 2026"), like `/activities`.
+
+Checked with lint, build and a disposable local PostgreSQL (migrations + seed) driven by
+headless Chrome in a Tokyo time zone: empty-form errors and focus for all three kinds, one
+POST on double click, no-change edits, title-only and date-clearing PATCHes, end-before-start,
+spring gap, autumn occurrence (create, keep, change alone), too-long title, a database
+demotion mid-edit (denied message and denied page), a missing `?edit=` id, and the W3D2
+overview "Public information" save. Not re-run: axe, phone widths, photo uploads.
+
+Not changed, worth a look later: the officer event list is oldest first, so past events
+sit above upcoming ones; officer home has links but not the "stats" the plan's route table
+mentions (later officer tasks add the data for them).
 
 ## Next up
 

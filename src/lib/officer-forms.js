@@ -4,6 +4,7 @@ import { createProjectSchema, projectDatesSchema } from "@/lib/project-api";
 import { activitySchema } from "@/lib/activity-validation";
 import { createEventSchema } from "@/lib/event-api";
 import { CALENDAR_TIME_ZONE } from "@/lib/calendar";
+import { issuesToFieldErrors } from "@/lib/form-errors";
 
 export const CONTENT_LABELS = { projects: "project", activities: "activity", events: "event" };
 export const CONTENT_ARTICLES = { projects: "a project", activities: "an activity", events: "an event" };
@@ -19,8 +20,11 @@ export function pacificInput(iso) {
   const zoned = Temporal.Instant.from(iso).toZonedDateTimeISO(CALENDAR_TIME_ZONE);
   const plain = zoned.toPlainDateTime();
   const earlier = plain.toZonedDateTime(CALENDAR_TIME_ZONE, { disambiguation: "earlier" });
+  // "18:00", not "18:00:00": with seconds in the value, the browser's time box
+  // adds seconds (and milliseconds) boxes that officers would have to tab through.
+  const wholeMinute = plain.second === 0 && plain.millisecond === 0 && plain.microsecond === 0 && plain.nanosecond === 0;
   return {
-    value: plain.toString(),
+    value: plain.toString(wholeMinute ? { smallestUnit: "minute" } : undefined),
     occurrence: isRepeatedPacificTime(plain.toString())
       ? (zoned.epochNanoseconds === earlier.epochNanoseconds ? "earlier" : "later") : "",
   };
@@ -74,57 +78,53 @@ export function formPayload(kind, values) {
   };
   if (kind === "activities") return { ...values };
   return {
-    title: values.title, type: values.type,
+    ...eventFieldsExceptTimes(values),
     startsAt: pacificInstant(values.startsAt, values.startsAtOccurrence),
     endsAt: pacificInstant(values.endsAt, values.endsAtOccurrence),
+  };
+}
+
+function eventFieldsExceptTimes(values) {
+  return {
+    title: values.title, type: values.type,
     location: values.location.trim() || null,
     projectId: values.projectId === "" ? null : Number(values.projectId),
   };
 }
 
-// Compare normalized values: merely opening an event must never round its
-// timestamp or resend it along with an unrelated title edit.
-export function changedPayload(kind, values, saved) {
-  const next = formPayload(kind, values);
-  const previous = formPayload(kind, saved);
-  return Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== previous[key]));
+// The JSON for a save: only the fields in `changed` (useSaveForm passes every
+// field for a new record). An event time also counts as changed when only its
+// repeated-hour choice changed. Comparing the form's own strings means merely
+// opening an event never rounds its saved timestamp or resends it.
+export function changedPayload(kind, values, changed) {
+  let full;
+  try { full = formPayload(kind, values); }
+  // An unfinished time can't be converted yet; validateForm reports it.
+  catch { full = { ...values }; }
+  const keys = Object.keys(full).filter((key) => changed.includes(key) || changed.includes(`${key}Occurrence`));
+  return Object.fromEntries(keys.map((key) => [key, full[key]]));
 }
 
-function issueMessage(issue, label) {
-  if (issue.code === "too_small") return `${label} is required.`;
-  if (issue.code === "too_big") return `${label} can be at most ${issue.maximum.toLocaleString("en-US")} characters.`;
-  if (issue.code === "invalid_format") return `Enter a valid ${label.toLowerCase()}.`;
-  return issue.code === "custom" ? issue.message : `Choose a valid ${label.toLowerCase()}.`;
-}
-
-export function fieldErrors(issues = []) {
-  const errors = {};
-  for (const issue of issues) {
-    const field = issue.path?.[0];
-    if (FIELD_LABELS[field] && !errors[field]) errors[field] = issueMessage(issue, FIELD_LABELS[field]);
-  }
-  return errors;
-}
-
+// Browser-side check before saving. The first message found for a field
+// wins: a half-typed date or an impossible Pacific time is more useful than
+// the schema's general "enter a valid date".
 export function validateForm(kind, values, controls = {}) {
   const errors = {};
   for (const field of Object.keys(values)) {
     if (controls[field]?.validity?.badInput) errors[field] = `Finish typing ${FIELD_LABELS[field]?.toLowerCase()}.`;
   }
+  let body;
   if (kind === "events") {
+    // A time that can't be converted gets its own message, and the other
+    // fields are still checked, so an empty form lists every missing field.
+    body = eventFieldsExceptTimes(values);
     for (const field of ["startsAt", "endsAt"]) {
-      try { pacificInstant(values[field], values[`${field}Occurrence`]); }
-      catch (error) { errors[field] = error.message; }
+      try { body[field] = pacificInstant(values[field], values[`${field}Occurrence`]); }
+      catch (error) { errors[field] ??= error.message; }
     }
-    if (Object.keys(errors).length) return errors;
-  }
-  const body = formPayload(kind, values);
+  } else body = formPayload(kind, values);
   const schema = { projects: createProjectSchema, activities: activitySchema, events: createEventSchema }[kind];
-  const check = schema.safeParse(body);
-  if (!check.success) Object.assign(errors, fieldErrors(check.error.issues));
-  if (kind === "projects") {
-    const dates = projectDatesSchema.safeParse(body);
-    if (!dates.success) Object.assign(errors, fieldErrors(dates.error.issues));
-  }
-  return errors;
+  const issues = [...(schema.safeParse(body).error?.issues ?? [])];
+  if (kind === "projects") issues.push(...(projectDatesSchema.safeParse(body).error?.issues ?? []));
+  return { ...issuesToFieldErrors(issues, FIELD_LABELS), ...errors };
 }

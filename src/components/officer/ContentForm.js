@@ -46,7 +46,7 @@ export default function ContentForm({ kind, record, projects }) {
           </FormField>
           {["startsAt", "endsAt"].map((name) => (
             <div key={name} className="space-y-3">
-              <FormField label={name === "startsAt" ? "Start time" : "End time"} type="datetime-local" step="0.001" required hint="Pacific time. The UTC offset is calculated for this date." {...field(name)} />
+              <FormField label={name === "startsAt" ? "Start time" : "End time"} type="datetime-local" required hint="Pacific time. The UTC offset is calculated for this date." {...field(name)} />
               {isRepeatedPacificTime(form.values[name]) && <FormField as="select" label={`${name === "startsAt" ? "Start" : "End"} time occurrence`} hint="This hour happens twice when Pacific clocks move back. Choose which time you mean." {...field(`${name}Occurrence`)} disabled={saving}>
                 <option value="">Choose if this hour repeats</option>
                 <option value="earlier">First occurrence (daylight time, PDT)</option>

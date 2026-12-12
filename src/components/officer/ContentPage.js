@@ -8,6 +8,7 @@ import { getOfficerContent } from "@/lib/officer-content";
 import { CONTENT_LABELS, CONTENT_ARTICLES } from "@/lib/officer-forms";
 import { parseProjectId } from "@/lib/projects";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
+import { formatActivityDate } from "@/components/activities/ActivityList";
 import ContentForm from "./ContentForm";
 
 export function OfficerDenied() {
@@ -55,7 +56,7 @@ async function Content({ kind, searchParams }) {
                 <span className="mt-1 block text-sm text-muted">
                   {kind === "projects" ? `${row.statusLabel} · ${row.isPublic ? "Published" : "Private"}`
                     : kind === "events" ? `${formatEventDate(row.startsAt)}, ${formatEventTime(row.startsAt)} · ${row.typeLabel}`
-                    : row.date}
+                    : formatActivityDate(row.date)}
                 </span>
               </Link>
             </li>)}
