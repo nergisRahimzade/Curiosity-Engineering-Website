@@ -68,7 +68,7 @@ async function call(cookie, method, path, body) {
 // [visitor, member, lead, officer]. A body of {} on a write is on purpose: a 400 then
 // proves the role got past the permission check without saving anything.
 function checks(ids) {
-  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition } = ids;
+  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent } = ids;
   const newEvent = {
     title: "Route check event (temporary)", type: "general_meeting",
     startsAt: "2027-06-01T18:00:00-07:00", endsAt: "2027-06-01T19:00:00-07:00",
@@ -146,6 +146,16 @@ function checks(ids) {
     { name: "One term's budget and spending", method: "GET", path: "/api/budget/2026-fall", expect: [401, 403, 403, 200] },
     { name: "Set a budget (empty body)", method: "PUT", path: "/api/budget/2026-fall", body: {}, expect: [401, 403, 403, 400] },
     { name: "Set a budget for a badly written term", method: "PUT", path: "/api/budget/fall", body: { totalCents: 100 }, expect: [401, 403, 403, 400] },
+
+    // RSVP forms (W4D4-BE): anyone logged in reads a form; officers list, create, edit
+    // and delete. Nothing here saves anything.
+    { name: "List RSVP forms", method: "GET", path: "/api/rsvp", expect: [401, 403, 403, 200] },
+    { name: "Read an RSVP form", method: "GET", path: `/api/rsvp/${rsvpForm}`, expect: [401, 200, 200, 200] },
+    { name: "Read a missing RSVP form", method: "GET", path: "/api/rsvp/2147483647", expect: [401, 404, 404, 404] },
+    { name: "Create an RSVP form (empty body)", method: "POST", path: "/api/rsvp", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Create a second form for the same event", method: "POST", path: "/api/rsvp", body: { eventId: rsvpEvent, title: "Check", questions: [{ label: "Going?", type: "choice", options: ["Yes", "No"] }] }, expect: [401, 403, 403, 409] },
+    { name: "Edit a missing RSVP form", method: "PATCH", path: "/api/rsvp/2147483647", body: { title: "Check" }, expect: [401, 403, 403, 404] },
+    { name: "Delete a missing RSVP form", method: "DELETE", path: "/api/rsvp/2147483647", expect: [401, 403, 403, 404] },
   ];
 }
 
@@ -168,6 +178,10 @@ async function findIds(cookies) {
     projectMeeting: events.find((e) => e.type === "project_meeting")?.id,
     competition: events.find((e) => e.type === "competition")?.id,
   };
+  // W4D4-BE: the seeded RSVP form (officers list forms; the seed makes one).
+  const form = (await call(cookies.officer, "GET", "/api/rsvp")).body?.forms?.[0];
+  ids.rsvpForm = form?.id;
+  ids.rsvpEvent = form?.eventId;
   // The largest id an Int can hold: no real project has it. (The archived sample project
   // can't be looked up here, because the API hides it everywhere; that's the point.)
   ids.missingProject = 2147483647;
