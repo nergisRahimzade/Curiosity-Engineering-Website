@@ -63,7 +63,8 @@ export function useSaveForm({
   const [saving, setSaving] = useState(false);
   // Calm news for the status line: { kind: "success" | "info", text }.
   const [notice, setNotice] = useState(null);
-  // A failure above the form: { kind: "session" | "denied" | "missing" | "error", text }.
+  // A failure above the form: { kind, text, status? }. W4D4-FE uses the optional
+  // HTTP status to distinguish a rejected request from an unconfirmed write.
   const [problem, setProblem] = useState(null);
   const [focusRequest, setFocusRequest] = useState(null);
 
@@ -122,8 +123,8 @@ export function useSaveForm({
 
   // Focus moves to the message, which is how screen readers hear it
   // (no role="alert" as well, which would read it twice).
-  function showProblem(kind, text) {
-    setProblem({ kind, text });
+  function showProblem(kind, text, status) {
+    setProblem({ kind, text, status });
     moveFocusTo("problem");
   }
 
@@ -196,12 +197,12 @@ export function useSaveForm({
     if (response.status === 400) {
       const fieldErrors = issuesToFieldErrors(data.errors, labels);
       if (firstInvalidField(fieldErrors, fields)) return showFieldErrors(fieldErrors);
-      return showProblem("error", data.error ?? SERVER_ERROR);
+      return showProblem("error", data.error ?? SERVER_ERROR, response.status);
     }
     if (response.status === 401) return showProblem("session", SESSION_ENDED);
     if (response.status === 403) return showProblem("denied", denied(noun));
     if (response.status === 404) return showProblem("missing", missing(noun));
-    return showProblem("error", SERVER_ERROR);
+    return showProblem("error", SERVER_ERROR, response.status);
   }
 
   return {
