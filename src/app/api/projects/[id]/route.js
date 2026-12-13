@@ -2,7 +2,7 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireOfficerOrLead } from "@/lib/permissions";
-import { getPublicProject, parseProjectId, publicProjectSelect } from "@/lib/projects";
+import { getPublicProject, parseProjectId, publicProjectSelect, toProject } from "@/lib/projects";
 import { updateProjectSchema, projectDatesSchema, readBody, databaseData, invalid, missing, failure } from "@/lib/project-api";
 
 const badId = () => invalid([{ path: ["id"], message: "Use a positive integer project ID up to 2147483647." }]);
@@ -37,8 +37,9 @@ export async function PATCH(request, { params }) {
         endDate: merged.endDate?.toISOString().slice(0, 10) ?? null,
       });
       if (!dates.success) return invalid(dates.error.issues);
-      const project = await tx.project.update({ where: { id }, data: databaseData(body.data), select: publicProjectSelect });
-      return Response.json({ project });
+      const row = await tx.project.update({ where: { id }, data: databaseData(body.data), select: publicProjectSelect });
+      // fix/project-api-responses: the same shape as GET, through toProject().
+      return Response.json({ project: toProject(row) });
     });
   } catch (error) { return failure(error); }
 }

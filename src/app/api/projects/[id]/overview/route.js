@@ -1,7 +1,7 @@
 // W3D2-BE: Private project editor data and overview saves for officers/leads.
 import { prisma } from "@/lib/db";
 import { requireOfficerOrLead } from "@/lib/permissions";
-import { publicProjectSelect } from "@/lib/projects";
+import { publicProjectSelect, toProject } from "@/lib/projects";
 import { readBody, failure, missing } from "@/lib/project-api";
 import { ids, json, overviewSchema, overviewSelect, withProject } from "@/lib/project-management";
 export async function GET(request, { params }) {
@@ -13,7 +13,8 @@ export async function GET(request, { params }) {
     const row = await prisma.project.findFirst({ where: { id: parsed.id, archived: false }, select: { ...publicProjectSelect, isPublic: true, overview: { select: overviewSelect } } });
     if (!row) return missing();
     const { overview, ...project } = row;
-    return json({ project, overview });
+    // fix/project-api-responses: toProject() like every other project reply; isPublic is for leads/officers.
+    return json({ project: { ...toProject(project), isPublic: project.isPublic }, overview });
   } catch (error) { return failure(error); }
 }
 export async function PATCH(request, { params }) {

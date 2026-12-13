@@ -29,7 +29,8 @@ const LABELS = {
 };
 const DATE_FIELDS = ["startDate", "endDate"];
 
-// The API sends dates as "2026-03-01T00:00:00.000Z"; date inputs want "2026-03-01".
+// The API sends dates as "2026-03-01" (since fix/project-api-responses; before, with a time
+// added). slice() keeps either one in the "2026-03-01" form date inputs want.
 function dateValue(value) {
   return typeof value === "string" ? value.slice(0, 10) : "";
 }
