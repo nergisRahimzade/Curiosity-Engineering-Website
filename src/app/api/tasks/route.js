@@ -6,7 +6,7 @@ import { parseProjectId } from "@/lib/projects";
 import { readBody } from "@/lib/project-api";
 import { withProject } from "@/lib/project-management";
 import {
-  createTaskSchema, taskSelect, toTask, toTaskData, respond, invalidTask, denied, taskFailure,
+  createTaskSchema, taskSelect, taskOrder, toTask, toTaskData, respond, invalidTask, denied, taskFailure,
   projectRoleOf, checkAssignee, recheckOfficer,
 } from "@/lib/tasks";
 
@@ -34,8 +34,7 @@ export async function GET(request) {
     const rows = await prisma.task.findMany({
       where: { projectId },
       select: taskSelect,
-      // Tasks without a due date go last; id keeps the order stable.
-      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+      orderBy: taskOrder,
     });
     return respond({ tasks: rows.map(toTask) });
   } catch (error) { return taskFailure(error); }
