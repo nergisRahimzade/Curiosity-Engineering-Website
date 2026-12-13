@@ -86,6 +86,18 @@ export async function requireOfficerOrLead(projectId) {
   return checkLead(auth, projectId, "Only officers or this project's lead can do this.");
 }
 
+// W4D2-BE (moved from tasks.js, W4D1-BE): sensitive actions (architecture,
+// "Authorization": task assignment, meeting records) read the role again INSIDE
+// the write's transaction, instead of trusting the check made before it.
+// Pass the transaction client. Returns a 401/403 reply, or null when the user
+// is still an officer.
+export async function recheckOfficer(tx, userId) {
+  const user = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
+  if (!user) return deny(401, "Not logged in.").response;
+  if (user.role !== "officer") return deny(403, "Only officers can do this.").response;
+  return null;
+}
+
 // Largest id a PostgreSQL Int column can hold.
 const MAX_INT_ID = 2147483647;
 

@@ -8,6 +8,7 @@
 // - Create, edit, assign or delete a task: officers only.
 // - Change a task's status: officers, and the person the task is assigned to.
 // Project roles are never in the login token, so every check reads the database.
+import { prisma } from "@/lib/db";
 import { TASK_STATUS_LABELS } from "@/lib/task-validation";
 
 export { TASK_STATUSES, TASK_STATUS_LABELS, createTaskSchema, updateTaskSchema } from "@/lib/task-validation";
@@ -96,15 +97,9 @@ export async function checkAssignee(db, projectId, assigneeId) {
   return invalidTask([{ path: ["assigneeId"], message: "Choose someone who is on this project." }]);
 }
 
-// Assigning is a sensitive action (architecture, "Authorization"), so inside the
-// write's transaction we read the role again instead of trusting the earlier check.
-// Returns a 401/403 reply, or null when the user is still an officer.
-export async function recheckOfficer(tx, userId) {
-  const user = await tx.user.findUnique({ where: { id: userId }, select: { role: true } });
-  if (!user) return respond({ error: "Not logged in." }, 401);
-  if (user.role !== "officer") return denied("Only officers can do this.");
-  return null;
-}
+// W4D2-BE: recheckOfficer moved to permissions.js (meetings use it too). Kept
+// exported here so the task routes' imports don't change.
+export { recheckOfficer } from "@/lib/permissions";
 
 // Locks one task and its project until the transaction ends, so two people
 // saving at once (or an archive) can't interleave. Always task first, then
@@ -117,4 +112,16 @@ export async function lockTask(tx, id) {
   const projects = await tx.$queryRaw`SELECT archived FROM projects WHERE id = ${task.projectId} FOR UPDATE`;
   if (!projects.length || projects[0].archived) return { response: taskNotFound() };
   return { task };
+}
+
+// W4D2-BE: "My tasks": every task assigned to this user on a live project they
+// are still on. Used by GET /api/me/tasks and by the W4D2-FE dashboard, so the
+// rule lives in one place. Someone removed from a project stops seeing its tasks.
+export async function getMyTasks(userId) {
+  const rows = await prisma.task.findMany({
+    where: { assigneeId: userId, project: { archived: false, members: { some: { userId } } } },
+    select: { ...taskSelect, project: { select: { id: true, title: true } } },
+    orderBy: taskOrder,
+  });
+  return rows.map((row) => ({ ...toTask(row), project: row.project }));
 }
