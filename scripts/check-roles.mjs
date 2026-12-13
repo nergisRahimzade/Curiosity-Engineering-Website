@@ -134,6 +134,18 @@ function checks(ids) {
     { name: "Mark attendance at a competition", method: "PUT", path: `/api/events/${competition}/attendance/1`, body: { status: "present" }, expect: [401, 403, 403, 400] },
     { name: "Mark a missing user present", method: "PUT", path: `/api/events/${event}/attendance/2147483647`, body: { status: "present" }, expect: [401, 403, 403, 404] },
     { name: "Remove a missing attendance mark", method: "DELETE", path: `/api/events/${event}/attendance/2147483647`, expect: [401, 403, 403, 404] },
+
+    // Expenses and budget (W4D3-BE): officers only. Nothing here saves anything.
+    { name: "List this term's expenses", method: "GET", path: "/api/expenses", expect: [401, 403, 403, 200] },
+    { name: "List expenses for a badly written term", method: "GET", path: "/api/expenses?term=fall", expect: [401, 403, 403, 400] },
+    { name: "Log an expense (empty body)", method: "POST", path: "/api/expenses", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Edit a missing expense", method: "PATCH", path: "/api/expenses/2147483647", body: { category: "Check" }, expect: [401, 403, 403, 404] },
+    { name: "Open a missing expense's receipt", method: "GET", path: "/api/expenses/2147483647/receipt", expect: [401, 403, 403, 404] },
+    { name: "Upload a receipt to a missing expense", method: "POST", path: "/api/expenses/2147483647/receipt", expect: [401, 403, 403, 404] },
+    { name: "Budget for every term", method: "GET", path: "/api/budget", expect: [401, 403, 403, 200] },
+    { name: "One term's budget and spending", method: "GET", path: "/api/budget/2026-fall", expect: [401, 403, 403, 200] },
+    { name: "Set a budget (empty body)", method: "PUT", path: "/api/budget/2026-fall", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Set a budget for a badly written term", method: "PUT", path: "/api/budget/fall", body: { totalCents: 100 }, expect: [401, 403, 403, 400] },
   ];
 }
 
