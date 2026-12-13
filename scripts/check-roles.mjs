@@ -112,6 +112,14 @@ function checks(ids) {
     { name: "Delete a missing event", method: "DELETE", path: "/api/events/2147483647", expect: [401, 403, 403, 404] },
     // Officer-only round trip: create, edit and delete one real event, so nothing is left behind.
     { name: "Create, edit and delete an event", officerRoundTrip: newEvent, expect: [null, null, null, "ok"] },
+
+    // Tasks (W4D1-BE): officers and people on the project see its tasks; only officers
+    // create, assign and delete; the assignee changes only the status of their own task.
+    { name: "List the lead's project tasks", method: "GET", path: `/api/tasks?projectId=${ledProject}`, expect: [401, 200, 200, 200] },
+    { name: "List tasks of a project the lead isn't on", method: "GET", path: `/api/tasks?projectId=${publicProject}`, expect: [401, 403, 403, 200] },
+    { name: "Create a task (empty body)", method: "POST", path: "/api/tasks", body: {}, expect: [401, 403, 403, 400] },
+    { name: "Set a missing task's status", method: "PATCH", path: "/api/tasks/2147483647", body: { status: "done" }, expect: [401, 404, 404, 404] },
+    { name: "Delete a missing task", method: "DELETE", path: "/api/tasks/2147483647", expect: [401, 403, 403, 404] },
   ];
 }
 
