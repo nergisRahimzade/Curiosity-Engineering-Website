@@ -1,17 +1,22 @@
-// W3D2-FE: /dashboard, a member's home after logging in. This task builds a
-// minimal page and the "Projects I lead" section only. My projects, my tasks
-// and RSVPs come in later tasks (W4D2-FE onward).
+// W3D2-FE: /dashboard, a member's home after logging in. W3D2-FE built the
+// page and the "Projects I lead" section. W4D2-FE adds "My tasks" and "My
+// projects" (each links to the project's tasks page). RSVPs come later.
 //
 // proxy.js sends visitors to /login first, but that's only a convenience: the
 // section asks the database who is logged in (getProjectsILead) and which
 // projects they really lead. Being an officer doesn't add projects here.
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
 import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid";
+import TaskTable from "@/components/tasks/TaskTable";
+import { getMyProjects } from "@/lib/member-tasks";
 import { getProjectsILead } from "@/lib/project-editor";
+import { getMyTasks } from "@/lib/tasks";
 
 export const metadata = {
   title: "Dashboard",
@@ -37,17 +42,77 @@ async function DashboardContent() {
   if (result.status) redirect("/login");
 
   const { user, projects } = result;
+  // Both reads use the id the database just confirmed (getProjectsILead).
+  const [tasks, myProjects] = await Promise.all([getMyTasks(user.id), getMyProjects(user.id)]);
   return (
     <>
       <p className="mt-4 max-w-xl text-muted">
         Welcome, <span className="font-medium text-foreground">{user.name}</span>. Your
-        projects, tasks and RSVPs will show here in a later update.
+        RSVPs will show here in a later update.
       </p>
+
+      <MyTasks tasks={tasks} viewerId={user.id} />
+      <MyProjects projects={myProjects} />
 
       {/* The plan shows "Projects I lead" only to project leads, so
           everyone else sees nothing here (no "you lead nothing" note). */}
       {projects.length > 0 && <LeadProjects projects={projects} />}
     </>
+  );
+}
+
+// W4D2-FE: tasks assigned to me on live projects I'm still on. The status
+// dropdown saves straight away through PATCH /api/tasks/[id].
+function MyTasks({ tasks, viewerId }) {
+  return (
+    <section aria-labelledby="my-tasks-heading" className="mt-12">
+      <h2 id="my-tasks-heading" className="text-xl font-semibold tracking-tight">My tasks</h2>
+      <p className="mt-2 max-w-xl text-sm text-muted">
+        Soonest due first. Change a status with its dropdown; it saves straight away.
+      </p>
+      <TaskTable
+        caption="My tasks"
+        hideCaption
+        id="my-tasks"
+        tasks={tasks}
+        viewerId={viewerId}
+        showProject
+        empty="No tasks are assigned to you right now."
+      />
+    </section>
+  );
+}
+
+// W4D2-FE: every project I'm on, with a link to its tasks page (the
+// architecture's dashboard lists "My projects"; members need a way in).
+function MyProjects({ projects }) {
+  return (
+    <section aria-labelledby="my-projects-heading" className="mt-12">
+      <h2 id="my-projects-heading" className="text-xl font-semibold tracking-tight">My projects</h2>
+      {projects.length === 0 ? (
+        <p className="mt-2 max-w-xl text-sm text-muted">
+          You&apos;re not on a project yet. Officers add members to projects.
+        </p>
+      ) : (
+        <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+          {projects.map((project) => (
+            <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-medium break-words">{project.title}</span>
+                {project.projectRole === "lead" && <Badge tone="accent">Lead</Badge>}
+              </span>
+              <Link
+                href={`/projects/${project.id}/tasks`}
+                aria-label={`Tasks: ${project.title}`}
+                className="text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                Tasks
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
