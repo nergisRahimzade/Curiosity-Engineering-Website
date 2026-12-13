@@ -29,7 +29,8 @@ import { publicProjectSelect, toProject } from "@/lib/projects";
 // 401 → log in, 403 → "you can't edit this". A 500 (database down, missing
 // JWT_SECRET) throws, so the route's error.js shows "couldn't load" and a
 // failure never looks like "no projects" or "not allowed".
-function refusal(response) {
+// (W4D2-FE: exported so member-tasks.js answers the same way.)
+export function refusal(response) {
   if (response.status === 401 || response.status === 403) {
     return { status: response.status };
   }
@@ -56,7 +57,8 @@ export async function getProjectsILead() {
   });
 
   return {
-    user: { name: auth.user.name },
+    // W4D2-FE: the id lets the dashboard load this user's tasks and projects.
+    user: { id: auth.user.id, name: auth.user.name },
     projects: memberships.map(({ project }) => toEditorProject(project)),
   };
 }
