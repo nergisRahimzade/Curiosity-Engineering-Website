@@ -26,7 +26,7 @@ async function OfficerHome() {
   if (result.status === 401) redirect("/login");
   if (result.status === 403) return <OfficerDenied />;
   return <>
-    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar and tasks.</p>
+    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar, tasks and meetings.</p>
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
@@ -34,6 +34,8 @@ async function OfficerHome() {
         ["events", "Events", "Add calendar events and update their Pacific times, location and linked project."],
         // W4D1-FE: task assignment.
         ["tasks", "Tasks", "Add tasks to a project and assign them to people on it."],
+        // W4D3-FE: meeting notes and attendance.
+        ["meetings", "Meetings", "Mark who came to each meeting, and keep notes for project meetings."],
       ].map(([path, title, description]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
         <div className="max-w-prose"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
         <Button href={`/officer/${path}`} variant="secondary">Manage {path}</Button>
