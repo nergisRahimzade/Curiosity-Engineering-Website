@@ -2,7 +2,7 @@
 import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireOfficer } from "@/lib/permissions";
-import { getPublicProjects, publicProjectSelect } from "@/lib/projects";
+import { getPublicProjects, publicProjectSelect, toProject } from "@/lib/projects";
 import { createProjectSchema, projectDatesSchema, readBody, databaseData, invalid, failure } from "@/lib/project-api";
 
 export async function GET() {
@@ -20,7 +20,9 @@ export async function POST(request) {
   const dates = projectDatesSchema.safeParse({ startDate: body.data.startDate ?? null, endDate: body.data.endDate ?? null });
   if (!dates.success) return invalid(dates.error.issues);
   try {
-    const project = await prisma.project.create({ data: databaseData(body.data), select: publicProjectSelect });
-    return Response.json({ project }, { status: 201 });
+    const row = await prisma.project.create({ data: databaseData(body.data), select: publicProjectSelect });
+    // fix/project-api-responses: same shape as GET (toProject), so the reply never
+    // carries the private storage address of a photo or a date with a time on it.
+    return Response.json({ project: toProject(row) }, { status: 201 });
   } catch (error) { return failure(error); }
 }
