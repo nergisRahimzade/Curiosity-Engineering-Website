@@ -9,9 +9,11 @@ export function container() {
   if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".blob.core.windows.net") || parsed.search || parsed.username || parsed.password || parsed.pathname !== "/") throw new Error("Invalid storage endpoint");
   return new BlobServiceClient(parsed.origin, new DefaultAzureCredential()).getContainerClient(name);
 }
+// W4D3-BE: receipts ("receipts" kind) may also be PDFs; photos stay images only.
 export function storedBlob(url, kind, id) {
   const c = container();
   const prefix = `${c.url}/${kind}/${id}/`;
-  if (!url?.startsWith(prefix) || !/^[a-f0-9-]+\.(jpg|png|webp)$/.test(url.slice(prefix.length))) return null;
+  const name = kind === "receipts" ? /^[a-f0-9-]+\.(jpg|png|webp|pdf)$/ : /^[a-f0-9-]+\.(jpg|png|webp)$/;
+  if (!url?.startsWith(prefix) || !name.test(url.slice(prefix.length))) return null;
   return c.getBlockBlobClient(url.slice(c.url.length + 1));
 }
