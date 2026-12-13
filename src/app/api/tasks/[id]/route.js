@@ -24,24 +24,29 @@ export async function PATCH(request, { params }) {
 
   try {
     return await prisma.$transaction(async (tx) => {
+      // Read the role again inside the transaction: a token can't be taken back,
+      // and an officer demoted a moment ago must not reassign anything.
+      const me = await tx.user.findUnique({ where: { id: auth.user.id }, select: { role: true } });
+      if (!me) return respond({ error: "Not logged in." }, 401);
+      const officer = me.role === "officer";
+
+      // Anything but { status } is officer-only. Answer that before looking the task
+      // up: the reply is then the same whether the task exists or not, so it gives
+      // nothing away, and a just-demoted officer hears "not allowed", not "not found".
+      if (!officer && Object.keys(data).some((key) => key !== "status")) {
+        return denied("Only officers can change a task's details or who it's assigned to.");
+      }
+
       const locked = await lockTask(tx, id);
       if (locked.response) return locked.response;
       const { task } = locked;
 
-      // Read the role again inside the lock: a token can't be taken back, and an
-      // officer demoted a moment ago must not reassign anything.
-      const me = await tx.user.findUnique({ where: { id: auth.user.id }, select: { role: true } });
-      if (!me) return respond({ error: "Not logged in." }, 401);
-
-      if (me.role === "officer") {
+      if (officer) {
         const badAssignee = "assigneeId" in data ? await checkAssignee(tx, task.projectId, data.assigneeId) : null;
         if (badAssignee) return badAssignee;
       } else {
         // Someone outside the project gets "not found", so task ids can't be probed.
         if (!(await projectRoleOf(tx, task.projectId, auth.user.id))) return taskNotFound();
-        if (Object.keys(data).some((key) => key !== "status")) {
-          return denied("Only officers can change a task's details or who it's assigned to.");
-        }
         if (task.assigneeId !== auth.user.id) return denied("You can only change the status of tasks assigned to you.");
       }
 

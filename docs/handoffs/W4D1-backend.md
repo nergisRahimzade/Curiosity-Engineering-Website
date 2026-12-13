@@ -32,8 +32,9 @@ Each task in a reply (`toTask()` in `src/lib/tasks.js`):
 - **Sensitive action** (architecture, "Authorization"): every write locks the rows and re-reads
   the user's role in the same transaction, so a demoted officer can't create, assign or delete.
 - **Non-officers:** the assignee may change the status only while they're still on the project.
-  Someone outside the project gets `404` for a task (and `403` for a project's list, whether it
-  exists or not), so ids can't be probed.
+  A non-officer sending anything but `{ status }` gets `403` before the task is even looked up, so
+  that answer is the same whether the task exists. A `{ status }` from someone outside the project
+  gets `404` (and a project's list gets `403` whether it exists or not), so ids can't be probed.
 - **Archived projects** are treated as gone, as in W3D1: no list, no new tasks, no edits (`404`).
 - **Delete** (officers only) was approved by Nergis on Dec 13. Nothing else points at a task, so
   deleting one can't break other records.
@@ -65,16 +66,19 @@ None: no new env vars, packages or migrations.
 
 ## Verification
 
+- **Review fix (W4D1-FE testing):** a just-demoted officer saving the task form saw "This task
+  no longer exists". An officer-only edit from a non-officer now gets `403` before the task lookup.
+
 - `npm run lint`: passes. `npm run build`: passes.
 - **Setup:** production build (`next start`, port 3100) against a throwaway local database
   (`npx prisma dev --name w4d1-test`), migrated with `prisma migrate deploy` and filled with
   `prisma db seed` (sample data on, throwaway passwords and `JWT_SECRET`). No Azure contacted.
 - `node scripts/check-roles.mjs`: **all 35 rows match the plan**, the 5 new task rows included.
-- A scratch script (not committed) made **46 checks**, all passing, among them:
+- A scratch script (not committed) made **48 checks**, all passing, among them:
   - **Lists:** visitor 401, member/lead/officer 200; a member not on the project 403, including for a missing project id; archived or missing project for an officer 404.
   - **Creating:** member and lead 403; unknown status, Feb 30 due date or a `createdById` in the body 400; an assignee not on the project 400; archived project 404; the title is trimmed and an empty description becomes null.
-  - **Editing:** the assignee may set the status (200) but not the title or assignee (403); the lead, who isn't the assignee, 403; a member on another project's task 404; after reassignment the old assignee 403 and the new one 200; an assignee removed from the project 404; a task on a now-archived project 404.
-  - **Demoted officer** (token still says officer): create 403, reassign 404, delete 403.
+  - **Editing:** the assignee may set the status (200) but not the title or assignee (403); the lead, who isn't the assignee, 403; a member on another project's task: status 404, title 403; after reassignment the old assignee 403 and the new one 200; an assignee removed from the project 404; a task on a now-archived project 404.
+  - **Demoted officer** (token still says officer): create 403, reassign 403 (also for a missing task), delete 403.
   - **Deleting:** member and lead 403; officer 204, then 404.
 - **Not checked:** two transactions racing each other. The in-transaction re-check is the same
   pattern as the W3D2 overview and W3D3 photo routes.
