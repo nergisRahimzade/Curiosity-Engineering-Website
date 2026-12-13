@@ -68,7 +68,7 @@ async function call(cookie, method, path, body) {
 // [visitor, member, lead, officer]. A body of {} on a write is on purpose: a 400 then
 // proves the role got past the permission check without saving anything.
 function checks(ids) {
-  const { publicProject, ledProject, privateProject, missingProject, activity, event } = ids;
+  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition } = ids;
   const newEvent = {
     title: "Route check event (temporary)", type: "general_meeting",
     startsAt: "2027-06-01T18:00:00-07:00", endsAt: "2027-06-01T19:00:00-07:00",
@@ -120,6 +120,20 @@ function checks(ids) {
     { name: "Create a task (empty body)", method: "POST", path: "/api/tasks", body: {}, expect: [401, 403, 403, 400] },
     { name: "Set a missing task's status", method: "PATCH", path: "/api/tasks/2147483647", body: { status: "done" }, expect: [401, 404, 404, 404] },
     { name: "Delete a missing task", method: "DELETE", path: "/api/tasks/2147483647", expect: [401, 403, 403, 404] },
+    { name: "My tasks (dashboard)", method: "GET", path: "/api/me/tasks", expect: [401, 200, 200, 200] },
+
+    // Meeting notes and attendance (W4D2-BE): officers only. Notes only on project
+    // meetings; attendance on general and project meetings. No write here saves anything.
+    { name: "List a project meeting's notes", method: "GET", path: `/api/events/${projectMeeting}/notes`, expect: [401, 403, 403, 200] },
+    { name: "Add a note (empty body)", method: "POST", path: `/api/events/${projectMeeting}/notes`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Add a note to a general meeting", method: "POST", path: `/api/events/${event}/notes`, body: { content: "Check" }, expect: [401, 403, 403, 400] },
+    { name: "Edit a missing note", method: "PATCH", path: `/api/events/${projectMeeting}/notes/2147483647`, body: { content: "Check" }, expect: [401, 403, 403, 404] },
+    { name: "Delete a missing note", method: "DELETE", path: `/api/events/${projectMeeting}/notes/2147483647`, expect: [401, 403, 403, 404] },
+    { name: "List a meeting's attendance", method: "GET", path: `/api/events/${event}/attendance`, expect: [401, 403, 403, 200] },
+    { name: "Mark attendance (empty body)", method: "PUT", path: `/api/events/${event}/attendance/1`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Mark attendance at a competition", method: "PUT", path: `/api/events/${competition}/attendance/1`, body: { status: "present" }, expect: [401, 403, 403, 400] },
+    { name: "Mark a missing user present", method: "PUT", path: `/api/events/${event}/attendance/2147483647`, body: { status: "present" }, expect: [401, 403, 403, 404] },
+    { name: "Remove a missing attendance mark", method: "DELETE", path: `/api/events/${event}/attendance/2147483647`, expect: [401, 403, 403, 404] },
   ];
 }
 
@@ -138,6 +152,9 @@ async function findIds(cookies) {
     privateProject: titled(memberOf, "Club Website"),
     activity: titled(activities, "Soldering Workshop"),
     event: titled(events, "Spring Kickoff Meeting"),
+    // W4D2-BE: any upcoming project meeting and competition will do.
+    projectMeeting: events.find((e) => e.type === "project_meeting")?.id,
+    competition: events.find((e) => e.type === "competition")?.id,
   };
   // The largest id an Int can hold: no real project has it. (The archived sample project
   // can't be looked up here, because the API hides it everywhere; that's the point.)
