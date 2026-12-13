@@ -1,4 +1,5 @@
 // W3D5-FE: Officer home links to the three content editors; current role checked.
+// W4D1-FE: adds the task assignment page.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Button from "@/components/Button";
@@ -25,12 +26,14 @@ async function OfficerHome() {
   if (result.status === 401) redirect("/login");
   if (result.status === 403) return <OfficerDenied />;
   return <>
-    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities and calendar.</p>
+    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar and tasks.</p>
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
         ["activities", "Activities", "Share past club activities, dates and photos."],
         ["events", "Events", "Add calendar events and update their Pacific times, location and linked project."],
+        // W4D1-FE: task assignment.
+        ["tasks", "Tasks", "Add tasks to a project and assign them to people on it."],
       ].map(([path, title, description]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
         <div className="max-w-prose"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
         <Button href={`/officer/${path}`} variant="secondary">Manage {path}</Button>

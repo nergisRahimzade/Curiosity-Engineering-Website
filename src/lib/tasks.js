@@ -25,6 +25,10 @@ export const taskSelect = {
   createdBy: { select: { id: true, name: true } },
 };
 
+// The one task order: soonest due date first, tasks without one last; id keeps
+// the order stable. W4D1-FE: the officer page shares it with the API.
+export const taskOrder = [{ dueDate: { sort: "asc", nulls: "last" } }, { id: "asc" }];
+
 // Every task reply goes through toTask(), so all routes and pages get one shape.
 export function toTask(row) {
   return {
