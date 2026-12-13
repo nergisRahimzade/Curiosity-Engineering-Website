@@ -17,6 +17,8 @@ import Button from "@/components/Button";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
 import Table from "@/components/Table";
+// Status colours are shared with the member task pages (W4D2-FE).
+import { TASK_STATUS_TONES } from "@/lib/task-validation";
 import { formatActivityDate } from "@/components/activities/ActivityList";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import TaskForm from "@/components/officer/TaskForm";
@@ -24,9 +26,6 @@ import { getOfficerTasks } from "@/lib/officer-tasks";
 import { parseProjectId } from "@/lib/projects";
 
 export const metadata = { title: "Manage tasks", robots: { index: false, follow: false } };
-
-// Status words always show as text; the colour only repeats them.
-const STATUS_TONES = { todo: "neutral", in_progress: "accent", done: "success" };
 
 export default function TasksPage({ searchParams }) {
   return (
@@ -136,7 +135,7 @@ function ProjectTasks({ project, members, tasks, query }) {
               ),
             },
             { key: "assignee", header: "Assigned to", render: (row) => row.assignee?.name ?? <span className="text-muted">Not assigned</span> },
-            { key: "status", header: "Status", render: (row) => <Badge tone={STATUS_TONES[row.status]}>{row.statusLabel}</Badge> },
+            { key: "status", header: "Status", render: (row) => <Badge tone={TASK_STATUS_TONES[row.status]}>{row.statusLabel}</Badge> },
             { key: "dueDate", header: "Due", render: (row) => (row.dueDate ? <time dateTime={row.dueDate} className="whitespace-nowrap">{formatActivityDate(row.dueDate)}</time> : <span className="text-muted">None</span>) },
           ]}
         />

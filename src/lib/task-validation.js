@@ -11,6 +11,9 @@ export const TASK_STATUS_LABELS = {
   done: "Done",
 };
 export const TASK_STATUSES = Object.keys(TASK_STATUS_LABELS);
+// W4D2-FE: each status's Badge colour, moved here from /officer/tasks so the
+// member pages use the same colours. The words always carry the meaning.
+export const TASK_STATUS_TONES = { todo: "neutral", in_progress: "accent", done: "success" };
 
 // Largest id a PostgreSQL Int column can hold (same limit as permissions.js).
 const MAX_INT_ID = 2147483647;
