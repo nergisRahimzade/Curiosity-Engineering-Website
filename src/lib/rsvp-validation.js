@@ -1,5 +1,6 @@
 // W4D4-BE: RSVP form rules (Zod), shared by the RSVP forms API and the W4D5-FE
 // form builder. Browser-safe: only Zod, no database.
+// W4D5-BE: adds the answer rules for RSVP responses (bottom of the file).
 //
 // Questions are stored as JSON in rsvp_forms.questions (architecture, "Notes"):
 //   [{ "label": "Will you attend?", "type": "choice", "options": ["Going", "Not going"], "required": true },
@@ -59,3 +60,40 @@ export const createFormSchema = fields.extend({
 export const updateFormSchema = fields.partial().strict().refine(
   (value) => Object.keys(value).length > 0, "Send at least one form field.",
 );
+
+// --- Answers (W4D5-BE) -------------------------------------------------------------
+//
+// PUT /api/rsvp/[formId]/response sends { answers: [...] }: one answer per
+// question, in question order (rsvp_responses.answers is stored that way).
+// Each answer is a string, or null for "left blank". The W4D5-FE fill page
+// uses the same rules, so a member sees the API's messages before sending.
+
+export const MAX_ANSWER_LENGTH = 2000;
+
+// Step 1, before the form is loaded: the body has the right shape.
+export const responseBodySchema = z.object({
+  answers: z.array(z.string().max(MAX_ANSWER_LENGTH, `Keep answers under ${MAX_ANSWER_LENGTH} characters.`).nullable()).max(30),
+}).strict();
+
+// A blank answer ("" or only spaces) is stored as null, so "not answered"
+// looks the same whichever way it was sent.
+const blankToNull = (value) => (typeof value === "string" && value.trim() === "" ? null : value);
+
+function answerSchema(question) {
+  const base = question.type === "choice"
+    ? z.string().nullable().transform(blankToNull)
+      .refine((value) => value === null || question.options.includes(value), "Pick one of the options.")
+    : z.string().max(MAX_ANSWER_LENGTH, `Keep answers under ${MAX_ANSWER_LENGTH} characters.`).nullable()
+      .transform((value) => blankToNull(value)?.trim() ?? null);
+  return question.required ? base.refine((value) => value !== null, "Answer this question.") : base;
+}
+
+// Step 2, with the form's stored questions: exactly one answer per question,
+// required ones answered, choice answers one of the options. Errors point at
+// ["answers", index], so a page can put each message under its question.
+export function answersSchemaFor(questions) {
+  return z.object({
+    answers: z.array(z.string().nullable()).length(questions.length, "Answer every question on the form, in order.")
+      .pipe(z.tuple(questions.map(answerSchema))),
+  }).strict();
+}

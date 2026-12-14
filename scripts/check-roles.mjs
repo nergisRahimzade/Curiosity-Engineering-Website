@@ -156,6 +156,18 @@ function checks(ids) {
     { name: "Create a second form for the same event", method: "POST", path: "/api/rsvp", body: { eventId: rsvpEvent, title: "Check", questions: [{ label: "Going?", type: "choice", options: ["Yes", "No"] }] }, expect: [401, 403, 403, 409] },
     { name: "Edit a missing RSVP form", method: "PATCH", path: "/api/rsvp/2147483647", body: { title: "Check" }, expect: [401, 403, 403, 404] },
     { name: "Delete a missing RSVP form", method: "DELETE", path: "/api/rsvp/2147483647", expect: [401, 403, 403, 404] },
+
+    // RSVP responses (W4D5-BE): anyone logged in reads and saves their own answer;
+    // only officers read everyone's. The seeded form closed on Dec 1, 2026, so the
+    // valid answer below stops at 409 and nothing is saved.
+    { name: "My RSVP answer", method: "GET", path: `/api/rsvp/${rsvpForm}/response`, expect: [401, 200, 200, 200] },
+    { name: "My answer to a missing form", method: "GET", path: "/api/rsvp/2147483647/response", expect: [401, 404, 404, 404] },
+    { name: "Answer an RSVP form (empty body)", method: "PUT", path: `/api/rsvp/${rsvpForm}/response`, body: {}, expect: [401, 400, 400, 400] },
+    { name: "Answer a closed RSVP form", method: "PUT", path: `/api/rsvp/${rsvpForm}/response`, body: { answers: ["Going", null] }, expect: [401, 409, 409, 409] },
+    { name: "Answer a missing RSVP form", method: "PUT", path: "/api/rsvp/2147483647/response", body: { answers: [] }, expect: [401, 404, 404, 404] },
+    { name: "List a form's responses", method: "GET", path: `/api/rsvp/${rsvpForm}/responses`, expect: [401, 403, 403, 200] },
+    { name: "Responses to a missing form", method: "GET", path: "/api/rsvp/2147483647/responses", expect: [401, 403, 403, 404] },
+    { name: "My upcoming RSVPs (dashboard)", method: "GET", path: "/api/me/rsvps", expect: [401, 200, 200, 200] },
   ];
 }
 
