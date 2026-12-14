@@ -1,6 +1,6 @@
 // W3D2-FE: /dashboard, a member's home after logging in. W3D2-FE built the
 // page and the "Projects I lead" section. W4D2-FE adds "My tasks" and "My
-// projects" (each links to the project's tasks page). RSVPs come later.
+// projects" (each links to the project's tasks page). W4D5-FE adds "My RSVPs".
 //
 // proxy.js sends visitors to /login first, but that's only a convenience: the
 // section asks the database who is logged in (getProjectsILead) and which
@@ -16,6 +16,8 @@ import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid
 import TaskTable from "@/components/tasks/TaskTable";
 import { getMyProjects } from "@/lib/member-tasks";
 import { getProjectsILead } from "@/lib/project-editor";
+import { formatEventDate, formatEventTime } from "@/lib/calendar";
+import { getMyRsvps } from "@/lib/rsvp";
 import { getMyTasks } from "@/lib/tasks";
 
 export const metadata = {
@@ -43,14 +45,14 @@ async function DashboardContent() {
 
   const { user, projects } = result;
   // Both reads use the id the database just confirmed (getProjectsILead).
-  const [tasks, myProjects] = await Promise.all([getMyTasks(user.id), getMyProjects(user.id)]);
+  const [tasks, myProjects, rsvps] = await Promise.all([getMyTasks(user.id), getMyProjects(user.id), getMyRsvps(user.id)]);
   return (
     <>
       <p className="mt-4 max-w-xl text-muted">
-        Welcome, <span className="font-medium text-foreground">{user.name}</span>. Your
-        RSVPs will show here in a later update.
+        Welcome, <span className="font-medium text-foreground">{user.name}</span>.
       </p>
 
+      <MyRsvps forms={rsvps} />
       <MyTasks tasks={tasks} viewerId={user.id} />
       <MyProjects projects={myProjects} />
 
@@ -58,6 +60,46 @@ async function DashboardContent() {
           everyone else sees nothing here (no "you lead nothing" note). */}
       {projects.length > 0 && <LeadProjects projects={projects} />}
     </>
+  );
+}
+
+// W4D5-FE: RSVP forms for events that haven't ended (architecture's dashboard:
+// "my upcoming RSVPs"). Each says whether I've answered, in words as well as colour.
+function MyRsvps({ forms }) {
+  return (
+    <section aria-labelledby="my-rsvps-heading" className="mt-12">
+      <h2 id="my-rsvps-heading" className="text-xl font-semibold tracking-tight">My RSVPs</h2>
+      {forms.length === 0 ? (
+        <p className="mt-2 max-w-xl text-sm text-muted">No upcoming events are asking for an RSVP right now.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
+          {forms.map((form) => {
+            const status = form.answered ? ["success", "Answered"] : form.isOpen ? ["danger", "Not answered"] : ["neutral", "Closed"];
+            const action = form.isOpen ? (form.answered ? "Change answers" : "Answer") : "View";
+            return (
+              <li key={form.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium break-words">{form.title}</span>
+                    <Badge tone={status[0]}>{status[1]}</Badge>
+                  </span>
+                  <span className="mt-1 block text-sm text-muted break-words">
+                    {form.event.title} · {formatEventDate(form.event.startsAt)}, {formatEventTime(form.event.startsAt)}
+                  </span>
+                </span>
+                <Link
+                  href={`/rsvp/${form.id}`}
+                  aria-label={`${action}: ${form.title}`}
+                  className="text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  {action}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 

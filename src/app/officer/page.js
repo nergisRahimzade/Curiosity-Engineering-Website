@@ -1,6 +1,7 @@
 // W3D5-FE: Officer home links to the three content editors; current role checked.
 // W4D1-FE: adds the task assignment page.
 // W4D4-FE: adds the expense log and term budget.
+// W4D5-FE: adds RSVP forms.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Button from "@/components/Button";
@@ -27,7 +28,7 @@ async function OfficerHome() {
   if (result.status === 401) redirect("/login");
   if (result.status === 403) return <OfficerDenied />;
   return <>
-    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings and expenses.</p>
+    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses and RSVP forms.</p>
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
@@ -38,9 +39,11 @@ async function OfficerHome() {
         // W4D3-FE: meeting notes and attendance.
         ["meetings", "Meetings", "Mark who came to each meeting, and keep notes for project meetings."],
         ["expenses", "Expenses", "Log spending and receipts, and check the term's remaining budget."],
-      ].map(([path, title, description]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
+        // W4D5-FE: RSVP form builder and responses.
+        ["rsvp", "RSVP forms", "Ask members who is coming to an event, and read their answers.", "Manage RSVP forms"],
+      ].map(([path, title, description, action]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
         <div className="max-w-prose"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
-        <Button href={`/officer/${path}`} variant="secondary">Manage {path}</Button>
+        <Button href={`/officer/${path}`} variant="secondary">{action ?? `Manage ${path}`}</Button>
       </li>)}
     </ul>
   </>;
