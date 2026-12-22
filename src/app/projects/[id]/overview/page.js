@@ -157,10 +157,10 @@ function EditorSkeleton() {
       <p role="status" className="sr-only">
         Loading project…
       </p>
-      <div className="h-6 w-2/3 animate-pulse rounded bg-line/60" />
+      <div className="h-6 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
       <div className="mt-12 space-y-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-11 animate-pulse rounded-md bg-line/40" />
+          <div key={i} className="h-11 animate-pulse motion-reduce:animate-none rounded-md bg-line/40" />
         ))}
       </div>
     </div>

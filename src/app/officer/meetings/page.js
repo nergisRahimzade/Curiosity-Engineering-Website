@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { getOfficerMeetings } from "@/lib/officer-meetings";
@@ -21,7 +22,7 @@ export default function MeetingsPage() {
     <Container as="section" spacing="page">
       <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Meetings</h1>
-      <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading meetings…</p>}>
+      <Suspense fallback={<LoadingState label="Loading meetings…" />}>
         <Meetings />
       </Suspense>
     </Container>

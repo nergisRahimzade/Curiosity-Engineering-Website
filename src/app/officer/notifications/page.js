@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import NotificationsManager from "@/components/officer/NotificationsManager";
 import { getOfficerNotifications } from "@/lib/officer-notifications";
@@ -19,7 +20,7 @@ export default function NotificationsPage() {
       <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Notifications</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
-      <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading reminders…</p>}>
+      <Suspense fallback={<LoadingState label="Loading reminders…" />}>
         <Content />
       </Suspense>
     </Container>

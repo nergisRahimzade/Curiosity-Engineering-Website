@@ -5,6 +5,7 @@ import Badge from "@/components/Badge";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import FormField from "@/components/FormField";
 import JumpLink from "@/components/JumpLink";
 import Table from "@/components/Table";
@@ -21,7 +22,7 @@ export default function ExpensesPage({ searchParams }) {
   return <Container as="section" spacing="page">
     <BackLink href="/officer">Officer home</BackLink>
     <h1 className="mt-8 text-3xl font-semibold tracking-tight">Expense log</h1>
-    <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading expenses and budget…</p>}>
+    <Suspense fallback={<LoadingState label="Loading expenses and budget…" />}>
       <ExpenseContent searchParams={searchParams} />
     </Suspense>
   </Container>;

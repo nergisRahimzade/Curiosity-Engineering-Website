@@ -10,6 +10,7 @@ import Badge from "@/components/Badge";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { getOfficerRsvpForms } from "@/lib/officer-rsvp";
@@ -21,7 +22,7 @@ export default function RsvpFormsPage({ searchParams }) {
     <Container as="section" spacing="page">
       <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">RSVP forms</h1>
-      <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading RSVP forms…</p>}>
+      <Suspense fallback={<LoadingState label="Loading RSVP forms…" />}>
         <Forms searchParams={searchParams} />
       </Suspense>
     </Container>

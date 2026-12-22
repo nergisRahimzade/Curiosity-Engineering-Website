@@ -1,11 +1,13 @@
 // Projects grid for /projects. Added in setup; W3D1-FE links cards to
 // /projects/[id], uses h2 titles and shows only public fields.
-// W3D1-BE: Preserve runtime signals and log safe database error details.
-import { unstable_rethrow } from "next/navigation";
+//
+// W5D4-FE: A failed read is NOT caught here on purpose. It throws to
+// src/app/(public)/projects/error.js, whose "Try again" reads the data again.
 import Image from "next/image";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
+import EmptyState from "@/components/EmptyState";
 import { getPublicProjects } from "@/lib/projects";
 
 const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
@@ -13,14 +15,7 @@ const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
 // Fetches projects and lays them out as cards. Wrap in <Suspense> with
 // <ProjectGridSkeleton /> as the fallback.
 export default async function ProjectGrid() {
-  let projects;
-  try {
-    projects = await getPublicProjects();
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("Project read failed:", error?.code ?? error?.name);
-    return <ProjectsError />;
-  }
+  const projects = await getPublicProjects();
 
   if (projects.length === 0) return <ProjectsEmpty />;
 
@@ -98,48 +93,29 @@ export function ProjectStatus({ label, className = "" }) {
 // "No projects yet" state. Shown when no public projects exist.
 export function ProjectsEmpty() {
   return (
-    <div className="rounded-lg border border-dashed border-line px-6 py-16 text-center">
-      <h2 className="text-lg font-semibold tracking-tight">No projects yet</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-        The club&apos;s projects will show up here once they&apos;re added.
-        Want to start one?
-      </p>
-      <Button href="/register" variant="secondary" className="mt-6">
-        Join the club
-      </Button>
-    </div>
-  );
-}
-
-function ProjectsError() {
-  return (
-    <div
-      role="alert"
-      className="rounded-lg border border-line px-6 py-16 text-center"
+    <EmptyState
+      title="No projects yet"
+      action={<Button href="/register" variant="secondary">Join the club</Button>}
     >
-      <h2 className="text-lg font-semibold tracking-tight">
-        Projects couldn&apos;t load
-      </h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-        Something went wrong on our side. Please try again in a few minutes.
-      </p>
-      <Button href="/projects" variant="secondary" className="mt-6">
-        Try again
-      </Button>
-    </div>
+      The club&apos;s projects will show up here once they&apos;re added.
+      Want to start one?
+    </EmptyState>
   );
 }
 
 // Same grid with grey blocks, shown while projects load.
 export function ProjectGridSkeleton() {
   return (
-    <ul className={gridClass} aria-busy="true" aria-label="Loading projects">
-      {[0, 1, 2].map((i) => (
-        <li
-          key={i}
-          className="h-48 animate-pulse rounded-lg border border-line bg-line/40"
-        />
-      ))}
-    </ul>
+    <div role="status">
+      <span className="sr-only">Loading projects…</span>
+      <ul aria-hidden="true" className={gridClass}>
+        {[0, 1, 2].map((i) => (
+          <li
+            key={i}
+            className="h-48 animate-pulse rounded-lg border border-line bg-line/40 motion-reduce:animate-none"
+          />
+        ))}
+      </ul>
+    </div>
   );
 }

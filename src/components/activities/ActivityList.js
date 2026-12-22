@@ -7,6 +7,7 @@
 // src/app/(public)/activities/error.js, so a database problem shows
 // "Activities couldn't load" with Try again, never an empty list.
 
+import EmptyState from "@/components/EmptyState";
 import { getActivities } from "@/lib/activities";
 import ActivityPhoto from "./ActivityPhoto";
 
@@ -70,12 +71,9 @@ function ActivityItem({ activity: a }) {
 // No activities in the database yet. Only shown after a successful read.
 export function ActivitiesEmpty() {
   return (
-    <div className="rounded-lg border border-dashed border-line px-6 py-16 text-center">
-      <h2 className="text-lg font-semibold tracking-tight">No activities yet</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-        Workshops, trips and competitions will show up here once officers add them.
-      </p>
-    </div>
+    <EmptyState title="No activities yet">
+      Workshops, trips and competitions will show up here once officers add them.
+    </EmptyState>
   );
 }
 

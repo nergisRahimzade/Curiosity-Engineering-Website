@@ -3,6 +3,8 @@ import Card from "@/components/Card";
 import Container from "@/components/Container";
 import Badge from "@/components/Badge";
 import FormField from "@/components/FormField";
+import EmptyState from "@/components/EmptyState";
+import LoadingState from "@/components/LoadingState";
 import Table from "@/components/Table";
 import BackLink from "@/components/BackLink";
 import ImageUploadDemo from "./ImageUploadDemo";
@@ -192,6 +194,14 @@ export default function StyleguidePage() {
             </FormField>
             <FormField as="textarea" label="Notes" name="notes" rows={3} />
           </div>
+        </Section>
+
+        {/* W5D4-FE: error screens use ErrorState, which only shows inside error.js. */}
+        <Section title="Loading and empty">
+          <LoadingState label="Loading example…" rows={2} className="" />
+          <EmptyState title="No projects yet" titleAs="h3" className="mt-8">
+            Say why it&apos;s empty, or what to do next.
+          </EmptyState>
         </Section>
 
         {/* W5D3-FE */}

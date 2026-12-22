@@ -8,6 +8,8 @@ import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
+import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
 import { getPublicProjects } from "@/lib/projects";
 import { getEvents } from "@/lib/events";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
@@ -31,19 +33,21 @@ export default function HomePage() {
         </div>
       </Container>
 
-      {/* Featured projects */}
-      <Suspense fallback={
-        <Container as="section" className="py-8 sm:py-12">
-          <p role="status">Loading featured projects...</p>
-        </Container>
-      }>
-        <FeaturedProjects />
-      </Suspense>
+      {/* Featured projects. The heading stays outside Suspense, so it doesn't
+          jump in later and the section always says what happened. */}
+      <Container as="section" className="py-8 sm:py-12">
+        <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
+        <div className="mt-6">
+          <Suspense fallback={<ProjectGridSkeleton />}>
+            <FeaturedProjects />
+          </Suspense>
+        </div>
+      </Container>
 
       {/* Next three events. Each row opens that event's month and details. */}
       <Container as="section" className="py-8 sm:py-12">
         <h2 className="text-2xl font-semibold tracking-tight">Next events</h2>
-        <Suspense fallback={<p role="status" className="mt-6 text-muted">Loading upcoming events…</p>}>
+        <Suspense fallback={<LoadingState label="Loading upcoming events…" className="mt-6" />}>
           <UpcomingEvents />
         </Suspense>
         <div className="mt-6">
@@ -56,36 +60,34 @@ export default function HomePage() {
 
 // Keep the database wait inside the featured section's Suspense boundary.
 async function FeaturedProjects() {
-  // Same source as the /projects page. If it fails, hide the section
-  // instead of breaking the whole Home page.
-  let featured = [];
+  // Same source as the /projects page. If it fails, say so here instead of
+  // breaking the whole Home page or looking as if the club has no projects.
+  let featured;
   try {
     featured = (await getPublicProjects()).slice(0, 3);
   } catch (error) {
     unstable_rethrow(error);
     console.error("Project read failed:", error?.code ?? error?.name);
+    return <p className="text-muted">Projects couldn&apos;t load. Try the projects page again in a few minutes.</p>;
   }
 
-  if (!featured.length) return null;
+  if (!featured.length) return <p className="text-muted">No projects yet. The first ones will show up here.</p>;
   return (
-    <Container as="section" className="py-8 sm:py-12">
-      <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
-      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {featured.map((p) => (
-          <li key={p.id}>
-            {/* W3D1-FE: links to the project's page. The team line was
-                removed (names are membership data; see projects.js). */}
-            <Card
-              href={`/projects/${p.id}`}
-              eyebrow={p.dateLabel || null}
-              title={p.title}
-            >
-              {p.summary}
-            </Card>
-          </li>
-        ))}
-      </ul>
-    </Container>
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((p) => (
+        <li key={p.id}>
+          {/* W3D1-FE: links to the project's page. The team line was
+              removed (names are membership data; see projects.js). */}
+          <Card
+            href={`/projects/${p.id}`}
+            eyebrow={p.dateLabel || null}
+            title={p.title}
+          >
+            {p.summary}
+          </Card>
+        </li>
+      ))}
+    </ul>
   );
 }
 
