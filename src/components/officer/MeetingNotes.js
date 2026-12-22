@@ -44,11 +44,12 @@ const checkNote = (content) => noteSchema.safeParse({ content }).error?.issues?.
 export default function MeetingNotes({ eventId, initialNotes }) {
   const [notes, setNotes] = useState(initialNotes);
   const [notice, setNotice] = useState("");
+  const headingRef = useRef(null);
   const base = `/api/events/${eventId}/notes`;
 
   return (
     <section aria-labelledby="notes-heading" className="mt-12 border-t border-line pt-10">
-      <h2 id="notes-heading" className="text-xl font-semibold tracking-tight">Meeting notes</h2>
+      <h2 id="notes-heading" ref={headingRef} tabIndex={-1} className="text-xl font-semibold tracking-tight">Meeting notes</h2>
       <p className="mt-2 text-sm text-muted">Only officers can see these notes.</p>
       {/* Announces "Note added." and the like without moving focus. */}
       <p role="status" className="mt-2 text-sm font-medium text-success">{notice}</p>
@@ -68,7 +69,12 @@ export default function MeetingNotes({ eventId, initialNotes }) {
                 note={note}
                 url={`${base}/${note.id}`}
                 onSaved={(saved) => { setNotes((list) => list.map((n) => (n.id === saved.id ? saved : n))); setNotice("Note saved."); }}
-                onDeleted={() => { setNotes((list) => list.filter((n) => n.id !== note.id)); setNotice("Note deleted."); }}
+                onDeleted={() => {
+                  setNotes((list) => list.filter((n) => n.id !== note.id));
+                  setNotice("Note deleted.");
+                  // W5D5-FE: the note's own buttons are gone, so focus goes to the heading.
+                  requestAnimationFrame(() => headingRef.current?.focus());
+                }}
               />
             </li>
           ))}
@@ -152,6 +158,14 @@ function Note({ note, url, onSaved, onDeleted }) {
     fieldRef.current?.focus();
   }
 
+  function cancelEdit() {
+    setEditing(false);
+    setDraft(note.content);
+    setError("");
+    // The Cancel button disappears, so go back to Edit (as after saving).
+    requestAnimationFrame(() => editButtonRef.current?.focus());
+  }
+
   async function remove() {
     if (busy) return;
     setBusy(true);
@@ -182,7 +196,7 @@ function Note({ note, url, onSaved, onDeleted }) {
           />
           <div className="flex flex-wrap gap-3">
             <Button type="submit" size="sm" aria-disabled={busy || undefined}>{busy ? "Saving…" : "Save note"}</Button>
-            <Button size="sm" variant="ghost" onClick={() => { setEditing(false); setDraft(note.content); setError(""); }}>Cancel</Button>
+            <Button size="sm" variant="ghost" onClick={cancelEdit}>Cancel</Button>
           </div>
         </form>
       ) : (

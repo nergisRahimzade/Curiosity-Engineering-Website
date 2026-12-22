@@ -10,6 +10,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { focusFormAfterChange } from "@/components/JumpLink";
 import Button from "@/components/Button";
 import FormField from "@/components/FormField";
 import Modal from "@/components/Modal";
@@ -79,6 +80,7 @@ export default function TaskForm({ projectId, task, members }) {
     // After creating, open the new task's editor, like the other officer forms.
     afterSave: (data) => {
       if (!isNew) return false;
+      focusFormAfterChange("editor");
       router.replace(`${baseUrl}&edit=${data.task.id}#editor`);
       return true;
     },
@@ -168,6 +170,8 @@ function DeleteTask({ taskId, title, afterDelete }) {
       // Stay locked while the page changes, so Enter can't send a second delete.
       // replace() alone reads the list again (the page is dynamic). An extra
       // refresh() here raced the navigation and dropped the "Task deleted." notice.
+      // W5D5-FE: this form and its focused button are about to disappear.
+      focusFormAfterChange("editor");
       router.replace(afterDelete);
       return;
     }

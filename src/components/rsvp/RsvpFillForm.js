@@ -113,6 +113,12 @@ export default function RsvpFillForm({ form, response }) {
 function ChoiceQuestion({ question, index, value, error, saving, firstRef, onChange }) {
   const id = useId();
   const errorId = error ? `${id}-error` : undefined;
+  const optionsRef = useRef(null);
+  // The "Clear choice" button disappears, so focus goes back to the options.
+  function clear() {
+    onChange("");
+    optionsRef.current?.querySelector("input")?.focus();
+  }
   return (
     <fieldset aria-describedby={errorId}>
       <legend className="text-sm font-medium">
@@ -120,7 +126,7 @@ function ChoiceQuestion({ question, index, value, error, saving, firstRef, onCha
         {question.required && <span className="font-normal text-muted"> (required)</span>}
       </legend>
       {error && <p id={errorId} className="mt-1.5 text-sm text-danger">{error}</p>}
-      <div className="mt-2 space-y-1">
+      <div ref={optionsRef} className="mt-2 space-y-1">
         {question.options.map((option, i) => (
           <label key={option} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-line/40">
             <input
@@ -128,8 +134,9 @@ function ChoiceQuestion({ question, index, value, error, saving, firstRef, onCha
               name={`answer-${index + 1}`}
               value={option}
               checked={value === option}
-              onChange={() => onChange(option)}
-              disabled={saving}
+              // Not disabled while saving: that would drop keyboard focus.
+              onChange={() => { if (!saving) onChange(option); }}
+              aria-disabled={saving || undefined}
               ref={i === 0 ? firstRef : undefined}
               className="size-5 shrink-0 accent-accent"
             />
@@ -139,7 +146,7 @@ function ChoiceQuestion({ question, index, value, error, saving, firstRef, onCha
       </div>
       {/* A radio can't be unticked, so an optional question offers a way back to "no answer". */}
       {!question.required && value && (
-        <Button size="sm" variant="ghost" className="mt-1" onClick={() => onChange("")} aria-label={`Clear answer: ${question.label}`}>
+        <Button size="sm" variant="ghost" className="mt-1" onClick={clear} aria-label={`Clear choice: ${question.label}`}>
           Clear choice
         </Button>
       )}

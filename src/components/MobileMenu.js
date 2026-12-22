@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NavLinkList } from "@/components/NavLinks";
 import { useSession } from "@/lib/session";
@@ -12,10 +12,33 @@ export default function MobileMenu() {
   const pathname = usePathname();
   // W2D5-FE: same links by role as the desktop navbar (one shared request).
   const session = useSession();
+  const menuRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  // W5D5-FE: Esc closes the menu, and so does tabbing past its last link.
+  // It covers the top of the page, so left open it hid what had focus.
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    }
+    function onFocusIn(event) {
+      if (!menuRef.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
+    };
+  }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div ref={menuRef} className="md:hidden">
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav"

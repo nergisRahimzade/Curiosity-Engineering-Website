@@ -17,7 +17,7 @@ import Button from "@/components/Button";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
 import EmptyState from "@/components/EmptyState";
-import JumpLink from "@/components/JumpLink";
+import JumpLink, { JumpTarget } from "@/components/JumpLink";
 import FormField from "@/components/FormField";
 import Table from "@/components/Table";
 // Status colours are shared with the member task pages (W4D2-FE).
@@ -115,7 +115,9 @@ function ProjectTasks({ project, members, tasks, query }) {
         <h2 className="text-xl font-semibold tracking-tight break-words">{project.title}</h2>
         <JumpLink button href={`${base}#editor`}>Add task</JumpLink>
       </div>
-      {query.deleted === "1" && <p role="status" className="mt-3 text-sm font-medium text-success">Task deleted.</p>}
+      {/* W5D5-FE: always here, even empty: screen readers only announce text that
+          appears inside a status line they already know about. */}
+      <p role="status" className="mt-3 text-sm font-medium text-success">{query.deleted === "1" ? "Task deleted." : ""}</p>
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Table
@@ -146,7 +148,7 @@ function ProjectTasks({ project, members, tasks, query }) {
         />
 
         {/* W5D3-FE: on phones the form is below the table, so the task links jump to it. */}
-        <div id="editor" className="min-w-0 scroll-mt-8">
+        <JumpTarget id="editor">
           {editing && !task ? (
             <section>
               <h2 className="text-xl font-semibold tracking-tight">Task not found</h2>
@@ -156,7 +158,7 @@ function ProjectTasks({ project, members, tasks, query }) {
             // key: switching task or project starts a fresh form instead of keeping old typed text.
             <TaskForm key={`${project.id}-${task?.id ?? "new"}`} projectId={project.id} task={task} members={members} />
           )}
-        </div>
+        </JumpTarget>
       </div>
     </>
   );

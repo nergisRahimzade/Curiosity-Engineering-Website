@@ -7,7 +7,7 @@ import Button from "@/components/Button";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
 import FormField from "@/components/FormField";
-import JumpLink from "@/components/JumpLink";
+import JumpLink, { JumpTarget } from "@/components/JumpLink";
 import Table from "@/components/Table";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import ExpenseForm, { BudgetForm } from "@/components/officer/expenses/ExpenseForms";
@@ -100,10 +100,10 @@ async function ExpenseContent({ searchParams }) {
             ]} />
         </section>
       </div>
-      {editing && !expense ? <section>
+      <JumpTarget id="expense-editor">{editing && !expense ? <section>
         <h2 className="text-xl font-semibold tracking-tight">Expense unavailable</h2>
         <p className="mt-3 text-muted">This expense is not in the selected log. It may belong to another term or be archived. Choose its term and include archived records to find it.</p>
-      </section> : <ExpenseForm key={`${expense?.id ?? "new"}-${term}-${withArchived}`} expense={expense} projects={projects} today={today} term={term} withArchived={withArchived} />}
+      </section> : <ExpenseForm key={`${expense?.id ?? "new"}-${term}-${withArchived}`} expense={expense} projects={projects} today={today} term={term} withArchived={withArchived} />}</JumpTarget>
     </div>
   </>;
 }

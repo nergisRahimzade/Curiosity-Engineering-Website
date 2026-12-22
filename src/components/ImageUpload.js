@@ -301,7 +301,7 @@ export default function ImageUpload({
           disabled={uploading}
           aria-invalid={fileError ? true : undefined}
           aria-describedby={describedBy}
-          className="mt-1.5 block w-full max-w-md rounded-md text-sm text-muted file:mr-4 file:h-11 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-background file:px-4 file:text-sm file:font-medium file:text-foreground hover:file:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+          className="mt-1.5 block w-full max-w-md rounded-md text-sm text-muted file:mr-4 file:h-11 file:cursor-pointer file:rounded-md file:border file:border-field file:bg-background file:px-4 file:text-sm file:font-medium file:text-foreground hover:file:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
         />
         {fileError && (
           <p id={errorId} className="mt-1.5 text-sm text-danger">

@@ -367,10 +367,10 @@ function QuestionEditor({ question, index, total, errors, saving, onChange, onMo
           Members must answer this question
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="ghost" disabled={index === 0 || saving} onClick={() => onMove(-1)} aria-label={`Move question ${n} up`}>
+          <Button size="sm" variant="ghost" disabled={index === 0 || saving} onClick={() => onMove(-1)} aria-label={`Move up: question ${n}`}>
             Move up
           </Button>
-          <Button size="sm" variant="ghost" disabled={index === total - 1 || saving} onClick={() => onMove(1)} aria-label={`Move question ${n} down`}>
+          <Button size="sm" variant="ghost" disabled={index === total - 1 || saving} onClick={() => onMove(1)} aria-label={`Move down: question ${n}`}>
             Move down
           </Button>
           <Button size="sm" variant="ghost" disabled={total === 1 || saving} onClick={onRemove} aria-label={`Remove question ${n}`}>

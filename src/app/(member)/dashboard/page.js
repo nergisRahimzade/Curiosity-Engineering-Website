@@ -113,7 +113,9 @@ function MyTasks({ tasks, viewerId }) {
         Soonest due first. Change a status with its dropdown; it saves straight away.
       </p>
       <TaskTable
-        caption="My tasks"
+        // Not "My tasks": the section already has that name, and screen readers
+        // list both (W5D5-FE).
+        caption="Tasks assigned to me"
         hideCaption
         id="my-tasks"
         tasks={tasks}

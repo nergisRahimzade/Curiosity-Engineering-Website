@@ -5,7 +5,7 @@ import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
-import JumpLink from "@/components/JumpLink";
+import JumpLink, { JumpTarget } from "@/components/JumpLink";
 import { getOfficerContent } from "@/lib/officer-content";
 import { CONTENT_LABELS, CONTENT_ARTICLES } from "@/lib/officer-forms";
 import { parseProjectId } from "@/lib/projects";
@@ -66,10 +66,10 @@ async function Content({ kind, searchParams }) {
       </section>
       {/* W5D3-FE: #editor. On phones the form sits below the whole list, so the
           links above jump to it instead of seeming to do nothing. */}
-      <div id="editor" className="min-w-0 scroll-mt-8">{editing && !record ? <section>
+      <JumpTarget id="editor">{editing && !record ? <section>
         <h2 className="text-xl font-semibold tracking-tight">{noun === "activity" ? "Activity" : noun === "project" ? "Project" : "Event"} not found</h2>
         <p className="mt-3 text-muted">This link is invalid, or the {noun} no longer exists or was archived. Choose another item or add a new one.</p>
-      </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}</div>
+      </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}</JumpTarget>
     </div>
   </>;
 }

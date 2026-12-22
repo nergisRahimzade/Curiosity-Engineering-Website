@@ -2,6 +2,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { focusFormAfterChange } from "@/components/JumpLink";
 import FormField from "@/components/FormField";
 import { FormProblem, SaveBar, useSaveForm } from "@/components/projects/SaveForm";
 import { budgetSchema, createExpenseSchema, termLabel, termOf } from "@/lib/expense-validation";
@@ -52,12 +53,13 @@ export default function ExpenseForm({ expense, projects, today, term, withArchiv
     afterSave: ({ expense: row }) => {
       // Follow date changes into their term, and keep an archived edit visible.
       if (!isNew && row.term === term && (!row.archived || withArchived)) return false;
+      focusFormAfterChange("expense-editor");
       router.replace(`/officer/expenses?term=${termOf(row.date)}${row.archived ? "&archived=1" : ""}&edit=${row.id}#expense-editor`);
       return true;
     },
   });
   const oldProject = expense?.project && !projects.some((project) => project.id === expense.project.id);
-  return <section id="expense-editor" tabIndex={-1} aria-labelledby="expense-editor-heading" className="min-w-0 scroll-mt-8">
+  return <section aria-labelledby="expense-editor-heading" className="min-w-0">
     <h2 id="expense-editor-heading" className="text-xl font-semibold tracking-tight">{isNew ? "Add expense" : "Edit expense"}</h2>
     <p className="mt-3 text-sm text-muted">Enter dollars, for example 12.50. The expense date determines its term: Jan–May is spring, Jun–Jul is summer, Aug–Dec is fall.</p>
     <form method="post" noValidate onSubmit={form.handleSubmit} aria-label={isNew ? "Add expense" : "Edit expense"} className="mt-6 space-y-5">
