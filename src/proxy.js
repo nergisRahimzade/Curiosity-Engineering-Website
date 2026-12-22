@@ -15,9 +15,10 @@ export async function proxy(request) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // Members may not open officer pages. Home for now: /dashboard isn't built yet.
+  // Members may not open officer pages. "?officer=required" makes Home say why
+  // (src/app/(public)/page.js), so it doesn't look like a broken link.
   if (isOfficerPath(request.nextUrl.pathname) && session.role !== "officer") {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/?officer=required", request.url));
   }
 
   return NextResponse.next();

@@ -14,16 +14,23 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Button from "@/components/Button";
 
-// The id of the form waiting for focus while Next fetches its new content.
+// The form waiting for focus while Next fetches its new content: { id, address }.
 let waitingFor = null;
 
-// Call this before router.replace("…#editor") or anything else that swaps the
-// form, so focus isn't lost along with the old form's buttons.
-export function focusFormAfterChange(id) {
-  waitingFor = id;
+// "/officer/projects" + "edit=5", written the same way for every caller.
+const addressOf = (pathname, search) => `${pathname}?${new URLSearchParams(search)}`;
+
+// Call this with the same address just before router.replace("…#editor") or
+// anything else that swaps the form, so focus isn't lost along with the old
+// form's buttons. The address matters: every form is called "editor", so
+// someone who leaves before the form loads would otherwise be pulled into the
+// form on the next page they open.
+export function focusFormAfterChange(href) {
+  const next = new URL(href, window.location.href);
+  waitingFor = { id: next.hash.slice(1), address: addressOf(next.pathname, next.search) };
 }
 
 // Focus goes to the heading, so a screen reader says "Edit project".
@@ -39,7 +46,7 @@ function jump(href) {
   const { pathname, search } = window.location;
   if (next.pathname !== pathname || next.search !== search) {
     // The form is about to change. JumpTarget focuses the new one.
-    focusFormAfterChange(id);
+    focusFormAfterChange(href);
     return;
   }
   // The right form is already here.
@@ -60,11 +67,11 @@ export function JumpTarget({ id, children }) {
   const ref = useRef(null);
   // "?edit=5" changes together with the form it opens, so this is the moment
   // the new form is on screen.
-  const search = useSearchParams().toString();
+  const address = addressOf(usePathname(), useSearchParams());
   useEffect(() => {
-    if (waitingFor !== id) return;
+    if (waitingFor?.id !== id || waitingFor.address !== address) return;
     waitingFor = null;
     focusForm(ref.current);
-  }, [id, search]);
+  }, [id, address]);
   return <div ref={ref} id={id} className="min-w-0 scroll-mt-8">{children}</div>;
 }
