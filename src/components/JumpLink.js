@@ -16,6 +16,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import Button from "@/components/Button";
+import { isShown } from "@/lib/focus";
 
 // The form waiting for focus while Next fetches its new content: { id, address }.
 let waitingFor = null;
@@ -51,7 +52,7 @@ function jump(href) {
   }
   // The right form is already here.
   // Next keeps earlier pages in the document, hidden, and they can use the same id.
-  const form = [...document.querySelectorAll(`[id="${id}"]`)].find((el) => el.checkVisibility());
+  const form = [...document.querySelectorAll(`[id="${id}"]`)].find(isShown);
   if (!form) return;
   if (next.href === window.location.href) form.scrollIntoView(); // else Next scrolls
   focusForm(form);

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import Container from "@/components/Container";
-import { footerLinks, site } from "@/lib/site";
+import FooterLinks from "@/components/FooterLinks";
+import { site } from "@/lib/site";
 
 export default function Footer() {
   return (
@@ -8,15 +8,7 @@ export default function Footer() {
       <Container className="flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>{site.name}</p>
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 sm:gap-y-2">
-            {footerLinks.map(({ href, label }) => (
-              <li key={href}>
-                <Link href={href} className="inline-block py-3 sm:py-1 hover:text-foreground">
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <FooterLinks />
         </nav>
       </Container>
     </footer>

@@ -27,10 +27,11 @@ const control =
   "disabled:cursor-not-allowed disabled:opacity-50";
 
 // W5D3-FE: a dropdown inside a table row, where there's no room for a visible
-// label (give it an aria-label). text-base on phones because iPhones zoom the
-// page in when a field's text is smaller than 16px.
+// label (give it an aria-label). text-base because iPhones zoom the page in when
+// a field's text is smaller than 16px. W6D3-FE: at every width, since a phone
+// held sideways is wider than the sm breakpoint.
 export const rowSelectClass =
-  "h-11 w-full rounded-md border border-field bg-background px-3 text-base text-foreground sm:text-sm " +
+  "h-11 w-full rounded-md border border-field bg-background px-3 text-base text-foreground " +
   "transition-colors motion-reduce:transition-none hover:border-foreground " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent " +
   "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
