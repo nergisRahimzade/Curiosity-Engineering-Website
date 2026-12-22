@@ -28,7 +28,7 @@ async function OfficerHome() {
   if (result.status === 401) redirect("/login");
   if (result.status === 403) return <OfficerDenied />;
   return <>
-    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses, RSVP forms and members.</p>
+    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses, RSVP forms, members and notifications.</p>
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
@@ -43,6 +43,8 @@ async function OfficerHome() {
         ["rsvp", "RSVP forms", "Ask members who is coming to an event, and read their answers.", "Manage RSVP forms"],
         // W5D1-FE: member list, club roles and project leads (sample data until W5D4-BE).
         ["members", "Members", "See who has an account, change club roles and set project leads."],
+        // W5D2-FE: upcoming reminders and manual send (sending is mocked until the email helper exists).
+        ["notifications", "Notifications", "See which event reminders are coming up, and send one yourself."],
       ].map(([path, title, description, action]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
         <div className="max-w-prose"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
         <Button href={`/officer/${path}`} variant="secondary">{action ?? `Manage ${path}`}</Button>
