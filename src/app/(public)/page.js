@@ -9,6 +9,7 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
+import { OfficerDenied } from "@/components/officer/ContentPage";
 import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
 import { getPublicProjects } from "@/lib/projects";
 import { getEvents } from "@/lib/events";
@@ -20,7 +21,7 @@ import { site } from "@/lib/site";
 const pitch =
   "Build real-world hardware and software projects together—from robotics to autonomous systems.";
 
-export default function HomePage() {
+export default function HomePage({ searchParams }) {
   return (
     <>
       {/* Hero: text only. "See projects" is the main action, Join sits next to it. */}
@@ -32,6 +33,12 @@ export default function HomePage() {
           <Button href="/register" variant="secondary">Join the club</Button>
         </div>
       </Container>
+
+      {/* Only for members sent here from an officer page. No fallback: everyone
+          else would see a loading box flash for nothing. */}
+      <Suspense fallback={null}>
+        <OfficerNotice searchParams={searchParams} />
+      </Suspense>
 
       {/* Featured projects. The heading stays outside Suspense, so it doesn't
           jump in later and the section always says what happened. */}
@@ -56,6 +63,13 @@ export default function HomePage() {
       </Container>
     </>
   );
+}
+
+// proxy.js adds ?officer=required when it sends a member away from /officer.
+// It's only a message: typing that address yourself shows it, and gives nothing.
+async function OfficerNotice({ searchParams }) {
+  if ((await searchParams).officer !== "required") return null;
+  return <Container className="pb-4"><OfficerDenied sentHome /></Container>;
 }
 
 // Keep the database wait inside the featured section's Suspense boundary.

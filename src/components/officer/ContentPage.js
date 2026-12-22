@@ -17,8 +17,10 @@ import ContentForm from "./ContentForm";
 // to show what they can do about it (a teammate's suggestion after W5D5-FE).
 // <details> is the browser's own open/close box: it works with the keyboard and
 // screen readers without any JavaScript.
-export function OfficerDenied() {
-  return <div className="mt-8 max-w-prose">
+// Home shows it too, with sentHome, to members proxy.js sent there. proxy.js
+// reads the role saved at login, so a brand-new officer has to log in again.
+export function OfficerDenied({ sentHome = false }) {
+  return <div className={`max-w-prose ${sentHome ? "" : "mt-8"}`}>
     <details className="group rounded-lg border border-line">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg p-5 hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
@@ -34,6 +36,7 @@ export function OfficerDenied() {
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li><strong className="font-semibold">If you should be an officer,</strong> contact a club officer and ask them to register you as an officer on this website.</li>
           <li><strong className="font-semibold">If you need something from the officers,</strong> contact one of them and tell them what you need. They can do it for you.</li>
+          {sentHome && <li><strong className="font-semibold">If you were just made an officer,</strong> log out and log in again.</li>}
         </ul>
       </div>
     </details>
