@@ -35,6 +35,13 @@ export default function MobileMenu() {
     };
   }, [open]);
 
+  // W6D1-FE: the link just used disappears with the menu. Without this the next
+  // Tab landed in the footer.
+  function closeAfterChoice() {
+    setOpen(false);
+    buttonRef.current?.focus();
+  }
+
   return (
     <div ref={menuRef} className="md:hidden">
       <button
@@ -59,7 +66,7 @@ export default function MobileMenu() {
           <NavLinkList
             pathname={pathname}
             session={session}
-            onNavigate={() => setOpen(false)}
+            onNavigate={closeAfterChoice}
           />
         </nav>
       )}
