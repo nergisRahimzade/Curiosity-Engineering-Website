@@ -12,7 +12,7 @@ first production deploy (W6D1-BE, W6D2-BE). No code changed; bugs are fixed in W
 | 1 | Dropdowns in tables use 14px text from 640px wide. iPhones zoom the page in on fields under 16px, so it can jump when the phone is sideways. | `rowSelectClass` in `FormField.js`: members, attendance, task status | Use 16px text at every width |
 | 2 | Pressing "Add ..." or a record a second time calls `checkVisibility()`, which Safari only has since 17.4. Next.js 16 supports Safari 16.4 and up. | `JumpLink.js` | Use `getClientRects().length > 0` |
 | 3 | Small: long emails break in odd places, such as "example.co / m". | `/officer/members` on phones | Give the email the full row width |
-| 4 | Small: the footer still shows "Join" and "Log in" when you're logged in. | Every page | Ask the team if they want this changed |
+| 4 | Small: the footer still shows "Join" and "Log in" when you're logged in. | Every page | Decided: see "Answers from Nergis" |
 
 1 and 2 come from reading the code and measuring sizes. Confirm them on a real iPhone.
 
@@ -27,13 +27,21 @@ Production build of `main`, a throwaway local database, and Chromium pretending 
 - **Time zone:** a phone set to New York still shows Pacific times.
 - The `401` for `/api/auth/me` in a visitor's console is normal. It means "not logged in".
 
+## Answers from Nergis (Dec 2026)
+
+- **Live site:** probably between Jan 3 and 10, 2027. It depends on the club's funding, which is still being discussed.
+- **Test records** on the live site are fine.
+- **Reminder emails** aren't finished yet. They will be tested with the team's own addresses.
+- **When you're logged in,** "Join" and "Log in" become "Profile", with a dropdown that includes signing out. Not built yet.
+- **The darker field borders** from W5D5-FE are approved.
+
 ## Checklist for the live site
 
 Fill in the live URL and one column per device. Write ✅, or ❌ and a line under "Problems found".
-**Use test accounts and test records only, and delete the records afterwards.** Nergis needs to give one test account officer access.
-Notifications can send real emails: **don't press "Send reminder"** without asking Nergis.
+**Use test accounts and test records only, and delete or archive the records afterwards.** Nergis is looking into a test account with officer access.
+**Only test "Send reminder" with the team's own email addresses.** Check who will get it before pressing it.
 
-**Live URL:** _not deployed yet_
+**Live URL:** _not deployed yet (expected around Jan 3 to 10, 2027)_
 
 | Check | iPhone Safari | Android Chrome | Mac Safari | Firefox | Edge or Chrome |
 | --- | --- | --- | --- | --- | --- |
