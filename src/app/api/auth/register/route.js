@@ -1,9 +1,26 @@
 // W2D2-BE: Public registration creates a member account with a hashed password.
-import { hashPassword } from "@/lib/auth";
+// W5D5-BE: same-site check like login, and a per-IP limit (see login-limit.js).
+import { hashPassword, isSameOrigin } from "@/lib/auth";
 import { databaseUrlMissing, prisma } from "@/lib/db";
+import { countAttempt, registerKeys, secondsUntilAllowed } from "@/lib/login-limit";
 import { registerSchema } from "@/lib/validation";
 
 export async function POST(request) {
+  // Only this site's own sign-up form may create accounts.
+  if (!isSameOrigin(request)) {
+    return Response.json({ error: "Register on this site." }, { status: 403 });
+  }
+
+  // Too many sign-ups from one IP address recently → 429 before any work.
+  const limitKeys = registerKeys(request);
+  const wait = secondsUntilAllowed(limitKeys);
+  if (wait > 0) {
+    return Response.json(
+      { error: `Too many sign-ups from this network. Try again in ${Math.ceil(wait / 60)} minute(s).` },
+      { status: 429, headers: { "Retry-After": String(wait) } },
+    );
+  }
+
   if (databaseUrlMissing("POST /api/auth/register")) {
     return Response.json(
       { error: "Unable to create your account. Please try again later." },
@@ -27,6 +44,8 @@ export async function POST(request) {
   }
 
   const { name, email, password } = result.data;
+  // Counted before hashing, so many requests at once can't all slip past the limit.
+  countAttempt(limitKeys);
   try {
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({

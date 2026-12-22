@@ -22,7 +22,9 @@ export function photoHandlers(kind) {
         if(!row.imageUrl) return json("Image not found.",404);
         const blob=storedBlob(row.imageUrl,kind,id); if(!blob) return json("Image not found.",404);
         const result=await blob.download();
-        return new Response(result.readableStreamBody ? (await import("node:stream")).Readable.toWeb(result.readableStreamBody) : null, {headers:{"Content-Type":result.contentType ?? "application/octet-stream","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+        return new Response(result.readableStreamBody ? (await import("node:stream")).Readable.toWeb(result.readableStreamBody) : null, {headers:{"Content-Type":result.contentType ?? "application/octet-stream","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
+          // W5D5-BE: like receipts, a photo opened on its own can never run scripts.
+          "Content-Security-Policy":"sandbox"}});
       } catch(error) {if(error?.statusCode===404) return json("Image not found.",404); return failure(error);}
     },
     async POST(request,{params}) {
