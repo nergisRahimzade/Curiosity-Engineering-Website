@@ -6,7 +6,7 @@
 // and shapes as the W4D2-BE routes (meetings.js), so both show the same thing.
 // Writes never happen here: the page's forms send them to the API.
 import { prisma } from "@/lib/db";
-import { eventSelect, toEvent } from "@/lib/events";
+import { eventSelect, splitByNow, toEvent } from "@/lib/events";
 import { ATTENDANCE_EVENT_TYPES, NOTE_EVENT_TYPES } from "@/lib/meeting-validation";
 import { attendanceOrder, attendanceSelect, noteOrder, noteSelect, toAttendance, toNote } from "@/lib/meetings";
 import { requireOfficer } from "@/lib/permissions";
@@ -25,23 +25,16 @@ function toMeeting(row) {
   return { ...toEvent(row), project: row.project ? { id: row.project.id, title: row.project.title } : null };
 }
 
-// Every general and project meeting, newest first, split into upcoming and past
-// at "now". Returns { status } or { upcoming, past }.
+// Every general and project meeting, split into upcoming and past at "now". Returns { status } or { upcoming, past }.
 export async function getOfficerMeetings() {
   const refused = await officerCheck();
   if (refused) return refused;
   const rows = await prisma.event.findMany({
     where: { type: { in: ATTENDANCE_EVENT_TYPES } },
     select: eventSelect,
-    orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+    orderBy: [{ startsAt: "asc" }, { id: "asc" }],
   });
-  const now = Date.now();
-  const meetings = rows.map(toMeeting);
-  return {
-    // Upcoming reads soonest first; past reads most recent first.
-    upcoming: meetings.filter((m) => new Date(m.endsAt).getTime() >= now).reverse(),
-    past: meetings.filter((m) => new Date(m.endsAt).getTime() < now),
-  };
+  return splitByNow(rows.map(toMeeting));
 }
 
 // One meeting with its notes, attendance and the people who can be marked.

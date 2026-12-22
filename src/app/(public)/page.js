@@ -9,6 +9,7 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
+import { JoinOrHomeButton } from "@/components/SessionActions";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
 import { getPublicProjects } from "@/lib/projects";
@@ -24,13 +25,14 @@ const pitch =
 export default function HomePage({ searchParams }) {
   return (
     <>
-      {/* Hero: text only. "See projects" is the main action, Join sits next to it. */}
+      {/* Hero: text only. "See projects" is the main action, Join (or your
+          dashboard, once you're logged in) sits next to it. */}
       <Container as="section" className="py-12 sm:py-20">
         <h1 className="text-4xl font-semibold tracking-tight">{site.name}</h1>
         <p className="mt-4 max-w-xl text-muted">{pitch}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/projects">See projects</Button>
-          <Button href="/register" variant="secondary">Join the club</Button>
+          <JoinOrHomeButton />
         </div>
       </Container>
 
@@ -97,7 +99,7 @@ async function FeaturedProjects() {
             eyebrow={p.dateLabel || null}
             title={p.title}
           >
-            {p.summary}
+            <span className="line-clamp-4">{p.summary}</span>
           </Card>
         </li>
       ))}

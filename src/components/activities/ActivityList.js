@@ -8,6 +8,7 @@
 // "Activities couldn't load" with Try again, never an empty list.
 
 import EmptyState from "@/components/EmptyState";
+import { OfficerAction } from "@/components/SessionActions";
 import { getActivities } from "@/lib/activities";
 import ActivityPhoto from "./ActivityPhoto";
 
@@ -71,7 +72,10 @@ function ActivityItem({ activity: a }) {
 // No activities in the database yet. Only shown after a successful read.
 export function ActivitiesEmpty() {
   return (
-    <EmptyState title="No activities yet">
+    <EmptyState
+      title="No activities yet"
+      action={<OfficerAction href="/officer/activities#editor">Add activity</OfficerAction>}
+    >
       Workshops, trips and competitions will show up here once officers add them.
     </EmptyState>
   );

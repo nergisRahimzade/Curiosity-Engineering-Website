@@ -8,6 +8,7 @@ import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import EmptyState from "@/components/EmptyState";
+import { JoinButton, OfficerAction } from "@/components/SessionActions";
 import { getPublicProjects } from "@/lib/projects";
 
 const gridClass = "grid gap-6 sm:grid-cols-2 lg:grid-cols-3";
@@ -67,7 +68,9 @@ function ProjectCard({ project: p, showMedia, priority }) {
       title={p.title}
       footer={p.statusLabel && <ProjectStatus label={p.statusLabel} />}
     >
-      {p.summary}
+      {/* W6D4-FE: four lines at most, or one long summary stretches its whole row.
+          The project's own page shows all of it. */}
+      <span className="line-clamp-4">{p.summary}</span>
     </Card>
   );
 }
@@ -83,7 +86,8 @@ export function PublishedBadge({ isPublic }) {
 
 export function ProjectStatus({ label, className = "" }) {
   return (
-    <Badge className={className}>
+    // W6D4-FE: officers type the status themselves, so a long one may wrap.
+    <Badge className={`max-w-full whitespace-normal! ${className}`}>
       <span className="sr-only">Status: </span>
       {label}
     </Badge>
@@ -95,7 +99,12 @@ export function ProjectsEmpty() {
   return (
     <EmptyState
       title="No projects yet"
-      action={<Button href="/register" variant="secondary">Join the club</Button>}
+      action={
+        <>
+          <JoinButton />
+          <OfficerAction href="/officer/projects#editor">Add project</OfficerAction>
+        </>
+      }
     >
       The club&apos;s projects will show up here once they&apos;re added.
       Want to start one?
