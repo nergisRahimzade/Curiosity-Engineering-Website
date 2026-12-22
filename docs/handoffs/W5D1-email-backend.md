@@ -36,6 +36,9 @@ the others, but a `429` from Resend (quota used up) stops the run.
 `502 { error, sent }` when Resend fails (`sent` = how many got it before the failure), `500`
 database error. `sent: 0` = everyone already had it.
 
+> **Changed since:** people are now logged after their email is sent, not before. See
+> [`fix-remind-after-send.md`](fix-remind-after-send.md).
+
 **Sending exactly once:** each send first **claims** its log rows
 (`INSERT … ON CONFLICT DO NOTHING RETURNING`), and only people whose row was new get an email,
 so two runs at once can't double-send. If Resend fails, the claims are deleted again so the next
