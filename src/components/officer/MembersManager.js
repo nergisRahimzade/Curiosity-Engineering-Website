@@ -1,15 +1,21 @@
 // W5D1-FE: The interactive part of /officer/members: the member list with club
 // roles, and the people on one project with their project roles.
 //
-// The two saves come from sample-members.js for now, so nothing is really saved.
+// Club roles save through PATCH /api/members/[id] (W5D1-BE), project roles
+// through PATCH /api/projects/[id]/members/[userId] (W3D2-BE). Both APIs check
+// again that the person asking is an officer.
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import FormField, { rowSelectClass } from "@/components/FormField";
 import Modal from "@/components/Modal";
+import useOnLeave from "@/components/officer/useOnLeave";
+import useServerList from "@/components/officer/useServerList";
 import Table from "@/components/Table";
-import { saveClubRole, saveProjectRole } from "@/lib/sample-members";
+import { sendJson } from "@/lib/send-json";
+import { refreshSession } from "@/lib/session";
 
 const CLUB_ROLES = { member: "Member", officer: "Officer" };
 const PROJECT_ROLES = { member: "Member", lead: "Lead" };
@@ -20,56 +26,62 @@ function problemText(status) {
   if (status === 403) return "You no longer have officer access, so this wasn't saved.";
   if (status === 404) return "This person or project no longer exists. Reload the page.";
   if (status === 409) return "The club needs at least one officer. Promote someone else first.";
+  // 0 = no reply. The save may have worked, so don't claim that it didn't.
+  if (status === 0) return "The server didn't answer. Reload the page to check what was saved.";
   return "This couldn't be saved. Please try again.";
 }
 
-// Runs one save and turns every outcome, including no network, into a status.
-async function statusOf(save) {
-  try {
-    return (await save()).status;
-  } catch {
-    return 0;
-  }
-}
-
-export default function MembersManager({ initialMembers, initialProjects }) {
-  const [members, setMembers] = useState(initialMembers);
+export default function MembersManager({ viewerId, members: serverMembers, projects: serverProjects }) {
+  const [members, setMembers] = useServerList(serverMembers);
+  const [projects, setProjects] = useServerList(serverProjects);
   return (
     <>
-      <ClubRoles members={members} setMembers={setMembers} />
-      <ProjectLeads members={members} initialProjects={initialProjects} />
+      <ClubRoles viewerId={viewerId} members={members} setMembers={setMembers} />
+      <ProjectLeads members={members} projects={projects} setProjects={setProjects} />
     </>
   );
 }
 
-function ClubRoles({ members, setMembers }) {
+function ClubRoles({ viewerId, members, setMembers }) {
+  const router = useRouter();
   // The change waiting for a yes in the dialog: { person, role }, or null.
   const [pending, setPending] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [savingId, setSavingId] = useState(null);
   const [message, setMessage] = useState(null); // { id, error, text }
+  useOnLeave(() => { setPending(null); setMessage(null); });
 
   async function confirm() {
     const { person, role } = pending;
-    setSaving(true);
-    const status = await statusOf(() => saveClubRole({ userId: person.id, role, members }));
-    setSaving(false);
+    setSavingId(person.id);
+    const { status, data } = await sendJson(`/api/members/${person.id}`, "PATCH", { role });
+    setSavingId(null);
     setPending(null);
-    if (status === 200) {
-      setMembers((list) => list.map((m) => (m.id === person.id ? { ...m, role } : m)));
-      setMessage({ id: person.id, error: false, text: "Saved." });
-    } else {
+    if (status !== 200 || !data?.member) {
       // The dropdown stays on the saved role, because its value comes from the list.
       setMessage({ id: person.id, error: true, text: problemText(status) });
+      return;
+    }
+    // Show what the server stored, not what we asked for.
+    setMembers((list) => list.map((m) => (m.id === person.id ? data.member : m)));
+    setMessage({ id: person.id, error: false, text: "Saved." });
+    if (person.id === viewerId) {
+      // They changed their own access: update the navbar links, and let the
+      // server decide again what this page may show them.
+      refreshSession();
+      router.refresh();
     }
   }
 
   const officers = members.filter((m) => m.role === "officer").length;
   const promoting = pending?.role === "officer";
+  const saving = savingId !== null;
 
   return (
     <section aria-labelledby="club-roles-heading" className="mt-12">
       <h2 id="club-roles-heading" className="text-xl font-semibold tracking-tight">Club members</h2>
-      <p className="mt-2 text-sm text-muted">{members.length} accounts, {officers} with officer access.</p>
+      <p className="mt-2 text-sm text-muted">
+        {members.length} {members.length === 1 ? "account" : "accounts"}, {officers} with officer access.
+      </p>
       <Table
         caption="Club members and roles"
         hideCaption
@@ -78,7 +90,7 @@ function ClubRoles({ members, setMembers }) {
         rowHeader="name"
         empty="There are no club accounts yet."
         columns={[
-          { key: "name", header: "Name" },
+          { key: "name", header: "Name", render: (person) => (person.id === viewerId ? `${person.name} (you)` : person.name) },
           { key: "email", header: "Email" },
           {
             key: "role", header: "Club role",
@@ -88,7 +100,9 @@ function ClubRoles({ members, setMembers }) {
                 options={CLUB_ROLES}
                 value={person.role}
                 onPick={(role) => { setMessage(null); setPending({ person, role }); }}
-                message={message?.id === person.id ? message : null}
+                savingId={savingId}
+                id={person.id}
+                message={message}
               />
             ),
           },
@@ -97,6 +111,7 @@ function ClubRoles({ members, setMembers }) {
       {/* Officer access opens every officer page, so a slip on a dropdown shouldn't grant it. */}
       <Modal
         open={pending !== null}
+        // Esc or × close it. A save already sent still finishes, and its row says so.
         onClose={() => setPending(null)}
         title={promoting ? "Make this person an officer?" : "Remove officer access?"}
         footer={
@@ -108,21 +123,37 @@ function ClubRoles({ members, setMembers }) {
           </>
         }
       >
-        {pending && (promoting
-          ? <p>{pending.person.name} will be able to manage members, projects, events and expenses.</p>
-          : <p>{pending.person.name} will become a regular member and lose access to the officer pages. Their project roles stay the same.</p>)}
+        {pending && <RoleChangeText person={pending.person} promoting={promoting} isViewer={pending.person.id === viewerId} />}
       </Modal>
     </section>
   );
 }
 
-function ProjectLeads({ members, initialProjects }) {
-  const [projects, setProjects] = useState(initialProjects);
-  const [projectId, setProjectId] = useState(initialProjects[0]?.id);
+// What the change will do, said before it happens.
+function RoleChangeText({ person, promoting, isViewer }) {
+  if (promoting) {
+    return (
+      <>
+        <p>{person.name} will be able to manage members, projects, events and expenses.</p>
+        {/* proxy.js reads the role saved in their login cookie, which only a new login updates. */}
+        <p className="mt-3 text-muted">If they&apos;re logged in now, they need to log out and in again to open the officer pages.</p>
+      </>
+    );
+  }
+  if (isViewer) {
+    return <p>This is your own account. You will lose access to the officer pages straight away, and only another officer can give it back. Your project roles stay the same.</p>;
+  }
+  return <p>{person.name} will become a regular member and lose access to the officer pages. Their project roles stay the same.</p>;
+}
+
+function ProjectLeads({ members, projects, setProjects }) {
+  const [chosenId, setChosenId] = useState(null);
   const [savingId, setSavingId] = useState(null);
   const [message, setMessage] = useState(null); // { id, error, text }
+  useOnLeave(() => setMessage(null));
 
-  const project = projects.find((p) => p.id === projectId);
+  // Nothing chosen yet, or the chosen project was archived since: show the first one.
+  const project = projects.find((p) => p.id === chosenId) ?? projects[0];
   // Names come from the member list, so they're only stored in one place.
   const people = (project?.people ?? []).map((p) => ({
     ...p, name: members.find((m) => m.id === p.userId)?.name ?? "Unknown member",
@@ -130,17 +161,18 @@ function ProjectLeads({ members, initialProjects }) {
   const leads = people.filter((p) => p.projectRole === "lead").map((p) => p.name);
 
   async function change(userId, projectRole) {
-    if (savingId !== null) return; // one save at a time
+    const projectId = project.id;
     setSavingId(userId);
     setMessage(null);
-    const status = await statusOf(() => saveProjectRole({ projectId, userId, projectRole }));
+    const { status, data } = await sendJson(`/api/projects/${projectId}/members/${userId}`, "PATCH", { projectRole });
     setSavingId(null);
-    if (status !== 200) {
+    if (status !== 200 || !data?.member) {
       setMessage({ id: userId, error: true, text: problemText(status) });
       return;
     }
+    const saved = data.member.projectRole;
     setProjects((list) => list.map((p) => (p.id !== projectId ? p : {
-      ...p, people: p.people.map((row) => (row.userId === userId ? { ...row, projectRole } : row)),
+      ...p, people: p.people.map((row) => (row.userId === userId ? { ...row, projectRole: saved } : row)),
     })));
     setMessage({ id: userId, error: false, text: "Saved." });
   }
@@ -155,10 +187,10 @@ function ProjectLeads({ members, initialProjects }) {
         <>
           <FormField
             as="select" label="Project" name="project" className="mt-6 max-w-sm"
-            value={projectId}
+            value={project.id}
             // Switching mid-save would show the result on the wrong project.
             disabled={savingId !== null}
-            onChange={(event) => { setProjectId(Number(event.target.value)); setMessage(null); }}
+            onChange={(event) => { setChosenId(Number(event.target.value)); setMessage(null); }}
           >
             {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </FormField>
@@ -184,8 +216,9 @@ function ProjectLeads({ members, initialProjects }) {
                     options={PROJECT_ROLES}
                     value={person.projectRole}
                     onPick={(role) => change(person.userId, role)}
-                    saving={savingId === person.userId}
-                    message={message?.id === person.userId ? message : null}
+                    savingId={savingId}
+                    id={person.userId}
+                    message={message}
                   />
                 ),
               },
@@ -199,20 +232,27 @@ function ProjectLeads({ members, initialProjects }) {
 
 // A role dropdown with its own "Saved." or error line. It always shows the saved
 // role: the parent changes `value` only after a save works.
-function RoleSelect({ label, options, value, onPick, saving = false, message }) {
+// savingId is the row being saved now, or null.
+function RoleSelect({ id, label, options, value, onPick, savingId, message }) {
+  const saving = savingId === id;
+  const own = message?.id === id ? message : null;
   return (
     <div className="sm:min-w-40">
       <select
         aria-label={label}
         value={value}
-        onChange={(event) => onPick(event.target.value)}
+        // One save at a time. The other rows are greyed out, so a choice there
+        // can't be silently ignored. This row isn't: disabling it would drop
+        // keyboard focus, so it only refuses a second change.
+        disabled={savingId !== null && !saving}
+        onChange={(event) => { if (!saving) onPick(event.target.value); }}
         className={rowSelectClass}
       >
         {Object.entries(options).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
       </select>
       {/* role="status" announces the result without moving focus. */}
-      <p role="status" className={`mt-1 text-xs ${message?.error ? "text-danger" : "text-success"}`}>
-        {saving ? "Saving…" : message?.text}
+      <p role="status" className={`mt-1 text-xs ${saving ? "text-muted" : own?.error ? "text-danger" : "text-success"}`}>
+        {saving ? "Saving…" : own?.text}
       </p>
     </div>
   );

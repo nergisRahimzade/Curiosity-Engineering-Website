@@ -1,12 +1,12 @@
 // W4D4-FE: Officer expense log and term budget. Private reads stream after auth.
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import Badge from "@/components/Badge";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
+import JumpLink from "@/components/JumpLink";
 import Table from "@/components/Table";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import ExpenseForm, { BudgetForm } from "@/components/officer/expenses/ExpenseForms";
@@ -74,13 +74,13 @@ async function ExpenseContent({ searchParams }) {
         <section aria-labelledby="expenses-heading">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
             <h2 id="expenses-heading" className="text-xl font-semibold tracking-tight">Logged expenses</h2>
-            <Button href={`${base}#expense-editor`} variant="secondary">Add expense</Button>
+            <JumpLink button href={`${base}#expense-editor`} variant="secondary">Add expense</JumpLink>
           </div>
           <Table caption={`Expenses for ${termLabel(term)}${withArchived ? ", including archived" : ""}`} rows={expenses} rowHeader="description" empty="No expenses in this term. Log one using the form."
             columns={[
               { key: "date", header: "Date", render: (row) => <time dateTime={row.date} className="whitespace-nowrap">{formatDate(row.date)}</time> },
               { key: "description", header: "Expense", render: (row) => <div className="break-words sm:w-52">
-                <Link href={`${base}&edit=${row.id}#expense-editor`} prefetch={false} aria-current={row.id === editId ? "true" : undefined} aria-label={`Edit expense: ${row.description}`} className="inline-block py-1 text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{row.description}</Link>
+                <JumpLink href={`${base}&edit=${row.id}#expense-editor`} prefetch={false} aria-current={row.id === editId ? "true" : undefined} aria-label={`Edit expense: ${row.description}`} className="inline-block py-1 text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{row.description}</JumpLink>
                 <p className="mt-1 font-normal text-muted">{row.category}</p>
                 <p className="mt-1 font-normal text-muted">{row.project?.title ?? "Whole club"}</p>
                 <p className="mt-1 font-normal text-muted">Recorded by {row.recordedBy.name}</p>

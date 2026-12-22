@@ -2,7 +2,7 @@
 
 **Branch:** `W5D1-FE` (from `main` @ `b8c1e5b`)
 **Plan task:** "Officer members page: list members, change roles, set project leads"
-**Status:** The page is built, but it **runs on sample data**. It isn't finished until it's connected to the members and roles API (W5D4-BE) and tested again.
+**Status:** Done. Since the W5D1 to W5D3 review the page runs on **real data**: see [`W5D1-D3-review-frontend.md`](W5D1-D3-review-frontend.md). The notes below about sample data describe the first version.
 
 ## What's done
 

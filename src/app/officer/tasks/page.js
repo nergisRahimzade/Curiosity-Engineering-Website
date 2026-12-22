@@ -10,12 +10,12 @@
 // &deleted=1 says a delete just worked. Plain links and a GET form, so the
 // page works and can be bookmarked before any JavaScript loads.
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import Badge from "@/components/Badge";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import JumpLink from "@/components/JumpLink";
 import FormField from "@/components/FormField";
 import Table from "@/components/Table";
 // Status colours are shared with the member task pages (W4D2-FE).
@@ -109,7 +109,7 @@ function ProjectTasks({ project, members, tasks, query }) {
     <>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold tracking-tight break-words">{project.title}</h2>
-        <Button href={`${base}#editor`}>Add task</Button>
+        <JumpLink button href={`${base}#editor`}>Add task</JumpLink>
       </div>
       {query.deleted === "1" && <p role="status" className="mt-3 text-sm font-medium text-success">Task deleted.</p>}
 
@@ -127,12 +127,12 @@ function ProjectTasks({ project, members, tasks, query }) {
             {
               key: "title", header: "Task",
               render: (row) => (
-                <Link
+                <JumpLink
                   href={`${base}&edit=${row.id}#editor`}
                   prefetch={false}
                   aria-current={row.id === editId ? "true" : undefined}
                   className="inline-block py-1 break-words text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-current:font-semibold"
-                >{row.title}</Link>
+                >{row.title}</JumpLink>
               ),
             },
             { key: "assignee", header: "Assigned to", render: (row) => row.assignee?.name ?? <span className="text-muted">Not assigned</span> },
