@@ -10,14 +10,14 @@ Documentation only: no code, API, database or permission changes, and no new pac
 - [`docs/officer-guide.md`](../officer-guide.md): how to do each officer job, in plain words, with a list of what isn't ready yet.
 - `docs/images/officer-guide/`: five screenshots, made with sample data only.
 
-## Found while writing it: decide before launch
+## Planned, but not built yet
 
-1. **Officers can't publish or archive a project.** New projects start private, and neither the site nor the API can change that.
-   Without a fix, no new project can appear on the public projects page unless someone edits the database.
-2. **Officers can't add a member to a project.** The API exists (`POST /api/projects/[id]/members`, W3D2-BE), but no page uses it.
-   Tasks and project leads only work for people already on a project. The member dashboard says "Officers add members to projects".
+Both are already known. The guide lists them under "Not ready yet" so officers aren't surprised. They aren't on a remaining day of
+`tasks.md`, so they still need someone to pick them up.
 
-Neither is fixed here, because they aren't part of this task. The first needs backend work too; the second is frontend only.
+1. **Publishing and archiving a project.** On hold since W3D1-BE until the rules are decided, so the API refuses it. New projects
+   stay private until then.
+2. **Adding a member to a project.** The API is done (`POST /api/projects/[id]/members`, W3D2-BE). It needs a form for officers.
 
 ## Demo outline (about 10 minutes)
 
@@ -29,12 +29,16 @@ Before: log in as an officer, and have a second browser logged in as a member. O
 4. **Run the club (3 min):** mark attendance, assign a task, log an expense and show the budget change.
 5. **Members (1 min):** show how to make someone an officer, and choose Cancel.
 
-Say up front that reminder emails aren't connected and the numbers on officer home are samples. Write down what officers ask for.
-Afterwards, remove the test records. Projects, activities and events have no delete button, so agree with Nergis how to do that first.
+Say up front which parts aren't ready (see the guide's list), and that the numbers on officer home are samples.
+**Don't press Send reminder** unless you mean to: once PR 61 is merged and email is set up, it emails real people.
+
+Write down what officers ask for. Afterwards, remove the test records. Projects, activities and events have no delete button, so agree with Nergis how to do that first.
 
 ## Things the next person should know
 
 - When something under "Not ready yet" in the guide gets built, update that table, its date and the matching section.
+- **PR 61 connects Send reminder.** The guide's wording is right before and after it. Once automatic reminders run too, replace that
+  row with a short section on reminders.
 - The README doesn't link to the guide yet. W6D5-BE rewrites the README, so please add the link there.
 
 ## Verification

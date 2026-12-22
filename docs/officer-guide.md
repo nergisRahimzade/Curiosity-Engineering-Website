@@ -110,13 +110,13 @@ They need to register on the website first.
 
 ## Not ready yet
 
-Checked on December 22, 2026. For any of these, ask the website team.
+These parts are still being worked on. Checked on December 22, 2026. For any of these, ask the website team.
 
 | What | What happens now |
 | --- | --- |
 | Publishing or archiving a project | Officers can't do it on the site. New projects stay private. |
 | Adding a member to a project | Officers can't do it on the site, so tasks and leads only work for people already on a project. |
-| Reminder emails | Nobody gets an email yet. **Send reminder** is only a practice run. |
+| Reminder emails | Look at the top of the Notifications page. If it says "Sending isn't connected yet", nobody gets an email. **If that message is gone, Send reminder emails real people.** |
 | Numbers on officer home | They're made up, and marked "Sample numbers". |
 | Forgotten passwords | There's no way to reset one yet. |
 | Deleting a project, activity or event | There's no button for it. You can still edit them. |
