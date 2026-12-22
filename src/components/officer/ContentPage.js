@@ -1,10 +1,10 @@
 // W3D5-FE: Shared request-time list and editor for the three planned officer routes.
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import JumpLink from "@/components/JumpLink";
 import { getOfficerContent } from "@/lib/officer-content";
 import { CONTENT_LABELS, CONTENT_ARTICLES } from "@/lib/officer-forms";
 import { parseProjectId } from "@/lib/projects";
@@ -43,7 +43,7 @@ async function Content({ kind, searchParams }) {
   return <>
     <p className="mt-4 max-w-prose text-muted">Choose {CONTENT_ARTICLES[kind]} to edit, or add a new one.</p>
     <div className="mt-8 flex flex-wrap gap-3 border-b border-line pb-8">
-      <Button href={`/officer/${kind}#editor`}>Add {noun}</Button>
+      <JumpLink button href={`/officer/${kind}#editor`}>Add {noun}</JumpLink>
       <Button href={kind === "events" ? "/calendar" : `/${kind}`} variant="secondary">View public {kind === "events" ? "calendar" : kind}</Button>
     </div>
     <div className="mt-10 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -52,14 +52,14 @@ async function Content({ kind, searchParams }) {
         {result.records.length === 0 ? <p className="mt-4 text-sm text-muted">No {kind} yet. Add the first {noun} using the form.</p> :
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {result.records.map((row) => <li key={row.id}>
-              <Link href={`/officer/${kind}?edit=${row.id}#editor`} prefetch={false} aria-current={Number(row.id) === id ? "true" : undefined} className="-mx-2 block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
+              <JumpLink href={`/officer/${kind}?edit=${row.id}#editor`} prefetch={false} aria-current={Number(row.id) === id ? "true" : undefined} className="-mx-2 block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
                 <span className="block font-medium">{row.title}</span>
                 <span className="mt-1 block text-sm text-muted">
                   {kind === "projects" ? `${row.statusLabel} · ${row.isPublic ? "Published" : "Private"}`
                     : kind === "events" ? `${formatEventDate(row.startsAt)}, ${formatEventTime(row.startsAt)} · ${row.typeLabel}`
                     : formatActivityDate(row.date)}
                 </span>
-              </Link>
+              </JumpLink>
             </li>)}
           </ul>}
       </section>
