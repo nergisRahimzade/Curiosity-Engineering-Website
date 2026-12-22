@@ -7,6 +7,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { OfficerDenied } from "@/components/officer/ContentPage";
@@ -20,10 +21,8 @@ export const metadata = { title: "RSVP form", robots: { index: false, follow: fa
 
 export default function RsvpFormPage({ params, searchParams }) {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer/rsvp" variant="ghost" size="sm" className="-ml-3">
-        <span aria-hidden="true">←</span> All RSVP forms
-      </Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer/rsvp">All RSVP forms</BackLink>
       <Suspense fallback={<FormSkeleton />}>
         <Form params={params} searchParams={searchParams} />
       </Suspense>
@@ -43,7 +42,7 @@ async function Form({ params, searchParams }) {
   return (
     <>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight break-words">{form.title}</h1>
-      <p className="mt-3 text-muted break-words">
+      <p className="mt-4 text-muted break-words">
         For {form.event.title}, <time dateTime={form.event.startsAt}>{formatEventDate(form.event.startsAt)}, {formatEventTime(form.event.startsAt)}</time>
         {form.event.project ? ` · ${form.event.project.title}` : ""}
       </p>
@@ -67,7 +66,7 @@ function NotFound() {
   return (
     <div className="mt-8">
       <h1 className="text-3xl font-semibold tracking-tight">RSVP form not found</h1>
-      <p className="mt-3 text-muted">This form doesn&apos;t exist or was deleted.</p>
+      <p className="mt-4 text-muted">This form doesn&apos;t exist or was deleted.</p>
       <Button href="/officer/rsvp" className="mt-6">See all RSVP forms</Button>
     </div>
   );

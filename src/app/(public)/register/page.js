@@ -8,7 +8,7 @@ export const metadata = { title: "Join the club" };
 
 export default function RegisterPage() {
   return (
-    <Container as="section" size="narrow" className="py-16 sm:py-24">
+    <Container as="section" size="narrow" spacing="page">
       <h1 className="text-3xl font-semibold tracking-tight">Join the club</h1>
       <p className="mt-4 max-w-xl text-muted">
         Create a member account to RSVP to events and see your dashboard.

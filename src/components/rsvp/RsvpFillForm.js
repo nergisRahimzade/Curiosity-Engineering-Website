@@ -131,9 +131,9 @@ function ChoiceQuestion({ question, index, value, error, saving, firstRef, onCha
               onChange={() => onChange(option)}
               disabled={saving}
               ref={i === 0 ? firstRef : undefined}
-              className="size-5 accent-accent"
+              className="size-5 shrink-0 accent-accent"
             />
-            <span className="break-words">{option}</span>
+            <span className="min-w-0 break-words">{option}</span>
           </label>
         ))}
       </div>

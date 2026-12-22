@@ -13,7 +13,7 @@ export const metadata = {
 
 export default function ProjectsPage() {
   return (
-    <Container as="section" className="py-16">
+    <Container as="section" spacing="page">
       <h1 className="text-3xl font-semibold tracking-tight">Projects</h1>
       <p className="mt-4 max-w-xl text-muted">
         What club members have built, tested and taken to competitions.

@@ -8,10 +8,10 @@ export default function Footer() {
       <Container className="flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>{site.name}</p>
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap gap-x-6 sm:gap-y-2">
             {footerLinks.map(({ href, label }) => (
               <li key={href}>
-                <Link href={href} className="inline-block py-1 hover:text-foreground">
+                <Link href={href} className="inline-block py-3 sm:py-1 hover:text-foreground">
                   {label}
                 </Link>
               </li>

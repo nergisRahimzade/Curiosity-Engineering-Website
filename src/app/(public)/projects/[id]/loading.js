@@ -6,7 +6,7 @@ import BackToProjects from "@/components/projects/BackToProjects";
 
 export default function ProjectLoading() {
   return (
-    <Container size="narrow" className="py-16">
+    <Container size="narrow" spacing="page">
       <BackToProjects />
       <div role="status" className="mt-8">
         <span className="sr-only">Loading project…</span>

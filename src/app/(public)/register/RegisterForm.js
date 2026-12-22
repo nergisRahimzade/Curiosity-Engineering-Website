@@ -257,7 +257,7 @@ export default function RegisterForm() {
         Already a member?{" "}
         <Link
           href="/login"
-          className="font-medium text-foreground underline underline-offset-4 hover:text-accent"
+          className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
         >
           Log in
         </Link>

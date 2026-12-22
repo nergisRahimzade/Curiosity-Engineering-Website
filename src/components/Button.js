@@ -25,7 +25,8 @@ const variants = {
 };
 
 const sizes = {
-  sm: "h-9 px-3 text-sm",
+  // W5D3-FE: taller on phones, where it is tapped (44px, the plan's ideal).
+  sm: "h-11 px-3 text-sm sm:h-9",
   md: "h-11 px-5 text-sm",
 };
 

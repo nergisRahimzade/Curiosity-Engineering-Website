@@ -14,7 +14,7 @@ export default function ActivitiesError({ error, retry }) {
   }, [error]);
 
   return (
-    <Container as="section" size="narrow" className="py-24">
+    <Container as="section" spacing="message">
       {/* A failed page gets no <title> from Next, so the tab would be blank. */}
       <title>{`Activities couldn't load · ${site.name}`}</title>
       <div role="alert">

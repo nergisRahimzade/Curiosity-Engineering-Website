@@ -60,7 +60,7 @@ export default function LogoutButton({ onLoggedOut }) {
       onClick={logOut}
       // aria-disabled, not disabled: the button keeps focus while it works.
       aria-disabled={sending || undefined}
-      className="block py-2 text-left text-sm text-muted transition-colors hover:text-foreground aria-disabled:opacity-50 motion-reduce:transition-none"
+      className="block w-full py-3 text-left text-sm md:w-auto md:py-2 text-muted transition-colors hover:text-foreground aria-disabled:opacity-50 motion-reduce:transition-none"
     >
       Log out
     </button>

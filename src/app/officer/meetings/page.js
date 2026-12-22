@@ -7,6 +7,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { OfficerDenied } from "@/components/officer/ContentPage";
@@ -17,8 +18,8 @@ export const metadata = { title: "Meetings", robots: { index: false, follow: fal
 
 export default function MeetingsPage() {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Meetings</h1>
       <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading meetings…</p>}>
         <Meetings />
@@ -34,7 +35,7 @@ async function Meetings() {
   const { upcoming, past } = result;
   return (
     <>
-      <p className="mt-3 max-w-prose text-muted">
+      <p className="mt-4 max-w-prose text-muted">
         Open a meeting to mark attendance. Project meetings also take notes.
         Add or change meetings on the events page.
       </p>
@@ -56,7 +57,7 @@ function MeetingList({ heading, id, meetings, empty }) {
               <Link
                 href={`/officer/meetings/${meeting.id}`}
                 prefetch={false}
-                className="block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent"
+                className="-mx-2 block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span className="block font-medium text-accent underline underline-offset-4">{meeting.title}</span>
                 <span className="mt-1 block text-sm text-muted">

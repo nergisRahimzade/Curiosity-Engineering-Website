@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import Button from "@/components/Button";
-import FormField from "@/components/FormField";
+import FormField, { rowSelectClass } from "@/components/FormField";
 import Modal from "@/components/Modal";
 import Table from "@/components/Table";
 import { saveClubRole, saveProjectRole } from "@/lib/sample-members";
@@ -201,12 +201,12 @@ function ProjectLeads({ members, initialProjects }) {
 // role: the parent changes `value` only after a save works.
 function RoleSelect({ label, options, value, onPick, saving = false, message }) {
   return (
-    <div className="min-w-40">
+    <div className="sm:min-w-40">
       <select
         aria-label={label}
         value={value}
         onChange={(event) => onPick(event.target.value)}
-        className="h-11 w-full rounded-md border border-line bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={rowSelectClass}
       >
         {Object.entries(options).map(([key, text]) => <option key={key} value={key}>{text}</option>)}
       </select>

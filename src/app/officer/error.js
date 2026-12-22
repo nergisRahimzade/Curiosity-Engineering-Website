@@ -6,7 +6,7 @@ import Container from "@/components/Container";
 import { site } from "@/lib/site";
 
 export default function OfficerError({ retry }) {
-  return <Container as="section" size="narrow" className="py-20">
+  return <Container as="section" spacing="message">
     <title>{`Officer page couldn't load · ${site.name}`}</title>
     <div role="alert">
       <h1 className="text-3xl font-semibold tracking-tight">Officer page couldn&apos;t load</h1>

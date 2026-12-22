@@ -22,7 +22,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero: text only. "See projects" is the main action, Join sits next to it. */}
-      <Container as="section" className="py-20">
+      <Container as="section" className="py-12 sm:py-20">
         <h1 className="text-4xl font-semibold tracking-tight">{site.name}</h1>
         <p className="mt-4 max-w-xl text-muted">{pitch}</p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -33,7 +33,7 @@ export default function HomePage() {
 
       {/* Featured projects */}
       <Suspense fallback={
-        <Container as="section" className="py-12">
+        <Container as="section" className="py-8 sm:py-12">
           <p role="status">Loading featured projects...</p>
         </Container>
       }>
@@ -41,13 +41,13 @@ export default function HomePage() {
       </Suspense>
 
       {/* Next three events. Each row opens that event's month and details. */}
-      <Container as="section" className="py-12">
+      <Container as="section" className="py-8 sm:py-12">
         <h2 className="text-2xl font-semibold tracking-tight">Next events</h2>
         <Suspense fallback={<p role="status" className="mt-6 text-muted">Loading upcoming events…</p>}>
           <UpcomingEvents />
         </Suspense>
         <div className="mt-6">
-          <Button href="/calendar" variant="ghost">See full calendar</Button>
+          <Button href="/calendar" variant="ghost" className="-ml-5">See full calendar</Button>
         </div>
       </Container>
     </>
@@ -68,7 +68,7 @@ async function FeaturedProjects() {
 
   if (!featured.length) return null;
   return (
-    <Container as="section" className="py-12">
+    <Container as="section" className="py-8 sm:py-12">
       <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
       <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {featured.map((p) => (

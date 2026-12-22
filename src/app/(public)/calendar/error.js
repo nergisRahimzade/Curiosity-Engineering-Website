@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export default function CalendarError({ retry }) {
   return (
-    <Container as="section" size="narrow" className="py-24">
+    <Container as="section" spacing="message">
       <title>{`Calendar couldn't load · ${site.name}`}</title>
       <div role="alert">
         <h1 className="text-3xl font-semibold tracking-tight">Calendar couldn&apos;t load</h1>

@@ -6,6 +6,7 @@
 // only shows the dropdown where it's likely to work. If the save is refused, the
 // dropdown goes back to the saved status and says why.
 import { useState } from "react";
+import { rowSelectClass } from "@/components/FormField";
 import { TASK_STATUS_LABELS, TASK_STATUSES } from "@/lib/task-validation";
 
 // What each refusal means for the person using the dropdown.
@@ -46,7 +47,7 @@ export default function TaskStatusSelect({ taskId, taskTitle, status }) {
 
   const messageId = `task-${taskId}-status-message`;
   return (
-    <div className="min-w-36">
+    <div className="sm:min-w-36">
       {/* The label names the task, so a screen reader says which task's status this is. */}
       <select
         aria-label={`Status of ${taskTitle}`}
@@ -54,7 +55,7 @@ export default function TaskStatusSelect({ taskId, taskTitle, status }) {
         value={saved}
         onChange={change}
         disabled={saving}
-        className="h-11 w-full rounded-md border border-line bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        className={rowSelectClass}
       >
         {TASK_STATUSES.map((value) => (
           <option key={value} value={value}>{TASK_STATUS_LABELS[value]}</option>

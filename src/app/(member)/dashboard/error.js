@@ -13,7 +13,7 @@ export default function DashboardError({ error, retry }) {
   }, [error]);
 
   return (
-    <Container as="section" className="py-24">
+    <Container as="section" spacing="message">
       {/* Next sends no <title> when a page fails; React moves this into <head>. */}
       <title>{`Dashboard couldn't load · ${site.name}`}</title>
       <div role="alert">
@@ -25,7 +25,7 @@ export default function DashboardError({ error, retry }) {
       <div className="mt-8 flex flex-wrap gap-3">
         <Button onClick={() => retry()}>Try again</Button>
         <Button href="/" variant="secondary">
-          Go home
+          Go to the home page
         </Button>
       </div>
     </Container>

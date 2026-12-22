@@ -22,7 +22,7 @@ function isActive(pathname, href) {
 // navbar's Suspense fallback), it shows the public links only.
 export function NavLinkList({ pathname = null, session = loadingSession, onNavigate }) {
   return (
-    <ul className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
+    <ul className="flex flex-col md:flex-row md:items-center md:gap-6">
       {navLinksFor(session).map(({ href, label }) => {
         const active = pathname !== null && isActive(pathname, href);
         return (
@@ -31,7 +31,8 @@ export function NavLinkList({ pathname = null, session = loadingSession, onNavig
               href={href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`block py-2 text-sm transition-colors motion-reduce:transition-none ${
+              // 44px tall in the phone menu, so it's easy to tap.
+              className={`block py-3 text-sm md:py-2 transition-colors motion-reduce:transition-none ${
                 active
                   ? "font-medium text-foreground"
                   : "text-muted hover:text-foreground"

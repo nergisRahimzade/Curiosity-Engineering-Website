@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function CalendarPage({ searchParams }) {
   return (
-    <Container as="section" className="py-16">
+    <Container as="section" spacing="page">
       <h1 className="text-3xl font-semibold tracking-tight">Calendar</h1>
       <p className="mt-4 max-w-xl text-muted">
         Conferences, competitions and club meetings. All dates and times are Pacific (PST or PDT).

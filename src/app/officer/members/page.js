@@ -4,7 +4,7 @@
 // Runs on SAMPLE DATA until the members and roles API exists (W5D4-BE).
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Button from "@/components/Button";
+import BackLink from "@/components/BackLink";
 import Container from "@/components/Container";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import MembersManager from "@/components/officer/MembersManager";
@@ -14,8 +14,8 @@ export const metadata = { title: "Manage members", robots: { index: false, follo
 
 export default function MembersPage() {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Members</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
       <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading members…</p>}>
@@ -31,7 +31,7 @@ async function Content() {
   if (result.status === 403) return <OfficerDenied />;
   return (
     <>
-      <p className="mt-3 max-w-prose text-muted">See everyone with an account, change club roles and set project leads.</p>
+      <p className="mt-4 max-w-prose text-muted">See everyone with an account, change club roles and set project leads.</p>
       {/* Remove with sample-members.js once the real API is connected. */}
       <p className="mt-6 max-w-prose rounded-lg border border-line bg-line/40 px-4 py-3 text-sm">
         <strong className="font-semibold">Sample data.</strong> These people aren&apos;t real, and changes disappear when you reload the page.

@@ -14,7 +14,7 @@ export default function ProjectOverviewError({ error, retry }) {
   }, [error]);
 
   return (
-    <Container as="section" size="narrow" className="py-24">
+    <Container as="section" size="narrow" spacing="message">
       {/* Next sends no <title> when a page fails; React moves this into <head>. */}
       <title>{`Project couldn't load · ${site.name}`}</title>
       <div role="alert">

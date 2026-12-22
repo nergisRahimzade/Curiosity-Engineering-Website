@@ -13,7 +13,7 @@ export default function RsvpError({ error, retry }) {
   }, [error]);
 
   return (
-    <Container as="section" className="py-24">
+    <Container as="section" spacing="message">
       {/* Next sends no <title> when a page fails; React moves this into <head>. */}
       <title>{`RSVP form couldn't load · ${site.name}`}</title>
       <div role="alert">

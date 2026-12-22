@@ -8,7 +8,7 @@ export const metadata = { title: "Log in" };
 
 export default function LoginPage() {
   return (
-    <Container as="section" size="narrow" className="py-16 sm:py-24">
+    <Container as="section" size="narrow" spacing="page">
       <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
       <p className="mt-4 max-w-xl text-muted">
         Members and officers log in here to see their dashboard.
