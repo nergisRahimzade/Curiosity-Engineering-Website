@@ -2,7 +2,7 @@
 
 **Branch:** `W5D2-FE-connect` (from `main` @ `5d8eca3`)
 **Plan task:** "Officer notifications page: upcoming reminders and manual send" (the page itself: [`W5D2-frontend.md`](W5D2-frontend.md))
-**Status:** Done, tested in dry-run mode only. **Don't merge before the `notification_log` migration has run on the shared database** (`20261221120000_notification_log_manual_and_start_time`). The page reads a column that migration adds, so without it the page shows an error.
+**Status:** Done, tested in dry-run mode only. The page needs the `notification_log` migration (`20261221120000_notification_log_manual_and_start_time`), reported finished on the shared database on Dec 22, 2026. On a database without it, the page shows an error.
 
 ## What's done
 
@@ -47,5 +47,5 @@
 
 ## Next up
 
-- Run the migration on the shared database, merge `fix/remind-after-send`, then merge this.
+- Merge `fix/remind-after-send`, then merge this.
 - Merge and deploy the timer (W5D3-BE).
