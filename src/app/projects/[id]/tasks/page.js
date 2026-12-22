@@ -96,8 +96,8 @@ function TasksSkeleton() {
   return (
     <div className="mt-6" aria-busy="true">
       <p role="status" className="sr-only">Loading tasks…</p>
-      <div className="h-6 w-2/3 animate-pulse rounded bg-line/60" />
-      <div className="mt-8 h-48 animate-pulse rounded-lg border border-line bg-line/40" />
+      <div className="h-6 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
+      <div className="mt-8 h-48 animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
     </div>
   );
 }

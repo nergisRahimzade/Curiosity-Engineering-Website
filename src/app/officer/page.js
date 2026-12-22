@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import { getOfficerContent } from "@/lib/officer-content";
 
@@ -17,7 +18,7 @@ export const metadata = {
 export default function OfficerPage() {
   return <Container as="section" spacing="page">
     <h1 className="text-3xl font-semibold tracking-tight">Officer home</h1>
-    <Suspense fallback={<p role="status" className="mt-8 text-muted">Checking officer access…</p>}>
+    <Suspense fallback={<LoadingState label="Checking officer access…" />}>
       <OfficerHome />
     </Suspense>
   </Container>;

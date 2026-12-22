@@ -2,6 +2,7 @@
 // W3D3-FE's activities; database failures reach this route's error boundary.
 import { Suspense } from "react";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import CalendarData from "./CalendarData";
 
 export const metadata = {
@@ -17,7 +18,7 @@ export default function CalendarPage({ searchParams }) {
         Conferences, competitions and club meetings. All dates and times are Pacific (PST or PDT).
       </p>
       <div className="mt-10">
-        <Suspense fallback={<p role="status" className="py-12 text-muted">Loading events…</p>}>
+        <Suspense fallback={<LoadingState label="Loading events…" className="" />}>
           <CalendarData searchParams={searchParams} />
         </Suspense>
       </div>

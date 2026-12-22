@@ -94,9 +94,9 @@ function RsvpSkeleton() {
   return (
     <div className="mt-8" aria-busy="true">
       <p role="status" className="sr-only">Loading RSVP form…</p>
-      <div className="h-8 w-2/3 animate-pulse rounded bg-line/60" />
-      <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-line/40" />
-      <div className="mt-10 h-64 max-w-2xl animate-pulse rounded-lg border border-line bg-line/40" />
+      <div className="h-8 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
+      <div className="mt-4 h-5 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-line/40" />
+      <div className="mt-10 h-64 max-w-2xl animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
     </div>
   );
 }

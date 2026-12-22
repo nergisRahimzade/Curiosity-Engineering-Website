@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import RsvpFormBuilder from "@/components/officer/rsvp/RsvpFormBuilder";
 import { getEventsWithoutForm } from "@/lib/officer-rsvp";
@@ -19,7 +20,7 @@ export default function NewRsvpFormPage() {
     <Container as="section" spacing="page">
       <BackLink href="/officer/rsvp">All RSVP forms</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">New RSVP form</h1>
-      <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading events…</p>}>
+      <Suspense fallback={<LoadingState label="Loading events…" />}>
         <Builder />
       </Suspense>
     </Container>

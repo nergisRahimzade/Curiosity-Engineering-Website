@@ -15,6 +15,8 @@ import Badge from "@/components/Badge";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
+import EmptyState from "@/components/EmptyState";
 import JumpLink from "@/components/JumpLink";
 import FormField from "@/components/FormField";
 import Table from "@/components/Table";
@@ -34,7 +36,7 @@ export default function TasksPage({ searchParams }) {
       <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Tasks</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
-      <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading tasks…</p>}>
+      <Suspense fallback={<LoadingState label="Loading tasks…" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </Container>
@@ -80,11 +82,13 @@ function ProjectPicker({ projects, chosen }) {
 function NoProject({ projects, chosen }) {
   if (!projects.length) {
     return (
-      <div className="mt-8 rounded-lg border border-dashed border-line px-6 py-12 text-center">
-        <h2 className="text-lg font-semibold tracking-tight">No active projects yet</h2>
-        <p className="mt-2 text-sm text-muted">Tasks belong to a project. Add a project first.</p>
-        <Button href="/officer/projects" className="mt-4">Manage projects</Button>
-      </div>
+      <EmptyState
+        title="No active projects yet"
+        className="mt-8"
+        action={<Button href="/officer/projects">Manage projects</Button>}
+      >
+        Tasks belong to a project. Add a project first.
+      </EmptyState>
     );
   }
   // A ?project= that doesn't match an active project (typo, deleted or archived).

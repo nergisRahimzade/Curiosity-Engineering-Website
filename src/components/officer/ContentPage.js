@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import JumpLink from "@/components/JumpLink";
 import { getOfficerContent } from "@/lib/officer-content";
 import { CONTENT_LABELS, CONTENT_ARTICLES } from "@/lib/officer-forms";
@@ -25,7 +26,7 @@ export default function ContentPage({ kind, searchParams }) {
   return <Container as="section" spacing="page">
     <BackLink href="/officer">Officer home</BackLink>
     <h1 className="mt-8 text-3xl font-semibold tracking-tight">{title}</h1>
-    <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading {kind}…</p>}>
+    <Suspense fallback={<LoadingState label={`Loading ${kind}…`} />}>
       <Content kind={kind} searchParams={searchParams} />
     </Suspense>
   </Container>;
