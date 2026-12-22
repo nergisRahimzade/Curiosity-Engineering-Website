@@ -21,11 +21,13 @@ No API, database, login or permission changes, and no new packages.
 - **Project cards** show at most four lines of the summary, so one long summary no longer stretches the whole row.
 - **Officer home** has the plan's stats: members, upcoming events, open tasks and budget left. **The numbers are made up** (Nergis's
   decision for now) and the page labels them "Sample numbers". Replace them in `src/lib/officer-stats.js`, which says how.
-- **Browser tab icon:** it was still the Next.js logo. It's now a "C" in the site's blue.
+- **Browser tab icon:** it was still the Next.js logo. It's now the club's "CE" logo, also used when someone saves the site to
+  their phone's home screen.
 
 ## Things the next person should know
 
-- **The "C" is a placeholder.** For a real logo, replace `icon.svg`, `favicon.ico` and `apple-icon.png` in `src/app/`.
+- **The logo comes from the club's Wix site** (linked from CRC's student clubs page). To change it, replace `icon.png` (192px),
+  `favicon.ico` and `apple-icon.png` (180px, no rounded corners) in `src/app/`.
 - `SessionActions.js` holds the buttons that depend on who is logged in: `JoinButton`, `JoinOrHomeButton` and `OfficerAction`.
 - `splitByNow()` in `src/lib/events.js` decides what counts as past. The officer events and meetings pages both use it.
 - Don't put `break-words` next to `[overflow-wrap:anywhere]`. It switches the second one off.
