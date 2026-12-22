@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- W6D4-FE: a placeholder "C" in the site's accent colour until the club has a logo. -->
+  <rect width="64" height="64" rx="14" fill="#2b59c3"/>
+  <path d="M43.3 22A15 15 0 1 0 43.3 42" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+</svg>

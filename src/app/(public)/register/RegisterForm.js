@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import AlreadyLoggedIn from "@/components/AlreadyLoggedIn";
 import Button from "@/components/Button";
 import FormField from "@/components/FormField";
 import { registerSchema } from "@/lib/validation";
@@ -187,81 +188,84 @@ export default function RegisterForm() {
   }
 
   return (
-    // noValidate turns off the browser's own pop-up bubbles so our messages,
-    // which screen readers can find again, are the only ones shown.
-    <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-6">
-      {formError && (
-        <p
-          ref={formErrorRef}
-          tabIndex={-1}
-          className="rounded-md border border-danger bg-danger/5 px-4 py-3 text-sm text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {formError}
+    <>
+      <AlreadyLoggedIn />
+      {/* noValidate turns off the browser's own pop-up bubbles so our messages,
+          which screen readers can find again, are the only ones shown. */}
+      <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-6">
+        {formError && (
+          <p
+            ref={formErrorRef}
+            tabIndex={-1}
+            className="rounded-md border border-danger bg-danger/5 px-4 py-3 text-sm text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {formError}
+          </p>
+        )}
+
+        {/* readOnly, not disabled, while sending: a disabled field drops keyboard
+            focus to the page, which happens when someone presses Enter in it. */}
+        <FormField
+          ref={nameRef}
+          label="Name"
+          name="name"
+          autoComplete="name"
+          required
+          value={values.name}
+          onChange={update}
+          error={errors.name}
+          readOnly={sending}
+        />
+        <FormField
+          ref={emailRef}
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={values.email}
+          onChange={update}
+          error={errors.email}
+          readOnly={sending}
+        />
+        <FormField
+          ref={passwordRef}
+          label="Password"
+          name="password"
+          type="password"
+          // "new-password" tells password managers to suggest a strong one.
+          autoComplete="new-password"
+          required
+          hint="At least 12 characters. A short sentence works well."
+          value={values.password}
+          onChange={update}
+          error={errors.password}
+          readOnly={sending}
+        />
+
+        <div className="flex flex-wrap items-center gap-4">
+          {/* The label stays the same so a focused button isn't re-announced.
+              aria-disabled only greys it out; sendingRef is what blocks a resend. */}
+          <Button type="submit" aria-disabled={sending || undefined}>
+            Create account
+          </Button>
+          {/* The one "sending" announcement: visible text in a status region,
+              read politely without moving focus. */}
+          <p role="status" className="text-sm text-muted">
+            {sending ? "Creating your account…" : ""}
+          </p>
+        </div>
+
+        <p className="text-sm text-muted">
+          Already a member?{" "}
+          <Link
+            href="/login"
+            className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
+          >
+            Log in
+          </Link>
         </p>
-      )}
-
-      {/* readOnly, not disabled, while sending: a disabled field drops keyboard
-          focus to the page, which happens when someone presses Enter in it. */}
-      <FormField
-        ref={nameRef}
-        label="Name"
-        name="name"
-        autoComplete="name"
-        required
-        value={values.name}
-        onChange={update}
-        error={errors.name}
-        readOnly={sending}
-      />
-      <FormField
-        ref={emailRef}
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        value={values.email}
-        onChange={update}
-        error={errors.email}
-        readOnly={sending}
-      />
-      <FormField
-        ref={passwordRef}
-        label="Password"
-        name="password"
-        type="password"
-        // "new-password" tells password managers to suggest a strong one.
-        autoComplete="new-password"
-        required
-        hint="At least 12 characters. A short sentence works well."
-        value={values.password}
-        onChange={update}
-        error={errors.password}
-        readOnly={sending}
-      />
-
-      <div className="flex flex-wrap items-center gap-4">
-        {/* The label stays the same so a focused button isn't re-announced.
-            aria-disabled only greys it out; sendingRef is what blocks a resend. */}
-        <Button type="submit" aria-disabled={sending || undefined}>
-          Create account
-        </Button>
-        {/* The one "sending" announcement: visible text in a status region,
-            read politely without moving focus. */}
-        <p role="status" className="text-sm text-muted">
-          {sending ? "Creating your account…" : ""}
-        </p>
-      </div>
-
-      <p className="text-sm text-muted">
-        Already a member?{" "}
-        <Link
-          href="/login"
-          className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
-        >
-          Log in
-        </Link>
-      </p>
-    </form>
+      </form>
+    </>
   );
 }

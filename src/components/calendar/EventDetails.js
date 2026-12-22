@@ -13,9 +13,11 @@ export default function EventDetails({ event }) {
       tabIndex={-1}
       className="scroll-mt-6 rounded-md py-6 focus:outline-2 focus:outline-offset-4 focus:outline-accent"
     >
-      {/* W5D3-FE: the type goes under the title on phones, so the title gets the full width. */}
+      {/* W5D3-FE: the type goes under the title on phones, so the title gets the full width.
+          W6D4-FE: no break-words here. It switches "anywhere" off, and then one very
+          long word made the whole page scroll sideways on a phone. */}
       <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
-        <h3 className="min-w-0 text-lg sm:flex-1 font-semibold tracking-tight break-words [overflow-wrap:anywhere]">
+        <h3 className="min-w-0 text-lg sm:flex-1 font-semibold tracking-tight [overflow-wrap:anywhere]">
           {event.title}
         </h3>
         <Badge>{event.typeLabel}</Badge>
