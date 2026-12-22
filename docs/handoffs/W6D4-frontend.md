@@ -19,6 +19,8 @@ No API, database, login or permission changes, and no new packages.
 - **Empty pages** show officers an "Add project", "Add activity" or "Add event" button (plan: "plus an action for officers").
   This matters on launch day, when the site starts empty.
 - **Project cards** show at most four lines of the summary, so one long summary no longer stretches the whole row.
+- **Officer home** has the plan's stats: members, upcoming events, open tasks and budget left. **The numbers are made up** (Nergis's
+  decision for now) and the page labels them "Sample numbers". Replace them in `src/lib/officer-stats.js`, which says how.
 - **Browser tab icon:** it was still the Next.js logo. It's now a "C" in the site's blue.
 
 ## Things the next person should know
@@ -27,11 +29,6 @@ No API, database, login or permission changes, and no new packages.
 - `SessionActions.js` holds the buttons that depend on who is logged in: `JoinButton`, `JoinOrHomeButton` and `OfficerAction`.
 - `splitByNow()` in `src/lib/events.js` decides what counts as past. The officer events and meetings pages both use it.
 - Don't put `break-words` next to `[overflow-wrap:anywhere]`. It switches the second one off.
-
-## Needs a decision
-
-The plan's page table says officer home has "quick links and stats". The links are there, but **the stats aren't built**. Which
-numbers would be useful? For example: members, upcoming events, open tasks, budget left.
 
 ## Verification
 
