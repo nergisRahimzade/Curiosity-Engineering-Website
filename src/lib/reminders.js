@@ -1,5 +1,5 @@
-// W5D1-BE: Event reminders: who gets them, the email itself, and sending them
-// exactly once. SERVER ONLY. Used by POST /api/cron/reminders (automatic) and
+// W5D1-BE: Event reminders: who gets them, the email itself, and sending each
+// one once. SERVER ONLY. Used by POST /api/cron/reminders (automatic) and
 // POST /api/events/[id]/reminders (an officer's manual send).
 //
 // Rules (Nergis, Dec 21, 2026):
@@ -9,6 +9,7 @@
 //   - Moved event → reminded again; the email opens with a bold "New time".
 //   - Manual send → kind "manual", at most once per person per start time, so
 //     a retry only emails the people who were missed.
+//   - Email first, log second: a rare second email beats never getting one.
 import { prisma } from "@/lib/db";
 import { MAX_BATCH, sendEmailBatch } from "@/lib/email";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
@@ -52,54 +53,39 @@ export async function findDueReminders(now = new Date()) {
 }
 
 // Send one kind of reminder for one event to everyone who hasn't had it for
-// this start time yet. Returns { sent }. On a failed send it throws an
-// EmailError with `.sent` (how many went out before it failed).
+// this start time yet. Returns { sent }. If something fails it throws, with
+// `.sent` on the error (how many went out before that).
 export async function sendReminder(event, kind) {
   const where = recipientFilter(event);
   if (!where) return { sent: 0 };
-  const people = await prisma.user.findMany({ where, select: { id: true, name: true, email: true }, orderBy: { id: "asc" } });
+  const reminder = { eventId: event.id, kind, eventStartsAt: event.startsAt };
+  const people = await prisma.user.findMany({
+    where: { ...where, notifications: { none: reminder } },
+    select: { id: true, name: true, email: true },
+    orderBy: { id: "asc" },
+  });
   if (people.length === 0) return { sent: 0 };
 
-  // Claim first, send second: only people whose log row WE inserted get an
-  // email, so two runs at once can't both email the same person.
-  const claimed = await claim(event, kind, people.map((p) => p.id));
-  const toSend = people.filter((p) => claimed.has(p.id));
-  if (toSend.length === 0) return { sent: 0 };
-
-  const earlier = await earlierStartTimes(event, toSend.map((p) => p.id));
+  const earlier = await earlierStartTimes(event, people.map((p) => p.id));
   let sent = 0;
-  for (let i = 0; i < toSend.length; i += MAX_BATCH) {
-    const chunk = toSend.slice(i, i + MAX_BATCH);
-    try {
+  try {
+    for (let i = 0; i < people.length; i += MAX_BATCH) {
+      const chunk = people.slice(i, i + MAX_BATCH);
       await sendEmailBatch(chunk.map((person) => reminderEmail(event, kind, person, earlier.get(person.id))));
       sent += chunk.length;
-    } catch (error) {
-      // Nothing from here on went out: give the claims back, so the next run
-      // (or the officer's retry) tries these people again.
-      await unclaim(event, kind, toSend.slice(i).map((p) => p.id));
-      error.sent = sent;
-      throw error;
+      // Log each batch as soon as it's out, so a later failure can't repeat it.
+      // Two runs at once can both get here: Resend drops an identical batch,
+      // and skipDuplicates keeps the log to one row per person.
+      await prisma.notificationLog.createMany({
+        data: chunk.map((person) => ({ ...reminder, userId: person.id })),
+        skipDuplicates: true,
+      });
     }
+  } catch (error) {
+    error.sent = sent;
+    throw error;
   }
   return { sent };
-}
-
-// Insert a log row per person; ON CONFLICT skips people who already have one.
-// Returns the set of user ids whose row was new.
-async function claim(event, kind, userIds) {
-  const rows = await prisma.$queryRaw`
-    INSERT INTO notification_log (event_id, user_id, kind, event_starts_at)
-    SELECT ${event.id}, user_id, ${kind}::notification_kind, ${event.startsAt}
-    FROM unnest(${userIds}::int[]) AS user_id
-    ON CONFLICT DO NOTHING
-    RETURNING user_id`;
-  return new Set(rows.map((row) => row.user_id));
-}
-
-async function unclaim(event, kind, userIds) {
-  await prisma.notificationLog.deleteMany({
-    where: { eventId: event.id, kind, eventStartsAt: event.startsAt, userId: { in: userIds } },
-  });
 }
 
 // For people who were reminded about an EARLIER start time of this event:

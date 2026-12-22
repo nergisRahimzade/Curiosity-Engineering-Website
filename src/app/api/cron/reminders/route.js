@@ -36,8 +36,8 @@ export async function POST(request) {
     return json({ error: "Unable to send reminders. Please try again later." }, 500);
   }
 
-  // One event's failure mustn't stop the others; its claims were given back,
-  // so the next minute's run tries it again.
+  // One event's failure mustn't stop the others. Only people who were emailed
+  // are logged, so the next minute's run tries the rest again.
   const reminders = [];
   let failed = 0;
   for (const { event, kind } of due) {
