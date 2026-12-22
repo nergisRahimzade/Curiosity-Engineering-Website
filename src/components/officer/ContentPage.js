@@ -13,10 +13,30 @@ import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { formatActivityDate } from "@/components/activities/ActivityList";
 import ContentForm from "./ContentForm";
 
+// Shown on every officer page to someone who isn't an officer. The message opens
+// to show what they can do about it (a teammate's suggestion after W5D5-FE).
+// <details> is the browser's own open/close box: it works with the keyboard and
+// screen readers without any JavaScript.
 export function OfficerDenied() {
-  return <div className="mt-8">
-    <h2 className="text-xl font-semibold tracking-tight">Officer access required</h2>
-    <p className="mt-3 text-muted">Your account doesn&apos;t currently have officer access. Ask an officer if you think this is a mistake.</p>
+  return <div className="mt-8 max-w-prose">
+    <details className="group rounded-lg border border-line">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg p-5 hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0">
+          <h2 className="text-xl font-semibold tracking-tight">Officer access required</h2>
+          <span className="mt-2 block text-sm font-medium text-accent">How to get access</span>
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 8l5 5 5-5" />
+        </svg>
+      </summary>
+      <div className="border-t border-line p-5">
+        <p>Your account doesn&apos;t currently have officer access. Here&apos;s what you can do:</p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li><strong className="font-semibold">If you should be an officer,</strong> contact a club officer and ask them to register you as an officer on this website.</li>
+          <li><strong className="font-semibold">If you need something from the officers,</strong> contact one of them and tell them what you need. They can do it for you.</li>
+        </ul>
+      </div>
+    </details>
     <Button href="/dashboard" variant="secondary" className="mt-6">Go to your dashboard</Button>
   </div>;
 }
