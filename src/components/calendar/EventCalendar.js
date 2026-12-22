@@ -1,7 +1,7 @@
 "use client";
 // W3D4-FE: Shared month/type controls and the phone-friendly event list.
 // The grid is an enhancement: the list is also present in the server HTML.
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Button from "@/components/Button";
 import FormField from "@/components/FormField";
@@ -28,13 +28,14 @@ export default function EventCalendar({ events, initialMonth, typeLabels }) {
   const [type, setType] = useState("");
   const [showGrid, setShowGrid] = useState(true);
   const wide = useSyncExternalStore(subscribeToWidth, isWide, serverWidth);
+  const typeRef = useRef(null);
   const selected = eventsInMonth(events, month, type);
   const monthLabel = formatMonth(month);
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-5">
-        <FormField as="select" label="Event type" value={type} onChange={(event) => setType(event.target.value)} className="w-full sm:w-56">
+        <FormField ref={typeRef} as="select" label="Event type" value={type} onChange={(event) => setType(event.target.value)} className="w-full sm:w-56">
           <option value="">All types</option>
           {Object.entries(typeLabels).map(([value, label]) => (
             <option key={value} value={value}>{label}</option>
@@ -79,7 +80,8 @@ export default function EventCalendar({ events, initialMonth, typeLabels }) {
             <p className="mt-2 text-sm text-muted">
               {type ? "Try All types or choose another month." : "Choose another month or check back for new club events."}
             </p>
-            {type && <Button variant="ghost" className="mt-4" onClick={() => setType("")}>Show all types</Button>}
+            {/* W6D1-FE: this button disappears, so focus goes to the filter it changed. */}
+            {type && <Button variant="ghost" className="mt-4" onClick={() => { setType(""); typeRef.current?.focus(); }}>Show all types</Button>}
           </div>
         )}
       </section>

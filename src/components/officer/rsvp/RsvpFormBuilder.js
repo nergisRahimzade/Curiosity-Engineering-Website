@@ -62,6 +62,9 @@ export default function RsvpFormBuilder({ form = null, events = [] }) {
 
   // After React draws the change, move focus (to an error, a new question…).
   // Focus targets carry data-field="…", looked up only here, at event time.
+  // W6D1-FE: questions use the same names as their errors ("questions.0.label").
+  // They used question.key before, but the server and the browser count keys
+  // separately, so on a saved form the names never matched and focus didn't move.
   function focusLater(key) {
     requestAnimationFrame(() => {
       const target = key === "problem" ? problemRef.current : formRef.current?.querySelector(`[data-field="${key}"]`);
@@ -82,16 +85,14 @@ export default function RsvpFormBuilder({ form = null, events = [] }) {
   }
 
   function addQuestion() {
-    const question = blankQuestion();
-    setQuestions((list) => [...list, question]);
+    setQuestions((list) => [...list, blankQuestion()]);
     clearError("questions");
-    focusLater(`${question.key}:label`);
+    focusLater(`questions.${questions.length}.label`);
   }
 
   function moveQuestion(index, step) {
     const target = index + step;
     if (target < 0 || target >= questions.length) return;
-    const moved = questions[index];
     setQuestions((list) => {
       const copy = [...list];
       [copy[index], copy[target]] = [copy[target], copy[index]];
@@ -100,7 +101,7 @@ export default function RsvpFormBuilder({ form = null, events = [] }) {
     // Errors are stored by position, so they'd point at the wrong question now.
     setErrors({});
     setNotice({ kind: "info", text: `Question moved to position ${target + 1}.` });
-    focusLater(`${moved.key}:label`);
+    focusLater(`questions.${target}.label`);
   }
 
   function removeQuestion(index) {
@@ -119,16 +120,10 @@ export default function RsvpFormBuilder({ form = null, events = [] }) {
     return order.find((key) => fieldErrors[key]);
   }
 
-  // Question errors are stored by position; focus targets are named by question key.
-  function refKey(errorKey) {
-    const match = /^questions\.(\d+)\.(label|options)$/.exec(errorKey);
-    return match ? `${questions[Number(match[1])]?.key}:${match[2]}` : errorKey;
-  }
-
   function showErrors(fieldErrors) {
     setErrors(fieldErrors);
     const first = firstError(fieldErrors);
-    if (first) focusLater(refKey(first));
+    if (first) focusLater(first);
     else if (fieldErrors.form) { setProblem({ kind: "error", text: fieldErrors.form }); focusLater("problem"); }
   }
 
@@ -337,7 +332,7 @@ function QuestionEditor({ question, index, total, errors, saving, onChange, onMo
       <div className="space-y-4">
         <FormField
           label="Question" name={`question-${n}`} required
-          value={question.label} error={errors[`questions.${index}.label`]} data-field={`${question.key}:label`} readOnly={saving}
+          value={question.label} error={errors[`questions.${index}.label`]} data-field={`questions.${index}.label`} readOnly={saving}
           onChange={(e) => onChange({ label: e.target.value }, "label")}
         />
         <FormField
@@ -354,14 +349,16 @@ function QuestionEditor({ question, index, total, errors, saving, onChange, onMo
           <FormField
             as="textarea" rows={4} label="Options" name={`question-${n}-options`} required
             hint="One option per line, 2 to 20. Members pick exactly one."
-            value={question.optionsText} error={errors[`questions.${index}.options`]} data-field={`${question.key}:options`} readOnly={saving}
+            value={question.optionsText} error={errors[`questions.${index}.options`]} data-field={`questions.${index}.options`} readOnly={saving}
             onChange={(e) => onChange({ optionsText: e.target.value }, "options")}
           />
         )}
         <label className="flex min-h-11 items-center gap-3 text-sm">
           <input
-            type="checkbox" checked={question.required} disabled={saving}
-            onChange={(e) => onChange({ required: e.target.checked }, "label")}
+            type="checkbox" checked={question.required}
+            // Not disabled while saving: Enter here saves the form, and focus would be lost.
+            aria-disabled={saving || undefined}
+            onChange={(e) => { if (!saving) onChange({ required: e.target.checked }, "label"); }}
             className="size-5 shrink-0 accent-accent"
           />
           Members must answer this question

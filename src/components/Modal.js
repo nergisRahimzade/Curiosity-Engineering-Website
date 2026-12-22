@@ -34,9 +34,12 @@ export default function Modal({ open, onClose, title, footer, children }) {
   // show()) is what makes it a true modal with the dimmed backdrop.
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (!open || !dialog) return;
+    dialog.showModal();
+    // W6D1-FE: also runs when the visitor moves to another page. Next keeps the
+    // old page hidden, and a dialog left open there froze the new page: no key
+    // or click did anything (deleting an RSVP form did this).
+    return () => dialog.close();
   }, [open]);
 
   return (

@@ -70,6 +70,8 @@ function ClubRoles({ viewerId, members, setMembers }) {
       // server decide again what this page may show them.
       refreshSession();
       router.refresh();
+      // W6D1-FE: this list is about to disappear, and the dropdown that has focus with it.
+      requestAnimationFrame(() => document.getElementById("main")?.focus());
     }
   }
 

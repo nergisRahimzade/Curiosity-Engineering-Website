@@ -8,6 +8,7 @@
 import { useEffect } from "react";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import { focusMainIfLost } from "@/lib/focus";
 import { site } from "@/lib/site";
 
 export default function ErrorState({
@@ -23,6 +24,9 @@ export default function ErrorState({
   useEffect(() => {
     console.error(error);
   }, [error]);
+
+  // W6D1-FE: "Try again" replaces this screen, and its focused button with it.
+  useEffect(() => focusMainIfLost, []);
 
   return (
     <Container as="section" size={size} spacing="message">
