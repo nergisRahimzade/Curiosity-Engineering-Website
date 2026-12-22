@@ -7,6 +7,7 @@
 // Saving goes through PUT /api/rsvp/[formId]/response, which checks again.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import RsvpFillForm from "@/components/rsvp/RsvpFillForm";
@@ -20,10 +21,8 @@ const when = (moment) => `${formatEventDate(moment)}, ${formatEventTime(moment)}
 
 export default function RsvpPage({ params }) {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/dashboard" variant="ghost" size="sm" className="-ml-3">
-        <span aria-hidden="true">←</span> Dashboard
-      </Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/dashboard">Dashboard</BackLink>
       <Suspense fallback={<RsvpSkeleton />}>
         <Rsvp params={params} />
       </Suspense>
@@ -42,7 +41,7 @@ async function Rsvp({ params }) {
   return (
     <>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight break-words">{form.title}</h1>
-      <p className="mt-3 text-muted break-words">
+      <p className="mt-4 text-muted break-words">
         {event.title} · <time dateTime={event.startsAt}>{when(event.startsAt)}</time>
         {event.location ? ` · ${event.location}` : ""}
       </p>
@@ -85,7 +84,7 @@ function NotFound() {
   return (
     <div className="mt-8">
       <h1 className="text-3xl font-semibold tracking-tight">RSVP form not found</h1>
-      <p className="mt-3 text-muted">This form doesn&apos;t exist or was deleted. Check the link, or find open forms on your dashboard.</p>
+      <p className="mt-4 text-muted">This form doesn&apos;t exist or was deleted. Check the link, or find open forms on your dashboard.</p>
       <Button href="/dashboard" className="mt-6">Go to your dashboard</Button>
     </div>
   );

@@ -5,7 +5,7 @@
 // helper and a send route exist (sample-notifications.js).
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Button from "@/components/Button";
+import BackLink from "@/components/BackLink";
 import Container from "@/components/Container";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import NotificationsManager from "@/components/officer/NotificationsManager";
@@ -15,8 +15,8 @@ export const metadata = { title: "Notifications", robots: { index: false, follow
 
 export default function NotificationsPage() {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Notifications</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
       <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading reminders…</p>}>
@@ -32,7 +32,7 @@ async function Content() {
   if (result.status === 403) return <OfficerDenied />;
   return (
     <>
-      <p className="mt-3 max-w-prose text-muted">
+      <p className="mt-4 max-w-prose text-muted">
         Every event gets a reminder 30 minutes and 5 minutes before it starts. You can also send one yourself.
       </p>
       {/* Remove with sample-notifications.js once real sending is connected. */}

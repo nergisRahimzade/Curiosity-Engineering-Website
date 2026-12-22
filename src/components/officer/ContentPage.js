@@ -2,6 +2,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { getOfficerContent } from "@/lib/officer-content";
@@ -13,7 +14,7 @@ import ContentForm from "./ContentForm";
 
 export function OfficerDenied() {
   return <div className="mt-8">
-    <h2 className="text-xl font-semibold">Officer access required</h2>
+    <h2 className="text-xl font-semibold tracking-tight">Officer access required</h2>
     <p className="mt-3 text-muted">Your account doesn&apos;t currently have officer access. Ask an officer if you think this is a mistake.</p>
     <Button href="/dashboard" variant="secondary" className="mt-6">Go to your dashboard</Button>
   </div>;
@@ -21,8 +22,8 @@ export function OfficerDenied() {
 
 export default function ContentPage({ kind, searchParams }) {
   const title = { projects: "Projects", activities: "Activities", events: "Events" }[kind];
-  return <Container as="section" className="py-16">
-    <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+  return <Container as="section" spacing="page">
+    <BackLink href="/officer">Officer home</BackLink>
     <h1 className="mt-8 text-3xl font-semibold tracking-tight">{title}</h1>
     <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading {kind}…</p>}>
       <Content kind={kind} searchParams={searchParams} />
@@ -40,18 +41,18 @@ async function Content({ kind, searchParams }) {
   const record = editing ? result.records.find((row) => Number(row.id) === id) : undefined;
   const noun = CONTENT_LABELS[kind];
   return <>
-    <p className="mt-3 max-w-prose text-muted">Choose {CONTENT_ARTICLES[kind]} to edit, or add a new one.</p>
+    <p className="mt-4 max-w-prose text-muted">Choose {CONTENT_ARTICLES[kind]} to edit, or add a new one.</p>
     <div className="mt-8 flex flex-wrap gap-3 border-b border-line pb-8">
-      <Button href={`/officer/${kind}`}>Add {noun}</Button>
+      <Button href={`/officer/${kind}#editor`}>Add {noun}</Button>
       <Button href={kind === "events" ? "/calendar" : `/${kind}`} variant="secondary">View public {kind === "events" ? "calendar" : kind}</Button>
     </div>
     <div className="mt-10 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <section aria-labelledby="records-heading" className="min-w-0">
-        <h2 id="records-heading" className="text-lg font-semibold">Saved {kind}</h2>
+        <h2 id="records-heading" className="text-xl font-semibold tracking-tight">Saved {kind}</h2>
         {result.records.length === 0 ? <p className="mt-4 text-sm text-muted">No {kind} yet. Add the first {noun} using the form.</p> :
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {result.records.map((row) => <li key={row.id}>
-              <Link href={`/officer/${kind}?edit=${row.id}`} prefetch={false} aria-current={Number(row.id) === id ? "true" : undefined} className="block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
+              <Link href={`/officer/${kind}?edit=${row.id}#editor`} prefetch={false} aria-current={Number(row.id) === id ? "true" : undefined} className="-mx-2 block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
                 <span className="block font-medium">{row.title}</span>
                 <span className="mt-1 block text-sm text-muted">
                   {kind === "projects" ? `${row.statusLabel} · ${row.isPublic ? "Published" : "Private"}`
@@ -62,10 +63,12 @@ async function Content({ kind, searchParams }) {
             </li>)}
           </ul>}
       </section>
-      {editing && !record ? <section>
-        <h2 className="text-xl font-semibold">{noun === "activity" ? "Activity" : noun === "project" ? "Project" : "Event"} not found</h2>
+      {/* W5D3-FE: #editor. On phones the form sits below the whole list, so the
+          links above jump to it instead of seeming to do nothing. */}
+      <div id="editor" className="min-w-0 scroll-mt-8">{editing && !record ? <section>
+        <h2 className="text-xl font-semibold tracking-tight">{noun === "activity" ? "Activity" : noun === "project" ? "Project" : "Event"} not found</h2>
         <p className="mt-3 text-muted">This link is invalid, or the {noun} no longer exists or was archived. Choose another item or add a new one.</p>
-      </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}
+      </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}</div>
     </div>
   </>;
 }

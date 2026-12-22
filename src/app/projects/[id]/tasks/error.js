@@ -13,7 +13,7 @@ export default function ProjectTasksError({ error, retry }) {
   }, [error]);
 
   return (
-    <Container as="section" className="py-24">
+    <Container as="section" spacing="message">
       {/* Next sends no <title> when a page fails; React moves this into <head>. */}
       <title>{`Tasks couldn't load · ${site.name}`}</title>
       <div role="alert">

@@ -256,7 +256,7 @@ export default function LoginForm() {
         New here?{" "}
         <Link
           href="/register"
-          className="font-medium text-foreground underline underline-offset-4 hover:text-accent"
+          className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
         >
           Join the club
         </Link>

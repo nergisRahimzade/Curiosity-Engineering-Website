@@ -6,7 +6,7 @@ import { NavLinkList } from "@/components/NavLinks";
 import { useSession } from "@/lib/session";
 
 // Small-screen menu: a single toggle button that reveals the nav links.
-// Hidden from sm (640px) up, where the inline links take over.
+// Hidden from md (768px) up, where the inline links take over.
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -14,7 +14,7 @@ export default function MobileMenu() {
   const session = useSession();
 
   return (
-    <div className="sm:hidden">
+    <div className="md:hidden">
       <button
         type="button"
         aria-expanded={open}

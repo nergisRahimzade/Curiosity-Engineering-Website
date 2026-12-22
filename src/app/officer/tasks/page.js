@@ -13,6 +13,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Badge from "@/components/Badge";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import FormField from "@/components/FormField";
@@ -29,8 +30,8 @@ export const metadata = { title: "Manage tasks", robots: { index: false, follow:
 
 export default function TasksPage({ searchParams }) {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Tasks</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
       <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading tasks…</p>}>
@@ -50,7 +51,7 @@ async function Content({ searchParams }) {
   const { projects, project, members, tasks } = result;
   return (
     <>
-      <p className="mt-3 max-w-prose text-muted">
+      <p className="mt-4 max-w-prose text-muted">
         Choose a project to see its tasks, add new ones and assign them to people on the project.
       </p>
       <ProjectPicker projects={projects} chosen={project ? String(project.id) : ""} />
@@ -80,7 +81,7 @@ function NoProject({ projects, chosen }) {
   if (!projects.length) {
     return (
       <div className="mt-8 rounded-lg border border-dashed border-line px-6 py-12 text-center">
-        <h2 className="text-lg font-semibold">No active projects yet</h2>
+        <h2 className="text-lg font-semibold tracking-tight">No active projects yet</h2>
         <p className="mt-2 text-sm text-muted">Tasks belong to a project. Add a project first.</p>
         <Button href="/officer/projects" className="mt-4">Manage projects</Button>
       </div>
@@ -90,7 +91,7 @@ function NoProject({ projects, chosen }) {
   if (chosen) {
     return (
       <div className="mt-8">
-        <h2 className="text-xl font-semibold">Project not found</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Project not found</h2>
         <p className="mt-3 text-muted">This link is invalid, or the project was archived. Choose another project above.</p>
       </div>
     );
@@ -107,8 +108,8 @@ function ProjectTasks({ project, members, tasks, query }) {
   return (
     <>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold tracking-tight break-words">{project.title}</h2>
-        <Button href={base}>Add task</Button>
+        <h2 className="text-xl font-semibold tracking-tight break-words">{project.title}</h2>
+        <Button href={`${base}#editor`}>Add task</Button>
       </div>
       {query.deleted === "1" && <p role="status" className="mt-3 text-sm font-medium text-success">Task deleted.</p>}
 
@@ -127,10 +128,10 @@ function ProjectTasks({ project, members, tasks, query }) {
               key: "title", header: "Task",
               render: (row) => (
                 <Link
-                  href={`${base}&edit=${row.id}`}
+                  href={`${base}&edit=${row.id}#editor`}
                   prefetch={false}
                   aria-current={row.id === editId ? "true" : undefined}
-                  className="break-words text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-current:font-semibold"
+                  className="inline-block py-1 break-words text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-current:font-semibold"
                 >{row.title}</Link>
               ),
             },
@@ -140,15 +141,18 @@ function ProjectTasks({ project, members, tasks, query }) {
           ]}
         />
 
-        {editing && !task ? (
-          <section>
-            <h2 className="text-xl font-semibold">Task not found</h2>
-            <p className="mt-3 text-muted">This link is invalid, or the task was deleted. Choose another task or add a new one.</p>
-          </section>
-        ) : (
-          // key: switching task or project starts a fresh form instead of keeping old typed text.
-          <TaskForm key={`${project.id}-${task?.id ?? "new"}`} projectId={project.id} task={task} members={members} />
-        )}
+        {/* W5D3-FE: on phones the form is below the table, so the task links jump to it. */}
+        <div id="editor" className="min-w-0 scroll-mt-8">
+          {editing && !task ? (
+            <section>
+              <h2 className="text-xl font-semibold tracking-tight">Task not found</h2>
+              <p className="mt-3 text-muted">This link is invalid, or the task was deleted. Choose another task or add a new one.</p>
+            </section>
+          ) : (
+            // key: switching task or project starts a fresh form instead of keeping old typed text.
+            <TaskForm key={`${project.id}-${task?.id ?? "new"}`} projectId={project.id} task={task} members={members} />
+          )}
+        </div>
       </div>
     </>
   );

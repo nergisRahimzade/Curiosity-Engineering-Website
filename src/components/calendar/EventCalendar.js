@@ -1,9 +1,10 @@
 "use client";
 // W3D4-FE: Shared month/type controls and the phone-friendly event list.
 // The grid is an enhancement: the list is also present in the server HTML.
-import { useId, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Button from "@/components/Button";
+import FormField from "@/components/FormField";
 import EventDetails from "./EventDetails";
 import { eventsInMonth, formatMonth, pacificMonth, shiftMonth } from "@/lib/calendar";
 
@@ -23,7 +24,6 @@ const isWide = () => window.matchMedia("(min-width: 768px)").matches;
 const serverWidth = () => false;
 
 export default function EventCalendar({ events, initialMonth, typeLabels }) {
-  const typeId = useId();
   const [month, setMonth] = useState(initialMonth);
   const [type, setType] = useState("");
   const [showGrid, setShowGrid] = useState(true);
@@ -34,20 +34,12 @@ export default function EventCalendar({ events, initialMonth, typeLabels }) {
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-5">
-        <div>
-          <label htmlFor={typeId} className="block text-sm font-medium">Event type</label>
-          <select
-            id={typeId}
-            value={type}
-            onChange={(event) => setType(event.target.value)}
-            className="mt-2 h-11 max-w-full rounded-md border border-line bg-background px-3 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            <option value="">All types</option>
-            {Object.entries(typeLabels).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-        </div>
+        <FormField as="select" label="Event type" value={type} onChange={(event) => setType(event.target.value)} className="w-full sm:w-56">
+          <option value="">All types</option>
+          {Object.entries(typeLabels).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </FormField>
         <div className="hidden md:block">
           <Button
             variant="secondary"
@@ -83,7 +75,7 @@ export default function EventCalendar({ events, initialMonth, typeLabels }) {
           </ul>
         ) : (
           <div className="rounded-lg border border-dashed border-line px-6 py-12 text-center">
-            <h3 className="text-lg font-semibold">{type ? "No matching events this month" : "No events this month"}</h3>
+            <h3 className="text-lg font-semibold tracking-tight">{type ? "No matching events this month" : "No events this month"}</h3>
             <p className="mt-2 text-sm text-muted">
               {type ? "Try All types or choose another month." : "Choose another month or check back for new club events."}
             </p>

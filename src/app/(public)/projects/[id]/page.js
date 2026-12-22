@@ -38,7 +38,7 @@ export default async function ProjectPage({ params }) {
   if (!project) notFound(); // shows ./not-found.js
 
   return (
-    <Container as="article" size="narrow" className="py-16">
+    <Container as="article" size="narrow" spacing="page">
       <BackToProjects />
 
       <header className="mt-8">

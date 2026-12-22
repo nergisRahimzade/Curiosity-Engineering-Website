@@ -58,7 +58,7 @@ export default function ExpenseForm({ expense, projects, today, term, withArchiv
   });
   const oldProject = expense?.project && !projects.some((project) => project.id === expense.project.id);
   return <section id="expense-editor" tabIndex={-1} aria-labelledby="expense-editor-heading" className="min-w-0 scroll-mt-8">
-    <h2 id="expense-editor-heading" className="text-2xl font-semibold">{isNew ? "Add expense" : "Edit expense"}</h2>
+    <h2 id="expense-editor-heading" className="text-xl font-semibold tracking-tight">{isNew ? "Add expense" : "Edit expense"}</h2>
     <p className="mt-3 text-sm text-muted">Enter dollars, for example 12.50. The expense date determines its term: Jan–May is spring, Jun–Jul is summer, Aug–Dec is fall.</p>
     <form method="post" noValidate onSubmit={form.handleSubmit} aria-label={isNew ? "Add expense" : "Edit expense"} className="mt-6 space-y-5">
       <SaveProblem form={form} />
@@ -79,7 +79,7 @@ export default function ExpenseForm({ expense, projects, today, term, withArchiv
       <SaveBar label={isNew ? "Log expense" : "Save expense"} saving={form.saving} notice={form.notice} />
     </form>
     <section aria-labelledby="receipt-heading" className="mt-8 border-t border-line pt-6">
-      <h3 id="receipt-heading" className="text-lg font-semibold">Receipt</h3>
+      <h3 id="receipt-heading" className="text-lg font-semibold tracking-tight">Receipt</h3>
       {expense ? <ReceiptUpload expenseId={expense.id} currentUrl={expense.receiptUrl} /> : <p className="mt-3 text-sm text-muted">Log the expense first, then upload its receipt here.</p>}
     </section>
   </section>;
@@ -96,7 +96,7 @@ export function BudgetForm({ summary }) {
     savedText: "Budget saved.",
   });
   return <section aria-labelledby="budget-editor-heading" className="mt-8 border-t border-line pt-6">
-    <h3 id="budget-editor-heading" className="text-lg font-semibold">Set budget for {termLabel(summary.term)}</h3>
+    <h3 id="budget-editor-heading" className="text-lg font-semibold tracking-tight">Set budget for {termLabel(summary.term)}</h3>
     <form method="post" noValidate onSubmit={form.handleSubmit} aria-label="Set term budget" className="mt-4 max-w-sm space-y-4">
       <SaveProblem form={form} />
       <FormField label="Budget (USD)" inputMode="decimal" required hint="Zero is a budget of $0.00; it is different from no budget set." {...field(form, "totalCents")} />

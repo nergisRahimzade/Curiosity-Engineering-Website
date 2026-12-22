@@ -6,7 +6,7 @@
 // officer right now BEFORE reading anything; the API checks again on save.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Button from "@/components/Button";
+import BackLink from "@/components/BackLink";
 import Container from "@/components/Container";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import RsvpFormBuilder from "@/components/officer/rsvp/RsvpFormBuilder";
@@ -16,10 +16,8 @@ export const metadata = { title: "New RSVP form", robots: { index: false, follow
 
 export default function NewRsvpFormPage() {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer/rsvp" variant="ghost" size="sm" className="-ml-3">
-        <span aria-hidden="true">←</span> All RSVP forms
-      </Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer/rsvp">All RSVP forms</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">New RSVP form</h1>
       <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading events…</p>}>
         <Builder />

@@ -4,6 +4,7 @@ import Container from "@/components/Container";
 import Badge from "@/components/Badge";
 import FormField from "@/components/FormField";
 import Table from "@/components/Table";
+import BackLink from "@/components/BackLink";
 import ImageUploadDemo from "./ImageUploadDemo";
 import ModalDemo from "./ModalDemo";
 
@@ -85,7 +86,7 @@ function Section({ title, children }) {
 
 export default function StyleguidePage() {
   return (
-    <Container className="py-16">
+    <Container spacing="page">
       <h1 className="text-3xl font-semibold tracking-tight">Style guide</h1>
       <p className="mt-4 max-w-xl text-muted">
         Shared components and colors. Change colors in{" "}
@@ -191,6 +192,11 @@ export default function StyleguidePage() {
             </FormField>
             <FormField as="textarea" label="Notes" name="notes" rows={3} />
           </div>
+        </Section>
+
+        {/* W5D3-FE */}
+        <Section title="Back link">
+          <BackLink href="/projects">All projects</BackLink>
         </Section>
 
         <Section title="Table">

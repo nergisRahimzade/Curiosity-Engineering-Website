@@ -12,6 +12,7 @@
 // up the public project page's loading and "not found" screens.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import TaskTable from "@/components/tasks/TaskTable";
@@ -27,10 +28,8 @@ export const metadata = {
 
 export default function ProjectTasksPage({ params }) {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/dashboard" variant="ghost" size="sm" className="-ml-3">
-        <span aria-hidden="true">←</span> Dashboard
-      </Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/dashboard">Dashboard</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Project tasks</h1>
       <Suspense fallback={<TasksSkeleton />}>
         <Tasks params={params} />

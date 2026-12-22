@@ -7,6 +7,7 @@
 // W4D2-BE API, which checks again.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import AttendanceList from "@/components/officer/AttendanceList";
@@ -20,10 +21,8 @@ export const metadata = { title: "Meeting", robots: { index: false, follow: fals
 
 export default function MeetingPage({ params }) {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer/meetings" variant="ghost" size="sm" className="-ml-3">
-        <span aria-hidden="true">←</span> All meetings
-      </Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer/meetings">All meetings</BackLink>
       <Suspense fallback={<MeetingSkeleton />}>
         <Meeting params={params} />
       </Suspense>
@@ -42,7 +41,7 @@ async function Meeting({ params }) {
   return (
     <>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight break-words">{meeting.title}</h1>
-      <p className="mt-3 text-muted">
+      <p className="mt-4 text-muted">
         <time dateTime={meeting.startsAt}>{formatEventDate(meeting.startsAt)}, {formatEventTime(meeting.startsAt)}</time>
         {" · "}{meeting.typeLabel}
         {meeting.location ? ` · ${meeting.location}` : ""}
@@ -67,7 +66,7 @@ function NotFound() {
   return (
     <div className="mt-8">
       <h1 className="text-3xl font-semibold tracking-tight">Meeting not found</h1>
-      <p className="mt-3 text-muted">
+      <p className="mt-4 text-muted">
         This meeting doesn&apos;t exist, or the event isn&apos;t a general or project meeting.
       </p>
       <Button href="/officer/meetings" className="mt-6">See all meetings</Button>

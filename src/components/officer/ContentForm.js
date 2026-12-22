@@ -15,7 +15,7 @@ export default function ContentForm({ kind, record, projects }) {
   const heading = `${record ? "Edit" : "Add"} ${noun}`;
   return (
     <section aria-labelledby="editor-heading" className="min-w-0">
-      <h2 id="editor-heading" className="text-2xl font-semibold tracking-tight">{heading}</h2>
+      <h2 id="editor-heading" className="text-xl font-semibold tracking-tight">{heading}</h2>
       {kind === "projects" && (
         <p className="mt-3 text-sm text-muted">
           {record ? (record.isPublic ? "This project is published." : "This project is private.") : "New projects start private."}{" "}
@@ -66,7 +66,7 @@ export default function ContentForm({ kind, record, projects }) {
       </form>
 
       {kind !== "events" && <section aria-labelledby="photo-heading" className="mt-10 border-t border-line pt-8">
-        <h3 id="photo-heading" className="text-lg font-semibold">Photo</h3>
+        <h3 id="photo-heading" className="text-lg font-semibold tracking-tight">Photo</h3>
         {record ? <div className="mt-4">
           <p className="mb-5 text-sm text-muted">Photo uploads save separately and keep any text changes in the form above.</p>
           <ImageUpload uploadUrl={`/api/${kind}/${record.id}/image`} currentImageUrl={record.imageUrl} imageAlt={`Photo of ${record.title}`} recordName={noun} />

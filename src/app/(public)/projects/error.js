@@ -14,7 +14,7 @@ export default function ProjectsError({ error, retry }) {
   }, [error]);
 
   return (
-    <Container as="section" size="narrow" className="py-24">
+    <Container as="section" size="narrow" spacing="message">
       {/* When a page fails, Next sends no <title> at all, so the tab would
           be blank. React moves this tag into <head>. */}
       <title>{`Projects couldn't load · ${site.name}`}</title>

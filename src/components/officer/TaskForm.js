@@ -79,7 +79,7 @@ export default function TaskForm({ projectId, task, members }) {
     // After creating, open the new task's editor, like the other officer forms.
     afterSave: (data) => {
       if (!isNew) return false;
-      router.replace(`${baseUrl}&edit=${data.task.id}`);
+      router.replace(`${baseUrl}&edit=${data.task.id}#editor`);
       return true;
     },
   });
@@ -97,7 +97,7 @@ export default function TaskForm({ projectId, task, members }) {
 
   return (
     <section aria-labelledby="task-editor-heading" className="min-w-0">
-      <h2 id="task-editor-heading" className="text-2xl font-semibold tracking-tight">
+      <h2 id="task-editor-heading" className="text-xl font-semibold tracking-tight">
         {isNew ? "Add task" : "Edit task"}
       </h2>
       <p className="mt-3 text-sm text-muted">
@@ -180,7 +180,7 @@ function DeleteTask({ taskId, title, afterDelete }) {
 
   return (
     <div className="mt-10 border-t border-line pt-8">
-      <h3 className="text-lg font-semibold">Delete task</h3>
+      <h3 className="text-lg font-semibold tracking-tight">Delete task</h3>
       <p className="mt-2 text-sm text-muted">Removes the task for everyone. This can&apos;t be undone.</p>
       <Button variant="secondary" className="mt-4" onClick={() => { setProblem(""); setOpen(true); }}>
         Delete task

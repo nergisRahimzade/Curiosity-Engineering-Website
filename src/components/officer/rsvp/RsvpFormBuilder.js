@@ -362,7 +362,7 @@ function QuestionEditor({ question, index, total, errors, saving, onChange, onMo
           <input
             type="checkbox" checked={question.required} disabled={saving}
             onChange={(e) => onChange({ required: e.target.checked }, "label")}
-            className="size-5 accent-accent"
+            className="size-5 shrink-0 accent-accent"
           />
           Members must answer this question
         </label>

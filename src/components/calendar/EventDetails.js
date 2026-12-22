@@ -13,8 +13,9 @@ export default function EventDetails({ event }) {
       tabIndex={-1}
       className="scroll-mt-6 rounded-md py-6 focus:outline-2 focus:outline-offset-4 focus:outline-accent"
     >
-      <div className="flex flex-wrap items-start gap-3">
-        <h3 className="min-w-0 flex-1 text-lg font-semibold tracking-tight break-words [overflow-wrap:anywhere]">
+      {/* W5D3-FE: the type goes under the title on phones, so the title gets the full width. */}
+      <div className="flex flex-col items-start gap-2 sm:flex-row sm:gap-3">
+        <h3 className="min-w-0 text-lg sm:flex-1 font-semibold tracking-tight break-words [overflow-wrap:anywhere]">
           {event.title}
         </h3>
         <Badge>{event.typeLabel}</Badge>
@@ -35,7 +36,7 @@ export default function EventDetails({ event }) {
         <p className="mt-2 text-sm break-words [overflow-wrap:anywhere]">
           Project: <Link
             href={`/projects/${event.project.id}`}
-            className="rounded-sm text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="rounded-sm text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >{event.project.title}</Link>
         </p>
       )}

@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Badge from "@/components/Badge";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import { OfficerDenied } from "@/components/officer/ContentPage";
@@ -17,8 +18,8 @@ export const metadata = { title: "RSVP forms", robots: { index: false, follow: f
 
 export default function RsvpFormsPage({ searchParams }) {
   return (
-    <Container as="section" className="py-16">
-      <Button href="/officer" variant="ghost" size="sm" className="-ml-3">Officer home</Button>
+    <Container as="section" spacing="page">
+      <BackLink href="/officer">Officer home</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">RSVP forms</h1>
       <Suspense fallback={<p role="status" className="mt-8 text-muted">Loading RSVP forms…</p>}>
         <Forms searchParams={searchParams} />
@@ -34,7 +35,7 @@ async function Forms({ searchParams }) {
   const { deleted } = await searchParams;
   return (
     <>
-      <p className="mt-3 max-w-prose text-muted">
+      <p className="mt-4 max-w-prose text-muted">
         Each event can have one RSVP form. Members find open forms on their dashboard.
       </p>
       {/* After a delete the builder sends us here; say so without moving focus. */}
@@ -50,7 +51,7 @@ async function Forms({ searchParams }) {
               <Link
                 href={`/officer/rsvp/${form.id}`}
                 prefetch={false}
-                className="flex flex-wrap items-start justify-between gap-3 rounded px-2 py-4 hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent"
+                className="-mx-2 flex flex-wrap items-start justify-between gap-3 rounded px-2 py-4 hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span className="min-w-0 break-words">
                   <span className="block font-medium text-accent underline underline-offset-4">{form.title}</span>

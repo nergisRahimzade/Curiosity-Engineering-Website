@@ -15,7 +15,7 @@ export const metadata = {
 };
 
 export default function OfficerPage() {
-  return <Container as="section" className="py-16">
+  return <Container as="section" spacing="page">
     <h1 className="text-3xl font-semibold tracking-tight">Officer home</h1>
     <Suspense fallback={<p role="status" className="mt-8 text-muted">Checking officer access…</p>}>
       <OfficerHome />
@@ -28,7 +28,7 @@ async function OfficerHome() {
   if (result.status === 401) redirect("/login");
   if (result.status === 403) return <OfficerDenied />;
   return <>
-    <p className="mt-4 text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses, RSVP forms, members and notifications.</p>
+    <p className="mt-4 max-w-prose text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses, RSVP forms, members and notifications.</p>
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
@@ -45,8 +45,8 @@ async function OfficerHome() {
         ["members", "Members", "See who has an account, change club roles and set project leads."],
         // W5D2-FE: upcoming reminders and manual send (sending is mocked until the email helper exists).
         ["notifications", "Notifications", "See which event reminders are coming up, and send one yourself."],
-      ].map(([path, title, description, action]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-7">
-        <div className="max-w-prose"><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
+      ].map(([path, title, description, action]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-5 sm:py-7">
+        <div className="max-w-prose"><h2 className="text-xl font-semibold tracking-tight">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
         <Button href={`/officer/${path}`} variant="secondary">{action ?? `Manage ${path}`}</Button>
       </li>)}
     </ul>

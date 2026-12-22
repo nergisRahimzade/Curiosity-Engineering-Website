@@ -26,6 +26,15 @@ const control =
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
+// W5D3-FE: a dropdown inside a table row, where there's no room for a visible
+// label (give it an aria-label). text-base on phones because iPhones zoom the
+// page in when a field's text is smaller than 16px.
+export const rowSelectClass =
+  "h-11 w-full rounded-md border border-line bg-background px-3 text-base text-foreground sm:text-sm " +
+  "transition-colors motion-reduce:transition-none hover:border-foreground " +
+  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent " +
+  "disabled:cursor-not-allowed disabled:opacity-50";
+
 // Inputs and selects are 44px tall, the plan's ideal tap size.
 const heights = {
   input: "h-11",

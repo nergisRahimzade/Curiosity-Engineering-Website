@@ -6,7 +6,7 @@ import Container from "@/components/Container";
 
 export default function ProjectNotFound() {
   return (
-    <Container as="section" size="narrow" className="py-24">
+    <Container as="section" size="narrow" spacing="message">
       <h1 className="text-3xl font-semibold tracking-tight">
         Project not found
       </h1>

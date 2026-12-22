@@ -43,7 +43,9 @@ export default function Card({
         </div>
       )}
 
-      <div className="flex flex-1 flex-col p-5">
+      {/* W5D3-FE: "anywhere" lets a long link break, so one card can't make
+          the whole page scroll sideways on a phone. */}
+      <div className="flex flex-1 flex-col p-5 [overflow-wrap:anywhere]">
         {eyebrow && <p className="text-xs text-muted">{eyebrow}</p>}
 
         {title && (

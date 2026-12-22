@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import Badge from "@/components/Badge";
+import { rowSelectClass } from "@/components/FormField";
 import Table from "@/components/Table";
 import { ATTENDANCE_STATUS_LABELS, ATTENDANCE_STATUSES } from "@/lib/meeting-validation";
 
@@ -96,14 +97,14 @@ function AttendanceSelect({ eventId, person, onSaved }) {
   }
 
   return (
-    <div className="min-w-40">
+    <div className="sm:min-w-40">
       <select
         aria-label={`Attendance for ${person.name}`}
         aria-describedby={message ? messageId : undefined}
         value={person.status ?? ""}
         onChange={change}
         disabled={saving}
-        className="h-11 w-full rounded-md border border-line bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        className={rowSelectClass}
       >
         <option value="">Not marked</option>
         {ATTENDANCE_STATUSES.map((value) => <option key={value} value={value}>{ATTENDANCE_STATUS_LABELS[value]}</option>)}

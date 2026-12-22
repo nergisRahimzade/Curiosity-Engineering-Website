@@ -17,6 +17,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import ImageUpload from "@/components/ImageUpload";
@@ -37,10 +38,8 @@ export const metadata = {
 // logged in streams in behind Suspense (required with cacheComponents).
 export default function ProjectOverviewPage({ params }) {
   return (
-    <Container as="section" size="narrow" className="py-16">
-      <Button href="/dashboard" variant="ghost" size="sm" className="-ml-3">
-        <span aria-hidden="true">←</span> Dashboard
-      </Button>
+    <Container as="section" size="narrow" spacing="page">
+      <BackLink href="/dashboard">Dashboard</BackLink>
       <h1 className="mt-8 text-3xl font-semibold tracking-tight">Edit project</h1>
       <Suspense fallback={<EditorSkeleton />}>
         <Editor params={params} />
@@ -74,7 +73,7 @@ async function Editor({ params }) {
             Anyone can see the public information on the{" "}
             <Link
               href={`/projects/${project.id}`}
-              className="font-medium text-foreground underline underline-offset-4 hover:text-accent"
+              className="font-medium text-accent underline underline-offset-4 hover:text-accent-hover"
             >
               public project page
             </Link>

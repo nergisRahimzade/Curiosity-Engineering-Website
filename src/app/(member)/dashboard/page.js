@@ -29,7 +29,7 @@ export const metadata = {
 // stream in behind Suspense (required with cacheComponents).
 export default function DashboardPage() {
   return (
-    <Container as="section" className="py-16">
+    <Container as="section" spacing="page">
       <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent />
@@ -77,7 +77,7 @@ function MyRsvps({ forms }) {
             const status = form.answered ? ["success", "Answered"] : form.isOpen ? ["danger", "Not answered"] : ["neutral", "Closed"];
             const action = form.isOpen ? (form.answered ? "Change answers" : "Answer") : "View";
             return (
-              <li key={form.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <li key={form.id} className="flex flex-wrap items-center justify-between gap-x-3 px-4 py-2">
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-medium break-words">{form.title}</span>
@@ -90,7 +90,7 @@ function MyRsvps({ forms }) {
                 <Link
                   href={`/rsvp/${form.id}`}
                   aria-label={`${action}: ${form.title}`}
-                  className="text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {action}
                 </Link>
@@ -138,7 +138,7 @@ function MyProjects({ projects }) {
       ) : (
         <ul className="mt-4 divide-y divide-line rounded-lg border border-line">
           {projects.map((project) => (
-            <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <li key={project.id} className="flex flex-wrap items-center justify-between gap-x-3 px-4 py-2">
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-medium break-words">{project.title}</span>
                 {project.projectRole === "lead" && <Badge tone="accent">Lead</Badge>}
@@ -146,7 +146,7 @@ function MyProjects({ projects }) {
               <Link
                 href={`/projects/${project.id}/tasks`}
                 aria-label={`Tasks: ${project.title}`}
-                className="text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Tasks
               </Link>
