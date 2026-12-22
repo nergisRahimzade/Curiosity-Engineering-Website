@@ -216,6 +216,8 @@ model Attendance {
 enum NotificationKind {
   thirty_minutes
   five_minutes
+  // W5D1-BE: an officer pressed "Send reminder" on /officer/notifications.
+  manual
 
   @@map("notification_kind")
 }
@@ -292,17 +294,22 @@ model Budget {
 }
 
 model NotificationLog {
-  eventId Int              @map("event_id")
-  userId  Int              @map("user_id")
-  kind    NotificationKind
-  sentAt  DateTime         @default(now()) @map("sent_at") @db.Timestamptz(3)
+  eventId       Int              @map("event_id")
+  userId        Int              @map("user_id")
+  kind          NotificationKind
+  // W5D1-BE: the event's start time this reminder was about. It's part of the
+  // key, so when an officer moves an event, the new time has no rows yet and
+  // everyone is reminded again (Nergis, Dec 21, 2026).
+  eventStartsAt DateTime         @map("event_starts_at") @db.Timestamptz(3)
+  sentAt        DateTime         @default(now()) @map("sent_at") @db.Timestamptz(3)
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
   user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  // The key is event + user + kind, so the reminder job can't send the same
-  // reminder twice, even if the timer runs late or twice (architecture, "Notifications").
-  @@id([eventId, userId, kind])
+  // The key is event + user + kind + start time, so the reminder job can't send
+  // the same reminder twice, even if the timer runs late or twice (architecture,
+  // "Notifications"), but a moved event is reminded again.
+  @@id([eventId, userId, kind, eventStartsAt])
   @@index([userId])
   @@map("notification_log")
 }
