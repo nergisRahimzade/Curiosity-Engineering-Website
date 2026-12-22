@@ -1,5 +1,6 @@
 // W3D5-BE: checks every API route as a visitor, a member, a project lead and an officer,
 // and prints a table of what each role got back compared to what the plan allows.
+// W5D5-BE (security review): adds a role field at sign-up and two task-permission checks.
 //
 // It's a script, not a test suite (the team hasn't picked a test runner yet). Run it
 // against your LOCAL dev server and dev database, after seeding the sample data:
@@ -68,7 +69,7 @@ async function call(cookie, method, path, body) {
 // [visitor, member, lead, officer]. A body of {} on a write is on purpose: a 400 then
 // proves the role got past the permission check without saving anything.
 function checks(ids) {
-  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent, memberUser } = ids;
+  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent, memberUser, task } = ids;
   const newEvent = {
     title: "Route check event (temporary)", type: "general_meeting",
     startsAt: "2027-06-01T18:00:00-07:00", endsAt: "2027-06-01T19:00:00-07:00",
@@ -77,6 +78,8 @@ function checks(ids) {
     // Auth
     { name: "Register with an empty body", method: "POST", path: "/api/auth/register", body: {}, expect: [400, 400, 400, 400] },
     { name: "Login with a wrong password", method: "POST", path: "/api/auth/login", body: { email: accounts.member.email, password: "wrong-password-123" }, expect: [401, 401, 401, 401] },
+    // W5D5-BE: nobody can sign themselves up as an officer; the extra field is a 400 (nothing is saved).
+    { name: "Register with a role field", method: "POST", path: "/api/auth/register", body: { name: "Check", email: "role-check@example.com", password: "role-check-password", role: "officer" }, expect: [400, 400, 400, 400] },
     { name: "Who am I", method: "GET", path: "/api/auth/me", expect: [401, 200, 200, 200] },
     { name: "My projects (dashboard)", method: "GET", path: "/api/me/projects", expect: [401, 200, 200, 200] },
 
@@ -119,6 +122,12 @@ function checks(ids) {
     { name: "List tasks of a project the lead isn't on", method: "GET", path: `/api/tasks?projectId=${publicProject}`, expect: [401, 403, 403, 200] },
     { name: "Create a task (empty body)", method: "POST", path: "/api/tasks", body: {}, expect: [401, 403, 403, 400] },
     { name: "Set a missing task's status", method: "PATCH", path: "/api/tasks/2147483647", body: { status: "done" }, expect: [401, 404, 404, 404] },
+    // W5D5-BE: the seeded task is on the website project, assigned to the officer. The member
+    // is on that project but isn't the assignee; the lead isn't on it, so it's hidden (404).
+    // The officer isn't called: for them this would really change the task.
+    { name: "Set the status of someone else's task", method: "PATCH", path: `/api/tasks/${task}`, body: { status: "done" }, expect: [401, 403, 404, null] },
+    // Only officers change details. For the officer, an assignee who doesn't exist stops at 400.
+    { name: "Reassign a task (not an officer)", method: "PATCH", path: `/api/tasks/${task}`, body: { assigneeId: 2147483647 }, expect: [401, 403, 403, 400] },
     { name: "Delete a missing task", method: "DELETE", path: "/api/tasks/2147483647", expect: [401, 403, 403, 404] },
     { name: "My tasks (dashboard)", method: "GET", path: "/api/me/tasks", expect: [401, 200, 200, 200] },
 
@@ -207,6 +216,9 @@ async function findIds(cookies) {
   const form = (await call(cookies.officer, "GET", "/api/rsvp")).body?.forms?.[0];
   ids.rsvpForm = form?.id;
   ids.rsvpEvent = form?.eventId;
+  // W5D5-BE: the seeded task on the website project (officers see every project's tasks).
+  const tasks = (await call(cookies.officer, "GET", `/api/tasks?projectId=${ids.privateProject}`)).body?.tasks ?? [];
+  ids.task = titled(tasks, "Write the setup guide");
   // W5D1-BE: the sample member's own account id.
   ids.memberUser = (await call(cookies.member, "GET", "/api/auth/me")).body?.user?.id;
   // The largest id an Int can hold: no real project has it. (The archived sample project

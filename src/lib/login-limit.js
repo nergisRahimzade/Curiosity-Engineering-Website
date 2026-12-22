@@ -20,6 +20,17 @@ const MAX_KEYS = 10000;
 // key ("email:…" or "ip:…") → { count, resetAt }
 const attempts = new Map();
 
+// W5D5-BE: registration gets its own per-IP counter, so one computer can't create
+// accounts in bulk. 30 per 15 minutes: a sign-up table on campus shares one IP.
+const MAX_REGISTER_PER_IP = 30;
+
+// The counter that applies to a registration: the IP when known, else none (so
+// `npm run dev`, which sends no X-Forwarded-For, is never limited).
+export function registerKeys(request) {
+  const ip = clientIp(request);
+  return ip ? [{ key: `register-ip:${ip}`, max: MAX_REGISTER_PER_IP }] : [];
+}
+
 // The counters that apply to this login: always the email, plus the IP when known.
 export function loginKeys(request, email) {
   const keys = [{ key: `email:${email}`, max: MAX_PER_EMAIL }];

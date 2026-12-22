@@ -13,15 +13,17 @@ const fitsBcrypt = [
   "Password must be at most 72 bytes (some characters use more than one byte).",
 ];
 
+// W5D5-BE: .strict(), like every other body schema: an unexpected field (a "role",
+// say) is a 400 instead of being dropped without a word.
 export const registerSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(100),
   email,
   // Keep spaces intact (no trim).
   password: z.string().min(12, "Use at least 12 characters.").refine(...fitsBcrypt),
-});
+}).strict();
 
 export const loginSchema = z.object({
   email,
   // Exactly as typed (no trim): it must match what was hashed at registration.
   password: z.string().min(1, "Enter your password.").refine(...fitsBcrypt),
-});
+}).strict();
