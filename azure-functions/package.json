@@ -1,0 +1,12 @@
+{
+  "name": "ce-club-reminders-timer",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "src/reminders.mjs",
+  "dependencies": {
+    "@azure/functions": "^4.17.1"
+  }
+}
