@@ -1,6 +1,6 @@
 "use client";
 
-// W2D5-FE: The navbar's "Log out" button. Posts to POST /api/auth/logout
+// W2D5-FE: The "Log out" button in the phone menu and the Profile dropdown. Posts to POST /api/auth/logout
 // (W2D3-BE), which clears the httpOnly cookie, then sends the user home so a
 // member or officer page isn't left on screen.
 
@@ -60,7 +60,7 @@ export default function LogoutButton({ onLoggedOut }) {
       onClick={logOut}
       // aria-disabled, not disabled: the button keeps focus while it works.
       aria-disabled={sending || undefined}
-      className="block w-full py-3 text-left text-sm md:w-auto md:py-2 text-muted transition-colors hover:text-foreground aria-disabled:opacity-50 motion-reduce:transition-none"
+      className="block w-full py-3 text-left text-sm md:py-2 text-muted transition-colors hover:text-foreground aria-disabled:opacity-50 motion-reduce:transition-none"
     >
       Log out
     </button>
