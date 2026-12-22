@@ -2,13 +2,16 @@
 // W4D1-FE: adds the task assignment page.
 // W4D4-FE: adds the expense log and term budget.
 // W4D5-FE: adds RSVP forms.
+// W6D4-FE: adds the stats (sample numbers for now, see src/lib/officer-stats.js).
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import { getOfficerContent } from "@/lib/officer-content";
+import { getOfficerStats } from "@/lib/officer-stats";
 
 export const metadata = {
   title: "Officer home",
@@ -30,6 +33,7 @@ async function OfficerHome() {
   if (result.status === 403) return <OfficerDenied />;
   return <>
     <p className="mt-4 max-w-prose text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses, RSVP forms, members and notifications.</p>
+    <Stats {...await getOfficerStats()} />
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
@@ -52,4 +56,20 @@ async function OfficerHome() {
       </li>)}
     </ul>
   </>;
+}
+
+// The label stays until the numbers are real, so nobody plans around made-up ones.
+function Stats({ stats, isSample }) {
+  return <section aria-labelledby="stats-heading" className="mt-10">
+    <div className="flex flex-wrap items-center gap-3">
+      <h2 id="stats-heading" className="text-xl font-semibold tracking-tight">At a glance</h2>
+      {isSample && <Badge>Sample numbers</Badge>}
+    </div>
+    <dl className="mt-6 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
+      {stats.map(({ label, value }) => <div key={label}>
+        <dt className="text-sm text-muted">{label}</dt>
+        <dd className="mt-2 text-2xl font-semibold tabular-nums">{value}</dd>
+      </div>)}
+    </dl>
+  </section>;
 }

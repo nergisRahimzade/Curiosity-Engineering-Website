@@ -1,39 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NavLinkList } from "@/components/NavLinks";
+import { ProfileItems } from "@/components/ProfileMenu";
+import { useMenu } from "@/components/useMenu";
 import { useSession } from "@/lib/session";
 
 // Small-screen menu: a single toggle button that reveals the nav links.
 // Hidden from md (768px) up, where the inline links take over.
 export default function MobileMenu() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
   // W2D5-FE: same links by role as the desktop navbar (one shared request).
   const session = useSession();
-  const menuRef = useRef(null);
-  const buttonRef = useRef(null);
-
-  // W5D5-FE: Esc closes the menu, and so does tabbing past its last link.
-  // It covers the top of the page, so left open it hid what had focus.
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(event) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    }
-    function onFocusIn(event) {
-      if (!menuRef.current?.contains(event.target)) setOpen(false);
-    }
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("focusin", onFocusIn);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("focusin", onFocusIn);
-    };
-  }, [open]);
+  // Esc, a tap outside or tabbing past the last link closes it.
+  const { open, toggle, closeAfterChoice, menuRef, buttonRef } = useMenu();
 
   return (
     <div ref={menuRef} className="md:hidden">
@@ -42,7 +22,7 @@ export default function MobileMenu() {
         type="button"
         aria-expanded={open}
         aria-controls="mobile-nav"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         // 44px tall so it's easy to tap (plan: at least 24px, ideally 44px).
         // The negative margin keeps the text lined up with the page edge.
         className="-mr-3 inline-flex h-11 items-center px-3 text-sm font-medium text-foreground"
@@ -59,8 +39,10 @@ export default function MobileMenu() {
           <NavLinkList
             pathname={pathname}
             session={session}
-            onNavigate={() => setOpen(false)}
-          />
+            onNavigate={closeAfterChoice}
+          >
+            <ProfileItems pathname={pathname} session={session} onNavigate={closeAfterChoice} />
+          </NavLinkList>
         </nav>
       )}
     </div>

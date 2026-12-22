@@ -70,6 +70,8 @@ function ClubRoles({ viewerId, members, setMembers }) {
       // server decide again what this page may show them.
       refreshSession();
       router.refresh();
+      // W6D1-FE: this list is about to disappear, and the dropdown that has focus with it.
+      requestAnimationFrame(() => document.getElementById("main")?.focus());
     }
   }
 
@@ -92,7 +94,7 @@ function ClubRoles({ viewerId, members, setMembers }) {
         empty="There are no club accounts yet."
         columns={[
           { key: "name", header: "Name", render: (person) => (person.id === viewerId ? `${person.name} (you)` : person.name) },
-          { key: "email", header: "Email" },
+          { key: "email", header: "Email", render: (person) => <Email address={person.email} /> },
           {
             key: "role", header: "Club role",
             render: (person) => (
@@ -129,6 +131,13 @@ function ClubRoles({ viewerId, members, setMembers }) {
       </Modal>
     </section>
   );
+}
+
+// W6D3-FE: <wbr> lets a long address break at the "@" when it needs two lines,
+// instead of in the middle of ".com". It adds nothing when copied.
+function Email({ address }) {
+  const domainStart = address.lastIndexOf("@") + 1;
+  return <>{address.slice(0, domainStart)}<wbr />{address.slice(domainStart)}</>;
 }
 
 // What the change will do, said before it happens.

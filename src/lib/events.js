@@ -83,3 +83,12 @@ export async function getEvent(id) {
   const row = await prisma.event.findUnique({ where: { id }, select: eventSelect });
   return row ? toEvent(row) : null;
 }
+
+// W6D4-FE: Split events at "now" for the officer lists. Pass them soonest first.
+// Upcoming stays that way and includes an event that is still running; past comes
+// back most recent first.
+export function splitByNow(events) {
+  const now = Date.now();
+  const isPast = (event) => new Date(event.endsAt).getTime() < now;
+  return { upcoming: events.filter((event) => !isPast(event)), past: events.filter(isPast).reverse() };
+}

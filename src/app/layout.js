@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { Geist } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import RouteFocus from "@/components/RouteFocus";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -36,6 +38,10 @@ export default function RootLayout({ children }) {
           {children}
         </main>
         <Footer />
+        {/* Suspense: it reads the current path, like the navbar's links. */}
+        <Suspense fallback={null}>
+          <RouteFocus />
+        </Suspense>
       </body>
     </html>
   );
