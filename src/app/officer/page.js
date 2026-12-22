@@ -41,7 +41,7 @@ async function OfficerHome() {
         ["expenses", "Expenses", "Log spending and receipts, and check the term's remaining budget."],
         // W4D5-FE: RSVP form builder and responses.
         ["rsvp", "RSVP forms", "Ask members who is coming to an event, and read their answers.", "Manage RSVP forms"],
-        // W5D1-FE: member list, club roles and project leads (sample data until W5D4-BE).
+        // W5D1-FE: member list, club roles and project leads.
         ["members", "Members", "See who has an account, change club roles and set project leads."],
         // W5D2-FE: upcoming reminders and manual send (sending is mocked until the email helper exists).
         ["notifications", "Notifications", "See which event reminders are coming up, and send one yourself."],

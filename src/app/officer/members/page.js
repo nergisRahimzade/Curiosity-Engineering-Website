@@ -1,7 +1,8 @@
 // W5D1-FE: /officer/members, the officer members page (architecture, "Pages and
 // routes": "Member list, change roles, set project leads").
 //
-// Runs on SAMPLE DATA until the members and roles API exists (W5D4-BE).
+// Real data: reads through officer-members.js, saves through the members and
+// roles API (W5D1-BE) and the project members API (W3D2-BE).
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
@@ -32,11 +33,7 @@ async function Content() {
   return (
     <>
       <p className="mt-4 max-w-prose text-muted">See everyone with an account, change club roles and set project leads.</p>
-      {/* Remove with sample-members.js once the real API is connected. */}
-      <p className="mt-6 max-w-prose rounded-lg border border-line bg-line/40 px-4 py-3 text-sm">
-        <strong className="font-semibold">Sample data.</strong> These people aren&apos;t real, and changes disappear when you reload the page.
-      </p>
-      <MembersManager initialMembers={result.members} initialProjects={result.projects} />
+      <MembersManager viewerId={result.viewerId} members={result.members} projects={result.projects} />
     </>
   );
 }
