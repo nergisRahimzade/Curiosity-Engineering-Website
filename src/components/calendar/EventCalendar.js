@@ -4,6 +4,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Button from "@/components/Button";
+import { OfficerAction } from "@/components/SessionActions";
 import FormField from "@/components/FormField";
 import EventDetails from "./EventDetails";
 import { eventsInMonth, formatMonth, pacificMonth, shiftMonth } from "@/lib/calendar";
@@ -82,6 +83,7 @@ export default function EventCalendar({ events, initialMonth, typeLabels }) {
             </p>
             {/* W6D1-FE: this button disappears, so focus goes to the filter it changed. */}
             {type && <Button variant="ghost" className="mt-4" onClick={() => { setType(""); typeRef.current?.focus(); }}>Show all types</Button>}
+            {!type && <OfficerAction href="/officer/events#editor" className="mt-6">Add event</OfficerAction>}
           </div>
         )}
       </section>

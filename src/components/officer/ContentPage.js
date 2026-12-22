@@ -6,6 +6,7 @@ import Button from "@/components/Button";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
 import JumpLink, { JumpTarget } from "@/components/JumpLink";
+import { splitByNow } from "@/lib/events";
 import { getOfficerContent } from "@/lib/officer-content";
 import { CONTENT_LABELS, CONTENT_ARTICLES } from "@/lib/officer-forms";
 import { parseProjectId } from "@/lib/projects";
@@ -74,18 +75,10 @@ async function Content({ kind, searchParams }) {
       <section aria-labelledby="records-heading" className="min-w-0">
         <h2 id="records-heading" className="text-xl font-semibold tracking-tight">Saved {kind}</h2>
         {result.records.length === 0 ? <p className="mt-4 text-sm text-muted">No {kind} yet. Add the first {noun} using the form.</p> :
-          <ul className="mt-4 divide-y divide-line border-y border-line">
-            {result.records.map((row) => <li key={row.id}>
-              <JumpLink href={`/officer/${kind}?edit=${row.id}#editor`} prefetch={false} aria-current={Number(row.id) === id ? "true" : undefined} className="-mx-2 block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
-                <span className="block font-medium">{row.title}</span>
-                <span className="mt-1 block text-sm text-muted">
-                  {kind === "projects" ? `${row.statusLabel} · ${row.isPublic ? "Published" : "Private"}`
-                    : kind === "events" ? `${formatEventDate(row.startsAt)}, ${formatEventTime(row.startsAt)} · ${row.typeLabel}`
-                    : formatActivityDate(row.date)}
-                </span>
-              </JumpLink>
-            </li>)}
-          </ul>}
+          groupRecords(kind, result.records).map(({ heading, records }) => <div key={heading ?? "all"}>
+            {heading && <h3 className="mt-6 text-sm font-semibold">{heading}</h3>}
+            <RecordList kind={kind} records={records} openId={id} />
+          </div>)}
       </section>
       {/* W5D3-FE: #editor. On phones the form sits below the whole list, so the
           links above jump to it instead of seeming to do nothing. */}
@@ -95,4 +88,28 @@ async function Content({ kind, searchParams }) {
       </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}</JumpTarget>
     </div>
   </>;
+}
+
+// W6D4-FE: Events used to be one list, oldest first, so an officer had to scroll
+// past every old event to reach the next one. Projects and activities already
+// come newest first.
+function groupRecords(kind, records) {
+  if (kind !== "events") return [{ records }];
+  const { upcoming, past } = splitByNow(records);
+  return [{ heading: "Upcoming", records: upcoming }, { heading: "Past", records: past }].filter((group) => group.records.length > 0);
+}
+
+function RecordList({ kind, records, openId }) {
+  return <ul className="mt-4 divide-y divide-line border-y border-line">
+    {records.map((row) => <li key={row.id}>
+      <JumpLink href={`/officer/${kind}?edit=${row.id}#editor`} prefetch={false} aria-current={Number(row.id) === openId ? "true" : undefined} className="-mx-2 block rounded px-2 py-4 break-words hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-accent aria-current:bg-accent/5 aria-current:text-accent">
+        <span className="block font-medium">{row.title}</span>
+        <span className="mt-1 block text-sm text-muted">
+          {kind === "projects" ? `${row.statusLabel} · ${row.isPublic ? "Published" : "Private"}`
+            : kind === "events" ? `${formatEventDate(row.startsAt)}, ${formatEventTime(row.startsAt)} · ${row.typeLabel}`
+            : formatActivityDate(row.date)}
+        </span>
+      </JumpLink>
+    </li>)}
+  </ul>;
 }

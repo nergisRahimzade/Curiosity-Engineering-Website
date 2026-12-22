@@ -9,7 +9,8 @@ export default function EmptyState({ title, titleAs: Title = "h2", action, class
     <div className={`rounded-lg border border-dashed border-line px-6 py-12 text-center ${className}`}>
       <Title className="text-lg font-semibold tracking-tight">{title}</Title>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted">{children}</p>
-      {action && <div className="mt-6">{action}</div>}
+      {/* empty:hidden because an action can turn out to be nothing, like OfficerAction. */}
+      {action && <div className="mt-6 empty:hidden">{action}</div>}
     </div>
   );
 }
