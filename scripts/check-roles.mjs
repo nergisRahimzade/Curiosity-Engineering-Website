@@ -68,7 +68,7 @@ async function call(cookie, method, path, body) {
 // [visitor, member, lead, officer]. A body of {} on a write is on purpose: a 400 then
 // proves the role got past the permission check without saving anything.
 function checks(ids) {
-  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent } = ids;
+  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent, memberUser } = ids;
   const newEvent = {
     title: "Route check event (temporary)", type: "general_meeting",
     startsAt: "2027-06-01T18:00:00-07:00", endsAt: "2027-06-01T19:00:00-07:00",
@@ -168,6 +168,14 @@ function checks(ids) {
     { name: "List a form's responses", method: "GET", path: `/api/rsvp/${rsvpForm}/responses`, expect: [401, 403, 403, 200] },
     { name: "Responses to a missing form", method: "GET", path: "/api/rsvp/2147483647/responses", expect: [401, 403, 403, 404] },
     { name: "My upcoming RSVPs (dashboard)", method: "GET", path: "/api/me/rsvps", expect: [401, 200, 200, 200] },
+
+    // Members and roles (W5D1-BE): officers only. Setting the sample member to
+    // "member" changes nothing, so nothing is saved. The last-officer 409 isn't
+    // checked here: on a database with two officers that call would demote one.
+    { name: "List members and project people", method: "GET", path: "/api/members", expect: [401, 403, 403, 200] },
+    { name: "Change a club role (empty body)", method: "PATCH", path: `/api/members/${memberUser}`, body: {}, expect: [401, 403, 403, 400] },
+    { name: "Set a member to member (no change)", method: "PATCH", path: `/api/members/${memberUser}`, body: { role: "member" }, expect: [401, 403, 403, 200] },
+    { name: "Change a missing member's role", method: "PATCH", path: "/api/members/2147483647", body: { role: "member" }, expect: [401, 403, 403, 404] },
   ];
 }
 
@@ -194,6 +202,8 @@ async function findIds(cookies) {
   const form = (await call(cookies.officer, "GET", "/api/rsvp")).body?.forms?.[0];
   ids.rsvpForm = form?.id;
   ids.rsvpEvent = form?.eventId;
+  // W5D1-BE: the sample member's own account id.
+  ids.memberUser = (await call(cookies.member, "GET", "/api/auth/me")).body?.user?.id;
   // The largest id an Int can hold: no real project has it. (The archived sample project
   // can't be looked up here, because the API hides it everywhere; that's the point.)
   ids.missingProject = 2147483647;
