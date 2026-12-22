@@ -6,6 +6,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { focusFormAfterChange } from "@/components/JumpLink";
 import { useSaveForm } from "@/components/projects/SaveForm";
 import {
   CONTENT_LABELS, FIELD_LABELS, formValues, changedPayload, validateForm,
@@ -44,6 +45,7 @@ export default function useOfficerForm(kind, record) {
     // After creating, open the new record's editor (where its photo can be added).
     afterSave: (data) => {
       if (record) return false;
+      focusFormAfterChange("editor");
       router.replace(`/officer/${kind}?edit=${data[noun].id}#editor`);
       return true;
     },

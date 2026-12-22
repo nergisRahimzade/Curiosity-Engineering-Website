@@ -22,6 +22,7 @@ export default function TaskStatusSelect({ taskId, taskTitle, status }) {
   const [message, setMessage] = useState(null);
 
   async function change(event) {
+    if (saving) return; // one save at a time
     const next = event.target.value;
     setSaving(true);
     setMessage(null);
@@ -54,7 +55,8 @@ export default function TaskStatusSelect({ taskId, taskTitle, status }) {
         aria-describedby={message ? messageId : undefined}
         value={saved}
         onChange={change}
-        disabled={saving}
+        // Not disabled: that would drop keyboard focus.
+        aria-disabled={saving || undefined}
         className={rowSelectClass}
       >
         {TASK_STATUSES.map((value) => (

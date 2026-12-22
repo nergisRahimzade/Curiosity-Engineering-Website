@@ -70,6 +70,7 @@ function AttendanceSelect({ eventId, person, onSaved }) {
   const messageId = `attendance-${person.id}-message`;
 
   async function change(event) {
+    if (saving) return; // one save at a time
     const next = event.target.value; // "" = Not marked
     setSaving(true);
     setMessage(null);
@@ -103,7 +104,8 @@ function AttendanceSelect({ eventId, person, onSaved }) {
         aria-describedby={message ? messageId : undefined}
         value={person.status ?? ""}
         onChange={change}
-        disabled={saving}
+        // Not disabled: that would drop keyboard focus in the middle of the list.
+        aria-disabled={saving || undefined}
         className={rowSelectClass}
       >
         <option value="">Not marked</option>

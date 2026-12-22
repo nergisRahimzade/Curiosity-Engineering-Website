@@ -30,10 +30,10 @@ const control =
 // label (give it an aria-label). text-base on phones because iPhones zoom the
 // page in when a field's text is smaller than 16px.
 export const rowSelectClass =
-  "h-11 w-full rounded-md border border-line bg-background px-3 text-base text-foreground sm:text-sm " +
+  "h-11 w-full rounded-md border border-field bg-background px-3 text-base text-foreground sm:text-sm " +
   "transition-colors motion-reduce:transition-none hover:border-foreground " +
   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
+  "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 // Inputs and selects are 44px tall, the plan's ideal tap size.
 const heights = {
@@ -72,7 +72,7 @@ export default function FormField({
     "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy,
     className: `${control} ${heights[Tag] ?? heights.input} ${
-      error ? "border-danger" : "border-line hover:border-foreground"
+      error ? "border-danger" : "border-field hover:border-foreground"
     }`,
     ...props,
   };

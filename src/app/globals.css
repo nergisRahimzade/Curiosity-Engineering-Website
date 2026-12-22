@@ -16,6 +16,7 @@
   --foreground: #111111;
   --muted: #5f6368; /* secondary text, ~6:1 contrast on white */
   --line: #e6e6e6; /* hairline borders */
+  --field: #80868b; /* W5D5-FE: edges of form fields; 3.7:1 on white (3:1 needed to see the box) */
   --accent: #2b59c3; /* primary buttons, focus rings; 6.1:1 on white */
   --accent-hover: #22479c;
   --on-accent: #ffffff; /* text on accent backgrounds */
@@ -31,6 +32,7 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
