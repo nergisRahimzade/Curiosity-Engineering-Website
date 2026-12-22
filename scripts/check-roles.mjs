@@ -176,6 +176,11 @@ function checks(ids) {
     { name: "Change a club role (empty body)", method: "PATCH", path: `/api/members/${memberUser}`, body: {}, expect: [401, 403, 403, 400] },
     { name: "Set a member to member (no change)", method: "PATCH", path: `/api/members/${memberUser}`, body: { role: "member" }, expect: [401, 403, 403, 200] },
     { name: "Change a missing member's role", method: "PATCH", path: "/api/members/2147483647", body: { role: "member" }, expect: [401, 403, 403, 404] },
+
+    // Reminders (W5D1-BE-email): officers send one by hand; the cron route takes
+    // only the CRON_SECRET header, never a login. Neither call sends anything.
+    { name: "Send a reminder for a missing event", method: "POST", path: "/api/events/2147483647/reminders", expect: [401, 403, 403, 404] },
+    { name: "Run reminders without the secret", method: "POST", path: "/api/cron/reminders", expect: [401, 401, 401, 401] },
   ];
 }
 
