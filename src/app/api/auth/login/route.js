@@ -1,4 +1,5 @@
 // W2D3-BE: Log in with email and password. On success, set the session cookie.
+// W5D1-BE: adds login rate limiting (src/lib/login-limit.js).
 import { cookies } from "next/headers";
 import {
   isSameOrigin,
@@ -8,6 +9,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { databaseUrlMissing, prisma } from "@/lib/db";
+import { countAttempt, loginKeys, loginSucceeded, secondsUntilAllowed } from "@/lib/login-limit";
 import { loginSchema } from "@/lib/validation";
 
 // One answer for "no such email" and "wrong password", so a stranger can't use
@@ -41,6 +43,20 @@ export async function POST(request) {
   }
 
   const { email, password } = result.data;
+
+  // W5D1-BE: too many recent tries for this email or this IP → 429, before
+  // the password is even checked. Retry-After tells the browser how long.
+  const limitKeys = loginKeys(request, email);
+  const wait = secondsUntilAllowed(limitKeys);
+  if (wait > 0) {
+    const minutes = Math.ceil(wait / 60);
+    return Response.json(
+      { error: `Too many login attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.` },
+      { status: 429, headers: { "Retry-After": String(wait) } },
+    );
+  }
+  countAttempt(limitKeys);
+
   let user;
   try {
     user = await prisma.user.findUnique({
@@ -52,6 +68,7 @@ export async function POST(request) {
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
       return Response.json(WRONG_LOGIN, { status: 401 });
     }
+    loginSucceeded(limitKeys);
   } catch (error) {
     // Log only the code/name: full errors can contain queries and password hashes.
     console.error("POST /api/auth/login failed:", error?.code ?? error?.name);
