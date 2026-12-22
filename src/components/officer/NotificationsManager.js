@@ -8,6 +8,7 @@ import { useState } from "react";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Modal from "@/components/Modal";
+import useOnLeave from "@/components/officer/useOnLeave";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { sendReminder } from "@/lib/sample-notifications";
 
@@ -19,6 +20,14 @@ const STATES = {
   scheduled: { tone: "neutral", text: () => "Scheduled" },
   missed: { tone: "danger", text: () => "Not sent" },
 };
+
+// "11:45 PM PST", plus the day when a reminder falls on the day before its event
+// (an event just after midnight), so the time can't be read as the event's day.
+function reminderTime(reminder, event) {
+  const day = formatEventDate(reminder.dueAt);
+  const time = formatEventTime(reminder.dueAt);
+  return day === formatEventDate(event.startsAt) ? time : `${time} on ${day}`;
+}
 
 // What a refused send means for the officer.
 function problemText(status) {
@@ -34,6 +43,7 @@ export default function NotificationsManager({ events, memberCount }) {
   const [pending, setPending] = useState(null); // the event waiting for a yes in the dialog
   const [sendingId, setSendingId] = useState(null);
   const [message, setMessage] = useState(null); // { id, error, text }
+  useOnLeave(() => { setPending(null); setMessage(null); });
 
   async function confirm() {
     const event = pending;
@@ -76,8 +86,11 @@ export default function NotificationsManager({ events, memberCount }) {
                   // Many buttons share the same words, so the name says which event.
                   aria-label={`Send reminder for ${event.title}`}
                   // One send at a time, so a result can't land on the wrong event.
-                  disabled={sendingId !== null}
-                  onClick={() => { setMessage(null); setPending(event); }}
+                  // This event's own button only ignores clicks: disabling it
+                  // would drop keyboard focus when the dialog closes early.
+                  disabled={sendingId !== null && sendingId !== event.id}
+                  aria-disabled={sendingId === event.id || undefined}
+                  onClick={() => { if (sendingId === null) { setMessage(null); setPending(event); } }}
                 >
                   Send reminder
                 </Button>
@@ -85,14 +98,16 @@ export default function NotificationsManager({ events, memberCount }) {
               <ul className="mt-4 space-y-2 text-sm">
                 {event.reminders.map((reminder) => (
                   <li key={reminder.kind} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span>{reminder.minutes} minutes before, at {formatEventTime(reminder.dueAt)}</span>
+                    <span>{reminder.minutes} minutes before, at {reminderTime(reminder, event)}</span>
                     <Badge tone={STATES[reminder.state].tone}>{STATES[reminder.state].text(reminder)}</Badge>
                   </li>
                 ))}
               </ul>
               {/* role="status" announces the result without moving focus. */}
-              <p role="status" className={`text-sm ${message?.error ? "text-danger" : "text-success"}`}>
-                {message?.id === event.id && <span className="mt-3 block">{message.text}</span>}
+              <p role="status" className={`text-sm ${sendingId === event.id ? "text-muted" : message?.error ? "text-danger" : "text-success"}`}>
+                {sendingId === event.id
+                  ? <span className="mt-3 block">Sending…</span>
+                  : message?.id === event.id && <span className="mt-3 block">{message.text}</span>}
               </p>
             </li>
           ))}
@@ -102,6 +117,8 @@ export default function NotificationsManager({ events, memberCount }) {
       {/* An email can't be taken back, so a stray tap shouldn't send one to the whole club. */}
       <Modal
         open={pending !== null}
+        // Esc or × close it, but can't stop a send that already started. The
+        // event's own line keeps saying "Sending…" until it's done.
         onClose={() => setPending(null)}
         title="Send this reminder now?"
         footer={
