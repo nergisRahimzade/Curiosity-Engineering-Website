@@ -1,8 +1,5 @@
 // W5D2-FE: /officer/notifications (architecture, "Pages and routes": "See and
 // send event reminders").
-//
-// The events and sent counts are real. Sending is MOCKED until the email
-// helper and a send route exist (sample-notifications.js).
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
@@ -34,13 +31,9 @@ async function Content() {
   return (
     <>
       <p className="mt-4 max-w-prose text-muted">
-        Every event gets a reminder 30 minutes and 5 minutes before it starts. You can also send one yourself.
+        Reminders go out 30 minutes and 5 minutes before an event starts. You can also send one yourself.
       </p>
-      {/* Remove with sample-notifications.js once real sending is connected. */}
-      <p className="mt-6 max-w-prose rounded-lg border border-line bg-line/40 px-4 py-3 text-sm">
-        <strong className="font-semibold">Sending isn&apos;t connected yet.</strong> These are the club&apos;s real events, but automatic reminders aren&apos;t running, and &ldquo;Send reminder&rdquo; is only a practice run. Nobody gets an email.
-      </p>
-      <NotificationsManager events={result.events} memberCount={result.memberCount} />
+      <NotificationsManager events={result.events} />
     </>
   );
 }
