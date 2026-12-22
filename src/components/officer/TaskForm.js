@@ -80,8 +80,9 @@ export default function TaskForm({ projectId, task, members }) {
     // After creating, open the new task's editor, like the other officer forms.
     afterSave: (data) => {
       if (!isNew) return false;
-      focusFormAfterChange("editor");
-      router.replace(`${baseUrl}&edit=${data.task.id}#editor`);
+      const editor = `${baseUrl}&edit=${data.task.id}#editor`;
+      focusFormAfterChange(editor);
+      router.replace(editor);
       return true;
     },
   });
@@ -171,7 +172,7 @@ function DeleteTask({ taskId, title, afterDelete }) {
       // replace() alone reads the list again (the page is dynamic). An extra
       // refresh() here raced the navigation and dropped the "Task deleted." notice.
       // W5D5-FE: this form and its focused button are about to disappear.
-      focusFormAfterChange("editor");
+      focusFormAfterChange(`${afterDelete}#editor`);
       router.replace(afterDelete);
       return;
     }

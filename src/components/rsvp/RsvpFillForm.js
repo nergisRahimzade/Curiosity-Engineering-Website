@@ -116,6 +116,7 @@ function ChoiceQuestion({ question, index, value, error, saving, firstRef, onCha
   const optionsRef = useRef(null);
   // The "Clear choice" button disappears, so focus goes back to the options.
   function clear() {
+    if (saving) return; // the reply would put the old answer back
     onChange("");
     optionsRef.current?.querySelector("input")?.focus();
   }
@@ -146,7 +147,7 @@ function ChoiceQuestion({ question, index, value, error, saving, firstRef, onCha
       </div>
       {/* A radio can't be unticked, so an optional question offers a way back to "no answer". */}
       {!question.required && value && (
-        <Button size="sm" variant="ghost" className="mt-1" onClick={clear} aria-label={`Clear choice: ${question.label}`}>
+        <Button size="sm" variant="ghost" className="mt-1" onClick={clear} aria-disabled={saving || undefined} aria-label={`Clear choice: ${question.label}`}>
           Clear choice
         </Button>
       )}

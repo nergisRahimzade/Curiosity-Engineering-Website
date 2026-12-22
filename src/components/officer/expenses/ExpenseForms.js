@@ -53,8 +53,9 @@ export default function ExpenseForm({ expense, projects, today, term, withArchiv
     afterSave: ({ expense: row }) => {
       // Follow date changes into their term, and keep an archived edit visible.
       if (!isNew && row.term === term && (!row.archived || withArchived)) return false;
-      focusFormAfterChange("expense-editor");
-      router.replace(`/officer/expenses?term=${termOf(row.date)}${row.archived ? "&archived=1" : ""}&edit=${row.id}#expense-editor`);
+      const editor = `/officer/expenses?term=${termOf(row.date)}${row.archived ? "&archived=1" : ""}&edit=${row.id}#expense-editor`;
+      focusFormAfterChange(editor);
+      router.replace(editor);
       return true;
     },
   });

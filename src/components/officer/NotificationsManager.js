@@ -46,6 +46,7 @@ export default function NotificationsManager({ events, memberCount }) {
   useOnLeave(() => { setPending(null); setMessage(null); });
 
   async function confirm() {
+    if (sendingId !== null) return; // one send at a time
     const event = pending;
     setSendingId(event.id);
     let status = 0; // 0 = the server couldn't be reached
@@ -123,8 +124,9 @@ export default function NotificationsManager({ events, memberCount }) {
         title="Send this reminder now?"
         footer={
           <>
-            <Button variant="ghost" onClick={() => setPending(null)} disabled={sendingId !== null}>Cancel</Button>
-            <Button onClick={confirm} disabled={sendingId !== null}>
+            {/* aria-disabled, not disabled: that would drop keyboard focus out of the dialog. */}
+            <Button variant="ghost" onClick={() => setPending(null)} aria-disabled={sendingId !== null || undefined}>Cancel</Button>
+            <Button onClick={confirm} aria-disabled={sendingId !== null || undefined}>
               {sendingId !== null ? "Sending…" : "Send reminder"}
             </Button>
           </>

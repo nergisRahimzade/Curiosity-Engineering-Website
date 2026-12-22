@@ -51,6 +51,7 @@ function ClubRoles({ viewerId, members, setMembers }) {
   useOnLeave(() => { setPending(null); setMessage(null); });
 
   async function confirm() {
+    if (savingId !== null) return; // one save at a time
     const { person, role } = pending;
     setSavingId(person.id);
     const { status, data } = await sendJson(`/api/members/${person.id}`, "PATCH", { role });
@@ -116,8 +117,9 @@ function ClubRoles({ viewerId, members, setMembers }) {
         title={promoting ? "Make this person an officer?" : "Remove officer access?"}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setPending(null)} disabled={saving}>Cancel</Button>
-            <Button onClick={confirm} disabled={saving}>
+            {/* aria-disabled, not disabled: that would drop keyboard focus out of the dialog. */}
+            <Button variant="ghost" onClick={() => setPending(null)} aria-disabled={saving || undefined}>Cancel</Button>
+            <Button onClick={confirm} aria-disabled={saving || undefined}>
               {saving ? "Saving…" : promoting ? "Make officer" : "Remove access"}
             </Button>
           </>

@@ -45,8 +45,9 @@ export default function useOfficerForm(kind, record) {
     // After creating, open the new record's editor (where its photo can be added).
     afterSave: (data) => {
       if (record) return false;
-      focusFormAfterChange("editor");
-      router.replace(`/officer/${kind}?edit=${data[noun].id}#editor`);
+      const editor = `/officer/${kind}?edit=${data[noun].id}#editor`;
+      focusFormAfterChange(editor);
+      router.replace(editor);
       return true;
     },
   });
