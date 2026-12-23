@@ -7,7 +7,7 @@ No API, database, login or permission changes, and no new packages.
 
 ## What changed
 
-- **Banner on Home,** laid out like apple.com/store: a tinted band with the drawn title on the left, and the pitch and buttons on
+- **Banner on Home,** laid out like apple.com/store: the drawn title on the left, and the pitch and buttons on
   the right. The opening animation now lands there, and the page is revealed from the top down. About 2.4 seconds in all.
 - **The navbar** is back to 64px. The title is gone from it; a small gear leads Home. Its links look drawn, like the title.
 - **Dark mode is the default,** with a light mode button in the navbar. The browser remembers the choice.
@@ -15,7 +15,7 @@ No API, database, login or permission changes, and no new packages.
 ## Things the next person should know
 
 - **To change the palette:** edit the hex colours at the top of `src/app/globals.css`; the comment there says what each is for.
-  Borders, the band and the drawn title are mixed from them. Copper (`spark`) is for small highlights only. Keep them as `#rrggbb`, and check that text stays at 4.5:1 or more.
+  Borders and the drawn title are mixed from them. Copper (`spark`) is for small highlights only. Keep them as `#rrggbb`, and check that text stays at 4.5:1 or more.
 - **Use the colour tokens** (`bg-background`, `text-muted`, ...), never fixed colours like `bg-white`, or dark mode breaks.
 - `src/lib/theme.js` stores the choice; `src/components/ThemeToggle.js` is the button; a small script in `layout.js` applies the
   choice before the first paint, so there's no flash.

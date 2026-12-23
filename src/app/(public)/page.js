@@ -30,10 +30,10 @@ export default function HomePage({ searchParams }) {
       {/* Covers the page while it plays, once per visit. Nothing below depends on it. */}
       <OpeningAnimation />
 
-      {/* The banner, laid out like apple.com/store (Coby's reference): a tinted band with the title on
-          the left, the pitch and the main actions on the right. "See projects" is the main action, Join
+      {/* The banner, laid out like apple.com/store (Coby's reference): the title on the left, the
+          pitch and the main actions on the right. "See projects" is the main action, Join
           (or your dashboard, once you're logged in) sits next to it. */}
-      <section className="bg-linear-to-b from-accent/20 to-background">
+      <section>
         <Container className="flex flex-col gap-8 py-10 sm:py-14 md:flex-row md:items-center md:justify-between">
           <BannerTitle />
           <div className="max-w-md md:text-right">
