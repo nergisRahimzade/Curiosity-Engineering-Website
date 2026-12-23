@@ -2,7 +2,7 @@
 
 **Branch:** `feature/title-banner` (from `main` @ `c5009a7`)
 **Plan task:** None. Coby asked for it on 2026-12-23, so it's beyond `docs/plan/tasks.md`.
-**Status:** Done, waiting for review. The palette ("Blueprint") is a placeholder until Coby picks one.
+**Status:** Done, waiting for review. The palette is "Night workshop", which Coby likes (2026-12-23).
 No API, database, login or permission changes, and no new packages.
 
 ## What changed
@@ -14,8 +14,8 @@ No API, database, login or permission changes, and no new packages.
 
 ## Things the next person should know
 
-- **To change the palette:** edit three hex colours per mode at the top of `src/app/globals.css`. Greys, borders, the band and the
-  drawn title are mixed from them. Keep them as `#rrggbb`, and check that text stays at 4.5:1 or more.
+- **To change the palette:** edit the hex colours at the top of `src/app/globals.css`; the comment there says what each is for.
+  Borders, the band and the drawn title are mixed from them. Copper (`spark`) is for small highlights only. Keep them as `#rrggbb`, and check that text stays at 4.5:1 or more.
 - **Use the colour tokens** (`bg-background`, `text-muted`, ...), never fixed colours like `bg-white`, or dark mode breaks.
 - `src/lib/theme.js` stores the choice; `src/components/ThemeToggle.js` is the button; a small script in `layout.js` applies the
   choice before the first paint, so there's no flash.
@@ -33,6 +33,6 @@ No API, database, login or permission changes, and no new packages.
   Projects, Calendar and Log in. No sideways scrolling. Light mode is kept after a reload.
 - The opening plays once, not on reload or when coming back; skipped by a key, a click and reduced motion; the page still appears
   with JavaScript blocked or off.
-- Contrast, worked out from the colours: text 6.8:1 or more on the page and 5.1:1 or more on the band and badges; links 5.8:1 or
-  more; field borders 3.5:1 or more.
+- Contrast, worked out from the colours: text and links 5:1 or more on the page and on cards, badges 4.8:1 or more, main button 6.1:1
+  or more, field borders 3.3:1 or more.
 - **Not checked:** pages behind the login in dark mode, real phones, Safari or Firefox.
