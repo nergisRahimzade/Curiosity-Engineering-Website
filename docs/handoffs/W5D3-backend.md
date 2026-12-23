@@ -52,7 +52,8 @@ None. No page, component, route or API changes.
   their own message, and the next run still happened.
 - **Settings:** missing, not `https://`, or a secret with a line break: clear error, and the secret wasn't in it.
 - **After the review (Dec 22):** an answer without real numbers for `sent` and `failed` now fails instead of being logged,
-  and an answer that starts but never finishes is reported as a timeout. Checked by running the timer's code directly
+  and an answer that starts but never finishes is reported as a timeout. The run's message says "events tried", not "due",
+  because the site stops early when Resend's limit is reached. Checked by running the timer's code directly
   against the local site (3 people, same results as above) and 13 fake answers. **This version wasn't run with Microsoft's tool.**
 - **Not checked:** Azure itself, real emails, cost.
 

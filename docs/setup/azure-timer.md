@@ -40,7 +40,8 @@ typed in front of a command win over `.env`, `.env.local` and the rest.
 2. In a second terminal: `cd azure-functions`, then `npm ci`.
 3. Copy `local.settings.example.json` to `local.settings.json` (git-ignored) and set `CRON_SECRET` to
    `local-test`.
-4. Once the site says it's ready: `func start`. Each minute prints `Reminders: 0 due, 0 emails sent.` or the reason it failed.
+4. Once the site says it's ready: `func start`. Each minute prints
+   `Reminders: 0 events tried, 0 emails sent.` or the reason it failed.
    Ignore the "Unhealthy" storage lines: this timer doesn't need storage on your computer.
 
 ## Deploy it
@@ -99,6 +100,8 @@ sends whatever is still due.
 | `SITE_URL ...` | A setting is missing, or `SITE_URL` doesn't start with `https://` |
 
 **After "no answer in 50 seconds", some emails may still have gone out:** the timer stopped waiting, but the site may
-still be sending, even when the next run starts. Check the site's log before sending a reminder by hand.
+still be sending, even when the next run starts. Let the next runs send what's still due. A reminder sent by hand also
+goes to people who already got the automatic one, so first check the event's rows in `notification_log` and the sent
+emails in Resend.
 
 The secret never appears in these messages.

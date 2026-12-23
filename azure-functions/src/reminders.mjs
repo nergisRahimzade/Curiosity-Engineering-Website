@@ -49,7 +49,8 @@ async function callSite() {
   const { sent, reminders, failed } = result ?? {};
   // Check the counts too: they go in the log, so they must be numbers, not text from the site.
   if (!Array.isArray(reminders) || !Number.isInteger(sent) || !Number.isInteger(failed)) throw new Error("The site's answer was cut off or wasn't a reminders result. Check SITE_URL and the site's log.");
-  const summary = `${reminders.length} due, ${sent} emails sent`;
+  // "tried", not "due": the site stops early when the email limit is reached.
+  const summary = `${reminders.length} events tried, ${sent} emails sent`;
   if (failed > 0) throw new Error(`Reminders failed for ${failed} events (${summary}). See the site's log.`);
   return `Reminders: ${summary}.`;
 }
