@@ -56,9 +56,9 @@ export default function HomePage({ searchParams }) {
       {/* Featured projects. The heading stays outside Suspense, so it doesn't
           jump in later and the section always says what happened. */}
       <Container as="section" className="py-8 sm:py-12">
-        <div className="flex items-end gap-4 sm:gap-8">
+        <div className="flex items-end gap-3">
           <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
-          <ProjectSketches className="-mt-6 h-24 shrink-0 sm:h-40" />
+          <ProjectSketches className="-mt-4 h-16 shrink-0 sm:h-20" />
         </div>
         <div className="mt-6">
           <Suspense fallback={<ProjectGridSkeleton />}>
