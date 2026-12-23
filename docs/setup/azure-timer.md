@@ -4,7 +4,14 @@ A small Azure Functions app in [`azure-functions/`](../../azure-functions/). Eve
 `POST /api/cron/reminders` on the site, which finds and sends the reminders that are due. It is
 separate from the site: its own `package.json`, not part of `npm run lint` or `npm run build`.
 
-**Do this in W6D2, after the site's first deploy.** Checked against Microsoft's docs on Dec 21, 2026.
+**Do this in W6D2, after the site's first deploy.** Don't switch the timer on until all of these are true for
+the deployed site:
+
+- It includes PR #60 (people are marked as reminded after the email is sent, not before).
+- The `notification_log` migration has run on its database.
+- Email is set up ([`email.md`](email.md)).
+
+Checked against Microsoft's docs on Dec 21, 2026.
 
 ## Settings
 
@@ -19,15 +26,21 @@ separate from the site: its own `package.json`, not part of `npm run lint` or `n
 You need [Azure Functions Core Tools 4](https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local)
 (the `func` command, about 1.3 GB).
 
-**First look at `DATABASE_URL` in your `.env`. If it contains `postgres.database.azure.com`, stop and use
-a local database.** On the shared one, even `EMAIL_DRY_RUN=true` marks real people as reminded, so they
-won't get the real email. On your local one, set `EMAIL_DRY_RUN=true`.
+**Use a local database, never the shared Azure one.** On the shared one, even `EMAIL_DRY_RUN=true` marks real
+people as reminded, so they won't get the real email. The command below sets the database itself, because values
+typed in front of a command win over `.env`, `.env.local` and the rest.
 
-1. Start the site: `npm run dev`.
+1. Start the site with your local database's address and a made-up secret. `--port 3000` makes it stop if the
+   port is taken, instead of moving to another one while the timer still calls 3000:
+
+   ```bash
+   DATABASE_URL="<local-database-url>" EMAIL_DRY_RUN=true CRON_SECRET=local-test npm run dev -- --port 3000
+   ```
+
 2. In a second terminal: `cd azure-functions`, then `npm ci`.
-3. Copy `local.settings.example.json` to `local.settings.json` (git-ignored) and fill in `CRON_SECRET`
-   with the value from your `.env`.
-4. `func start`. Each minute prints `Reminders: 0 due, 0 emails sent.` or the reason it failed.
+3. Copy `local.settings.example.json` to `local.settings.json` (git-ignored) and set `CRON_SECRET` to
+   `local-test`.
+4. Once the site says it's ready: `func start`. Each minute prints `Reminders: 0 due, 0 emails sent.` or the reason it failed.
    Ignore the "Unhealthy" storage lines: this timer doesn't need storage on your computer.
 
 ## Deploy it
@@ -84,5 +97,8 @@ sends whatever is still due.
 | `The site redirected` | Set `SITE_URL` to the final address |
 | `Reminders failed for N events` | See the site's log, usually an email problem (`docs/setup/email.md`) |
 | `SITE_URL ...` | A setting is missing, or `SITE_URL` doesn't start with `https://` |
+
+**After "no answer in 50 seconds", some emails may still have gone out:** the timer stopped waiting, but the site may
+still be sending, even when the next run starts. Check the site's log before sending a reminder by hand.
 
 The secret never appears in these messages.

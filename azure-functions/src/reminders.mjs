@@ -7,6 +7,7 @@ import { app } from "@azure/functions";
 
 // Give up before the next minute's run.
 const TIMEOUT_MS = 50_000;
+const NO_ANSWER = `no answer in ${TIMEOUT_MS / 1000} seconds`;
 
 const HINTS = {
   401: "CRON_SECRET here and on the site are different.",
@@ -34,14 +35,20 @@ async function callSite() {
     });
   } catch (error) {
     // Only the error's name or code: its message can repeat the secret header.
-    const reason = error.name === "TimeoutError" ? `no answer in ${TIMEOUT_MS / 1000} seconds` : error.cause?.code ?? error.name;
+    const reason = error.name === "TimeoutError" ? NO_ANSWER : error.cause?.code ?? error.name;
     throw new Error(`Couldn't reach the site: ${reason}.`);
   }
   if (res.status >= 300 && res.status < 400) throw new Error(`The site redirected (${res.status}). Set SITE_URL to its final address.`);
   if (!res.ok) throw new Error(`The site answered ${res.status}. ${HINTS[res.status] ?? ""}`.trim());
 
-  const { sent, reminders, failed } = (await res.json().catch(() => null)) ?? {};
-  if (!Array.isArray(reminders)) throw new Error("The site's answer was cut off or wasn't a reminders result. Check SITE_URL and the site's log.");
+  const result = await res.json().catch((error) => {
+    // The time limit also covers an answer that starts but never finishes.
+    if (error.name === "TimeoutError") throw new Error(`Couldn't reach the site: ${NO_ANSWER}.`);
+    return null;
+  });
+  const { sent, reminders, failed } = result ?? {};
+  // Check the counts too: they go in the log, so they must be numbers, not text from the site.
+  if (!Array.isArray(reminders) || !Number.isInteger(sent) || !Number.isInteger(failed)) throw new Error("The site's answer was cut off or wasn't a reminders result. Check SITE_URL and the site's log.");
   const summary = `${reminders.length} due, ${sent} emails sent`;
   if (failed > 0) throw new Error(`Reminders failed for ${failed} events (${summary}). See the site's log.`);
   return `Reminders: ${summary}.`;
