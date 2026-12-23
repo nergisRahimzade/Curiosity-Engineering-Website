@@ -1,16 +1,16 @@
 "use client";
 
 // The opening animation on the Home page: a blueprint sheet where the title is built,
-// then the title shrinks into the navbar's top left corner and the page appears.
+// then the title shrinks onto the same title in the navbar (SiteTitle.js) and the page appears.
 // Not a plan task; Coby asked for it on 2026-12-23. The drawing itself is in src/lib/opening/.
 //
 // It plays once per visit (per browser tab), and never for people who ask their device
 // for less motion. Any click or key press skips it.
 import { useEffect, useRef } from "react";
+import { LETTERS_HEIGHT, LETTERS_LEFT, LETTERS_TOP } from "@/components/SiteTitle";
 
 const HOLD = 0.12; // seconds the finished title waits before it moves
 const FLIGHT = 0.65; // seconds it takes to reach the navbar
-const SMALL = 44; // height of the title when it arrives, in pixels (the navbar is 64)
 
 // Runs while the page is still loading, before anything is painted, so the Home page never
 // flashes up before the blueprint sheet covers it (Next.js guide, "Preventing Flash").
@@ -38,7 +38,7 @@ export default function OpeningAnimation() {
     // Not covered: already played, reduced motion, or the visitor came from another page.
     if (cover.dataset.playing === undefined) return;
 
-    const wordmark = document.querySelector("[data-wordmark]");
+    const navTitle = document.querySelector("[data-site-title]");
     let frame;
     let stopped = false;
 
@@ -48,7 +48,7 @@ export default function OpeningAnimation() {
       window.removeEventListener("pointerdown", finish);
       window.removeEventListener("keydown", finish);
       window.removeEventListener("resize", finishIfTurned);
-      if (wordmark) wordmark.style.opacity = "";
+      if (navTitle) navTitle.style.opacity = "";
     }
 
     function finish() {
@@ -64,22 +64,23 @@ export default function OpeningAnimation() {
 
     // Moves the title from the middle of the screen (progress 0) to the navbar (1).
     function fly(progress, box) {
-      const target = wordmark.getBoundingClientRect();
+      const target = navTitle.getBoundingClientRect();
+      const endLeft = target.left + target.height * LETTERS_LEFT;
+      const endTop = target.top + target.height * LETTERS_TOP;
+      const endScale = (target.height * LETTERS_HEIGHT) / box.h;
+
       const eased = progress * progress * (3 - 2 * progress);
       // Shrinking by the same share each moment looks steadier than by the same number of pixels.
-      const scale = Math.pow(SMALL / box.h, eased);
-      const path = (1 - scale) / (1 - SMALL / box.h);
-      const left = box.x + (target.left - box.x) * path;
-      const middle = box.y + box.h / 2;
-      const top = middle + (target.top + target.height / 2 - middle) * path - (box.h * scale) / 2;
+      const scale = Math.pow(endScale, eased);
+      const path = (1 - scale) / (1 - endScale);
+      const left = box.x + (endLeft - box.x) * path;
+      const top = box.y + (endTop - box.y) * path;
       canvas.style.transform = `translate(${left - box.x * scale}px, ${top - box.y * scale}px) scale(${scale})`;
 
-      // The page waits until the title is out of the way. At the end, the drawing fades into
-      // the real wordmark.
-      const swap = Math.max(0, (progress - 0.75) / 0.25);
+      // The page waits until the title is out of the way. The navbar's own title stays hidden
+      // until this one lands on it, so there are never two.
       sheet.style.opacity = Math.min(1, (1 - progress) / 0.5);
-      canvas.style.opacity = 1 - swap;
-      wordmark.style.opacity = swap;
+      navTitle.style.opacity = 0;
     }
 
     async function play() {
@@ -96,7 +97,7 @@ export default function OpeningAnimation() {
         start ??= now;
         const time = (now - start) / 1000;
         const progress = (time - END - HOLD) / FLIGHT;
-        if (progress >= 1 || (progress > 0 && !wordmark)) return finish();
+        if (progress >= 1 || (progress > 0 && !navTitle)) return finish();
         try {
           drawTitle(Math.max(0, time));
           if (progress > 0) fly(progress, box);
