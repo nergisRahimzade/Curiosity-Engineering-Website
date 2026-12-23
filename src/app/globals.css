@@ -54,3 +54,25 @@ body {
 html:has(dialog[open]:modal) {
   overflow: hidden;
 }
+
+/* The navbar title (src/components/SiteTitle.js): steps through its 8 drawings, one second a round.
+   Five rounds after a page load, and for as long as the pointer is on it. */
+@keyframes site-title {
+  to {
+    transform: translateX(-100%);
+  }
+}
+/* A second name for the same movement, so pointing at the title starts it again. */
+@keyframes site-title-again {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-title img {
+    animation: site-title 1s steps(8) 5;
+  }
+  .site-title:hover img {
+    animation: site-title-again 1s steps(8) infinite;
+  }
+}

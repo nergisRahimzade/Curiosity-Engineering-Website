@@ -4,7 +4,7 @@ import NavLinks, { NavLinkList } from "@/components/NavLinks";
 import MobileMenu from "@/components/MobileMenu";
 import SessionNotice from "@/components/SessionNotice";
 import Container from "@/components/Container";
-import { site } from "@/lib/site";
+import SiteTitle from "@/components/SiteTitle";
 
 // With cacheComponents on, usePathname() suspends on dynamic routes that
 // aren't known at build time (e.g. /projects/[id] later on). The Suspense
@@ -16,9 +16,9 @@ import { site } from "@/lib/site";
 export default function Navbar() {
   return (
     <header className="relative border-b border-line">
-      <Container className="flex h-16 items-center justify-between">
-        <Link href="/" className="py-2 text-sm font-semibold tracking-tight">
-          {site.shortName}
+      <Container className="flex h-20 items-center justify-between">
+        <Link href="/">
+          <SiteTitle />
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
