@@ -25,7 +25,7 @@ export default function MobileMenu() {
         onClick={toggle}
         // 44px tall so it's easy to tap (plan: at least 24px, ideally 44px).
         // The negative margin keeps the text lined up with the page edge.
-        className="-mr-3 inline-flex h-11 items-center px-3 text-sm font-medium text-foreground"
+        className="drawn -mr-3 inline-flex h-11 items-center px-3"
       >
         {open ? "Close" : "Menu"}
       </button>

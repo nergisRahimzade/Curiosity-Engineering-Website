@@ -49,7 +49,7 @@ export default function Modal({ open, onClose, title, footer, children }) {
       ref={dialogRef}
       aria-labelledby={titleId}
       onClose={onClose}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-line bg-background p-0 text-foreground backdrop:bg-foreground/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-line bg-background p-0 text-foreground backdrop:bg-black/60"
     >
       <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-4">
         <h2 id={titleId} className="text-lg font-semibold tracking-tight">

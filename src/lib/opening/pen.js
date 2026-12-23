@@ -69,14 +69,23 @@ export function hatch(c, x, y, w, h, gap, slope, seed) {
   }
   c.stroke();
 }
+/* Leaves a thin gap round the path just made, so shapes behind it don't touch it. A look with a `bg` paints
+   the gap in that colour; without one the gap is cut out, so any page background shows through. */
+export function clearRound(c, look, L) {
+  c.save();
+  c.lineJoin = "round";
+  c.lineWidth = 6 * clamp(L.w / 600, 0.62, 1.3);
+  if (look.bg) c.strokeStyle = look.bg;
+  else c.globalCompositeOperation = "destination-out";
+  c.stroke();
+  c.restore();
+}
 export function sketch(c, path, box, fill, look, L, seed, amp) {
   const [x, y, w, h] = box,
     u = clamp(L.w / 600, 0.62, 1.3);
   c.lineJoin = c.lineCap = "round";
   path(seed, amp);
-  c.strokeStyle = look.bg;
-  c.lineWidth = 6 * u;
-  c.stroke(); // clear space round the shape
+  clearRound(c, look, L); // clear space round the shape
   c.fillStyle = fill;
   c.fill();
   c.save();

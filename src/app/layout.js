@@ -1,15 +1,24 @@
 import { Suspense } from "react";
-import { Geist } from "next/font/google";
+import { Big_Shoulders, Geist } from "next/font/google";
+import DrawnEdges from "@/components/DrawnEdges";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RouteFocus from "@/components/RouteFocus";
 import { site } from "@/lib/site";
+import { applySavedTheme } from "@/lib/theme";
 import "./globals.css";
 
-// One font, per the minimal design rule.
+// The text font, per the minimal design rule.
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+});
+
+// The drawn title's letters, for the navbar links only (Coby, 2026-12-23).
+const bigShoulders = Big_Shoulders({
+  variable: "--font-big-shoulders",
+  subsets: ["latin"],
+  weight: "700",
 });
 
 export const metadata = {
@@ -22,7 +31,15 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the script below may add data-theme before React starts.
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${bigShoulders.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         {/* First thing a keyboard user reaches: jumps past the navbar
             (architecture doc, "Skip link"). Hidden until it gets focus. */}
@@ -32,6 +49,7 @@ export default function RootLayout({ children }) {
         >
           Skip to content
         </a>
+        <DrawnEdges />
         <Navbar />
         {/* tabIndex -1 lets the skip link move focus here in every browser. */}
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">

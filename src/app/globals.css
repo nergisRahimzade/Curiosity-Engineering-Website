@@ -1,30 +1,40 @@
 @import "tailwindcss";
 
 /*
-  Site palette. Minimal rule: 1 font, 2–3 colors.
-  The three colors are foreground (text), background (white) and accent
-  (the one action color). muted, line and accent-hover are tints of
-  those, not extra colors.
+  Site palette: "Blueprint". Not approved yet; Coby is choosing the club's palette (2026-12-23).
 
-  STILL PLACEHOLDERS: the approved style guide isn't in the repo yet.
-  When design hands it over, change the hex values below and nothing
-  else; Button, Card, Container, navbar and footer all read from here.
-  If you change accent, keep white text on it at 4.5:1 contrast or more.
+  To try another one, change only the three hex colours at the top of each mode: background, foreground (text)
+  and accent (links, buttons, the drawn title). Keep them as #rrggbb, because the title reads them too. The rest
+  is mixed from those three. After a change, check that text is still 4.5:1 or more against its background.
+
+  Dark is the default. <html data-theme="light"> switches to light (src/lib/theme.js).
 */
 :root {
-  --background: #ffffff;
-  --foreground: #111111;
-  --muted: #5f6368; /* secondary text, ~6:1 contrast on white */
-  --line: #e6e6e6; /* hairline borders */
-  --field: #80868b; /* W5D5-FE: edges of form fields; 3.7:1 on white (3:1 needed to see the box) */
-  --accent: #2b59c3; /* primary buttons, focus rings; 6.1:1 on white */
-  --accent-hover: #22479c;
-  --on-accent: #ffffff; /* text on accent backgrounds */
+  --background: #0b1b33;
+  --foreground: #eaf2ff;
+  --accent: #6fb1ff; /* 7.7:1 on the background */
+  --on-accent: #0b1b33; /* text on accent backgrounds */
 
   /* W2D1-FE: status colours, only for form errors and Badge. They always
      come with words ("Overdue", the error text), never alone. */
-  --danger: #b42318; /* errors, overdue, absent; 6.6:1 on white */
-  --success: #116329; /* paid, done, present; 6.3:1 on its badge tint */
+  --danger: #ffa198; /* errors, overdue, absent */
+  --success: #7edb9a; /* paid, done, present */
+  color-scheme: dark; /* scrollbars, date pickers and dropdowns */
+}
+:root[data-theme="light"] {
+  --background: #f7faff;
+  --foreground: #0b1b33;
+  --accent: #1f5fbf; /* 5.8:1 on the background */
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --success: #116329;
+  color-scheme: light;
+}
+:root {
+  --muted: color-mix(in srgb, var(--foreground) 72%, var(--background)); /* secondary text */
+  --line: color-mix(in srgb, var(--foreground) 16%, var(--background)); /* hairline borders */
+  --field: color-mix(in srgb, var(--foreground) 52%, var(--background)); /* W5D5-FE: edges of form fields; 3:1 needed to see the box */
+  --accent-hover: color-mix(in srgb, var(--accent) 75%, var(--foreground));
 }
 
 @theme inline {
@@ -55,24 +65,30 @@ html:has(dialog[open]:modal) {
   overflow: hidden;
 }
 
-/* The navbar title (src/components/SiteTitle.js): steps through its 8 drawings, one second a round.
-   Five rounds after a page load, and for as long as the pointer is on it. */
-@keyframes site-title {
-  to {
-    transform: translateX(-100%);
-  }
+/* The hand-drawn look of the navbar links, after the title in the banner: the same letters, in the accent
+   colour, with unsteady edges (the filter is in src/components/DrawnEdges.js). */
+.drawn {
+  font-family: var(--font-big-shoulders), var(--font-sans), sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
-/* A second name for the same movement, so pointing at the title starts it again. */
-@keyframes site-title-again {
-  to {
-    transform: translateX(-100%);
-  }
+.drawn,
+.drawn-edges {
+  filter: url("#drawn-edges");
 }
-@media (prefers-reduced-motion: no-preference) {
-  .site-title img {
-    animation: site-title 1s steps(8) 5;
-  }
-  .site-title:hover img {
-    animation: site-title-again 1s steps(8) infinite;
-  }
+.drawn:hover {
+  color: var(--foreground);
+}
+.drawn-underline {
+  text-decoration: underline 3px;
+  text-underline-offset: 5px;
+}
+
+/* The flat title that shows until BannerTitle.js has drawn the real one. */
+.banner-title:not([data-drawn]) {
+  background: var(--accent);
+  mask: url("../components/title-mask.webp") 0 0 / 100% 100% no-repeat;
 }

@@ -1,16 +1,13 @@
 "use client";
 
 // The opening animation on the Home page: a blueprint sheet where the title is built,
-// then the title shrinks onto the same title in the navbar (SiteTitle.js) and the page appears.
+// then the title moves into the Home page's banner (BannerTitle.js) and the page is revealed from the top.
 // Not a plan task; Coby asked for it on 2026-12-23. The drawing itself is in src/lib/opening/.
 //
 // It plays once per visit (per browser tab), and never for people who ask their device
 // for less motion. Any click or key press skips it.
 import { useEffect, useRef } from "react";
-import { LETTERS_HEIGHT, LETTERS_LEFT, LETTERS_TOP } from "@/components/SiteTitle";
-
-const HOLD = 0.12; // seconds the finished title waits before it moves
-const FLIGHT = 0.65; // seconds it takes to reach the navbar
+import { BOX, FLIGHT, HOLD, OPENING_OVER, titleColors } from "@/lib/opening/placement";
 
 // Runs while the page is still loading, before anything is painted, so the Home page never
 // flashes up before the blueprint sheet covers it (Next.js guide, "Preventing Flash").
@@ -38,7 +35,7 @@ export default function OpeningAnimation() {
     // Not covered: already played, reduced motion, or the visitor came from another page.
     if (cover.dataset.playing === undefined) return;
 
-    const navTitle = document.querySelector("[data-site-title]");
+    const bannerTitle = document.querySelector("[data-banner-title]");
     let frame;
     let stopped = false;
 
@@ -48,12 +45,13 @@ export default function OpeningAnimation() {
       window.removeEventListener("pointerdown", finish);
       window.removeEventListener("keydown", finish);
       window.removeEventListener("resize", finishIfTurned);
-      if (navTitle) navTitle.style.opacity = "";
+      if (bannerTitle) bannerTitle.style.opacity = "";
     }
 
     function finish() {
       stop();
       delete cover.dataset.playing;
+      window.dispatchEvent(new Event(OPENING_OVER));
     }
 
     // Turning a phone changes the width. Its address bar sliding away only changes the height.
@@ -62,52 +60,56 @@ export default function OpeningAnimation() {
       if (window.innerWidth !== startWidth) finish();
     }
 
-    // Moves the title from the middle of the screen (progress 0) to the navbar (1).
-    function fly(progress, box) {
-      const target = navTitle.getBoundingClientRect();
-      const endLeft = target.left + target.height * LETTERS_LEFT;
-      const endTop = target.top + target.height * LETTERS_TOP;
-      const endScale = (target.height * LETTERS_HEIGHT) / box.h;
-
+    // Moves the title from the middle of the screen (progress 0) into the banner (1).
+    function fly(progress, from) {
+      const target = bannerTitle.getBoundingClientRect();
+      const endScale = (target.width * BOX.w) / from.w;
       const eased = progress * progress * (3 - 2 * progress);
-      // Shrinking by the same share each moment looks steadier than by the same number of pixels.
-      const scale = Math.pow(endScale, eased);
-      const path = (1 - scale) / (1 - endScale);
-      const left = box.x + (endLeft - box.x) * path;
-      const top = box.y + (endTop - box.y) * path;
-      canvas.style.transform = `translate(${left - box.x * scale}px, ${top - box.y * scale}px) scale(${scale})`;
+      const scale = 1 + (endScale - 1) * eased;
+      const left = from.x + (target.left + target.width * BOX.x - from.x) * eased;
+      const top = from.y + (target.top + target.width * BOX.y - from.y) * eased;
+      canvas.style.transform = `translate(${left - from.x * scale}px, ${top - from.y * scale}px) scale(${scale})`;
 
-      // The page waits until the title is out of the way. The navbar's own title stays hidden
-      // until this one lands on it, so there are never two.
-      sheet.style.opacity = Math.min(1, (1 - progress) / 0.5);
-      navTitle.style.opacity = 0;
+      // Meanwhile the page-coloured sheet opens from the top, with a soft edge: first the header and
+      // the banner, then the rest of the page. The banner's own title stays hidden until this one
+      // lands on it, so there are never two.
+      const edge = -30 + 130 * progress * progress;
+      const opening = `linear-gradient(transparent ${edge}%, black ${edge + 30}%)`;
+      sheet.style.maskImage = opening;
+      sheet.style.webkitMaskImage = opening;
+      bannerTitle.style.opacity = 0;
     }
 
     async function play() {
       // Loaded only when it's going to play, so other visits don't download it.
-      const { END, drawTitle, setUpTitle } = await import("@/lib/opening/title");
+      const { ASPECT, END, createTitle } = await import("@/lib/opening/title");
       if (stopped) return;
-      const box = setUpTitle(canvas);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
       // Sharp screens get a canvas with more pixels, so its size on the page is set separately.
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      // The title sits in the middle of the screen, small enough to leave room for the gears.
+      const w = Math.min(width * 0.8, 640, (height * 0.6) / ASPECT);
+      const letters = { x: (width - w) / 2, y: (height - w * ASPECT) / 2, w };
+      const drawTitle = createTitle(canvas, { width, height, letters, colors: titleColors() });
       let start;
 
       function draw(now) {
         start ??= now;
         const time = (now - start) / 1000;
         const progress = (time - END - HOLD) / FLIGHT;
-        if (progress >= 1 || (progress > 0 && !navTitle)) return finish();
+        if (progress >= 1 || (progress > 0 && !bannerTitle)) return finish();
         try {
           drawTitle(Math.max(0, time));
-          if (progress > 0) fly(progress, box);
+          if (progress > 0) fly(progress, letters);
         } catch (error) {
           // A broken animation must never keep people out of the site.
           console.error("Opening animation stopped:", error);
           return finish();
         }
         if (cover.dataset.playing === "waiting") {
-          // The canvas now draws the blue, with the white sheet ready underneath.
+          // The canvas now draws the blue, with the page-coloured sheet ready underneath.
           cover.dataset.playing = "started";
           cover.style.backgroundColor = "transparent";
           sheet.style.opacity = 1;
@@ -126,7 +128,7 @@ export default function OpeningAnimation() {
 
   return (
     <>
-      {/* Blue until the first frame is drawn, then the canvas and the white sheet take over.
+      {/* Blue until the first frame is drawn, then the canvas and the page-coloured sheet take over.
           #1f4b82 is the same blueprint blue as PAPER in src/lib/opening/title.js. */}
       <div
         id="opening"
