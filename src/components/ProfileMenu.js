@@ -40,8 +40,8 @@ export default function ProfileMenu({ pathname, session }) {
         aria-expanded={open}
         aria-controls="profile-nav"
         onClick={toggle}
-        className={`flex items-center gap-1.5 py-2 text-sm transition-colors motion-reduce:transition-none ${
-          active || open ? "font-medium text-foreground" : "text-muted hover:text-foreground"
+        className={`drawn flex items-center gap-1.5 py-2 ${
+          active || open ? "drawn-underline" : ""
         }`}
       >
         Profile
@@ -57,7 +57,7 @@ export default function ProfileMenu({ pathname, session }) {
       {open && (
         <ul
           id="profile-nav"
-          className="absolute top-full right-0 z-10 mt-4 min-w-44 rounded-md border border-line bg-background px-4 py-2"
+          className="absolute top-full right-0 z-10 mt-4 min-w-44 rounded-md border border-line bg-raised px-4 py-2"
         >
           <ProfileItems pathname={pathname} session={session} onNavigate={closeAfterChoice} />
         </ul>

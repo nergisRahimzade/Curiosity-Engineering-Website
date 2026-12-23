@@ -22,7 +22,10 @@ export const metadata = {
 const colors = [
   { token: "foreground", use: "Text, headings" },
   { token: "background", use: "Page background" },
-  { token: "accent", use: "Primary buttons, focus rings" },
+  { token: "raised", use: "Cards, menus, dialogs" },
+  { token: "accent", use: "Links, the drawn title, focus rings" },
+  { token: "spark", use: "Main buttons" },
+  { token: "wood", use: "Decoration (never text)" },
   { token: "muted", use: "Secondary text" },
   { token: "line", use: "Borders, dividers" },
   { token: "danger", use: "Errors, overdue (with text)" },

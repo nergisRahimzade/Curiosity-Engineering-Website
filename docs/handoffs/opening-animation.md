@@ -2,7 +2,8 @@
 
 **Branch:** `feature/opening-animation` (from `main` @ `3a90c76`)
 **Plan task:** None. Coby asked for it on 2026-12-23, so it's beyond `docs/plan/tasks.md`.
-**Status:** Done, waiting for review.
+**Status:** Merged (PR 64). The title has since moved from the navbar to a banner on Home: read
+[`title-banner-dark-mode.md`](title-banner-dark-mode.md) for how it works now. The navbar parts below are out of date.
 No API, database, login or permission changes, and no new packages.
 
 ## What changed
