@@ -77,3 +77,4 @@ Both follow the same rules in [`AGENTS.md`](../AGENTS.md).
 
 | 2026-12-22 | `W6D4-FE` | Claude Code | Looked at every page with sample, empty and deliberately awkward data, fixed the layout and logged-in problems it found, added sample stats to officer home, made the tab icon from the club's own logo, tested in headless Chromium against throwaway local PostgreSQL databases, and wrote the handoff |
  main
+| 2026-12-23 | Opening animation | Claude Code | Designed the opening animation with Coby over eight previews, built it into the Home page, ran lint, build and a scripted check in headless Chrome against a throwaway local PostgreSQL database, and wrote the handoff and PR description |
