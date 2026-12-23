@@ -31,8 +31,8 @@ site's first deploy (W6D2). Steps: [`docs/setup/azure-timer.md`](../setup/azure-
 - **Keep the database's time zone on UTC**, which is Azure's default. Prisma's PostgreSQL adapter drops the time zone, so
   on a Pacific database every time is 8 hours off and no reminder is due. Found while testing on a local database.
 - **Don't test with the shared Azure database.** `EMAIL_DRY_RUN=true` still marks people as reminded.
-- **Nergis decided (Dec 21) that people should be marked as reminded after the email is sent**, not before. That is a
-  change to `src/lib/reminders.js` in its own PR. The timer doesn't change.
+- **Nergis decided (Dec 21) that people should be marked as reminded after the email is sent**, not before. That is
+  PR #60 (`src/lib/reminders.js`). The timer doesn't change. Don't switch the timer on before #60 is merged.
 
 ## Frontend impact
 
@@ -55,5 +55,5 @@ None. No page, component, route or API changes.
 
 ## Next up
 
-- Mark people as reminded after the send (Nergis's decision above).
+- **PR #60:** mark people as reminded after the send (Nergis's decision above).
 - **W6D2-BE:** the site's first deploy, then this timer.
