@@ -133,11 +133,15 @@ export function gearLines(c, g, u0, width, seed) {
 }
 export function solidGear(c, g, look, L, seed) {
   const R = g.r * 1.15;
+  // Shaded from dark blue at the bottom to light blue at the top. The shading stays put as the gear turns.
+  const shade = c.createLinearGradient(0, g.y + g.r, 0, g.y - g.r);
+  shade.addColorStop(0, look.gearDark);
+  shade.addColorStop(1, look.gearLight);
   sketch(
     c,
     gearPath(c, g),
     [g.x - R, g.y - R, R * 2, R * 2],
-    look.gear,
+    shade,
     { ...look, hatch: look.gearHatch },
     L,
     seed,

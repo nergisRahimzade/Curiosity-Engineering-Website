@@ -12,21 +12,25 @@ const PAPER = "#1f4b82",
 
 /* Pen and fill colours: white on the blue sheet, blue on the white page. */
 const SHEET = {
+  bg: PAPER,
   line: LINE,
   face: "#ffffff",
   ink: "#12305a",
   loose: "#ffffff",
   hatch: "#5f8fc8",
-  gear: "#8db4e2",
+  gearDark: "#2a5fa3",
+  gearLight: "#d3e5f9",
   gearHatch: "#2c5c98",
 };
 const PAGE = {
+  bg: "#ffffff",
   line: PAPER,
   face: "#1f4b82",
   ink: "#0d2747",
   loose: "#0d2747",
   hatch: "#9dc0ea",
-  gear: "#a9c8ec",
+  gearDark: "#1f4b82",
+  gearLight: "#cfe2f8",
   gearHatch: "#3f74b5",
 };
 
