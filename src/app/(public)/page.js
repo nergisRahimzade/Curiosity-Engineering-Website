@@ -9,6 +9,7 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
+import OpeningAnimation from "@/components/OpeningAnimation";
 import { JoinOrHomeButton } from "@/components/SessionActions";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
@@ -25,6 +26,9 @@ const pitch =
 export default function HomePage({ searchParams }) {
   return (
     <>
+      {/* Covers the page while it plays, once per visit. Nothing below depends on it. */}
+      <OpeningAnimation />
+
       {/* Hero: text only. "See projects" is the main action, Join (or your
           dashboard, once you're logged in) sits next to it. */}
       <Container as="section" className="py-12 sm:py-20">
