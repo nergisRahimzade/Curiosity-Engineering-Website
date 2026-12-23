@@ -34,7 +34,7 @@ export default function MobileMenu() {
         <nav
           id="mobile-nav"
           aria-label="Main"
-          className="absolute inset-x-0 top-full z-10 border-b border-line bg-background px-6 pb-4"
+          className="absolute inset-x-0 top-full z-10 border-b border-line bg-raised px-6 pb-4"
         >
           <NavLinkList
             pathname={pathname}

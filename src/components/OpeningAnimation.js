@@ -128,14 +128,13 @@ export default function OpeningAnimation() {
 
   return (
     <>
-      {/* Blue until the first frame is drawn, then the canvas and the page-coloured sheet take over.
-          #1f4b82 is the same blueprint blue as PAPER in src/lib/opening/title.js. */}
+      {/* Blue until the first frame is drawn, then the canvas and the page-coloured sheet take over. */}
       <div
         id="opening"
         ref={coverRef}
         aria-hidden="true"
         suppressHydrationWarning
-        className="fixed inset-0 z-50 hidden overflow-hidden bg-[#1f4b82] data-playing:block"
+        className="fixed inset-0 z-50 hidden overflow-hidden bg-blueprint data-playing:block"
       >
         <div ref={sheetRef} className="absolute inset-0 bg-background opacity-0" />
         <canvas ref={canvasRef} className="absolute left-0 top-0 origin-top-left" />

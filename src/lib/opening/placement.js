@@ -9,7 +9,7 @@ export const FLIGHT = 0.8;
 // Sent on `window` when the opening is over (or skipped), so the banner's title takes over.
 export const OPENING_OVER = "opening-over";
 
-// The palette as the title needs it. globals.css has to give these three as hex colours (#rrggbb).
+// The palette as the title needs it. globals.css has to give these four as hex colours (#rrggbb).
 export function titleColors() {
   const styles = getComputedStyle(document.documentElement);
   const read = (name) => styles.getPropertyValue(name).trim();
@@ -17,5 +17,6 @@ export function titleColors() {
     background: read("--background"),
     foreground: read("--foreground"),
     accent: read("--accent"),
+    blueprint: read("--blueprint"),
   };
 }

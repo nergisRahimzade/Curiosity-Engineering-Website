@@ -7,23 +7,9 @@ import { clamp, clearRound, grow, hash, measure, scratch, size, sketch, trace, w
 import { LETTER, along, lines } from "./strokes";
 
 const WORDS = ["CURIOSITY", "ENGINEERING", "WEBSITE"];
-const PAPER = "#1f4b82",
-  LINE = "#ffffff";
 
-/* Pen and fill colours: white on the blue sheet, blue on the white page. */
-const SHEET = {
-  bg: PAPER,
-  line: LINE,
-  face: "#ffffff",
-  ink: "#12305a",
-  loose: "#ffffff",
-  hatch: "#5f8fc8",
-  gearDark: "#2a5fa3",
-  gearLight: "#d3e5f9",
-  gearHatch: "#2c5c98",
-};
 /* The finished title takes its colours from the site's palette (globals.css), so it follows dark and light
-   mode. `colors` holds three hex colours: background, foreground and accent. */
+   mode. `colors` holds four hex colours: background, foreground, accent and blueprint. */
 const mix = (a, b, share) =>
   "#" +
   [1, 3, 5]
@@ -47,6 +33,21 @@ function pageLook({ background, foreground, accent }) {
     gearDark: mix(accent, dark, 0.45),
     gearLight: mix(accent, light, 0.7),
     gearHatch: mix(accent, dark, 0.25),
+  };
+}
+
+/* While it's being built, the title is white on the blueprint sheet. */
+function sheetLook({ blueprint }) {
+  return {
+    bg: blueprint,
+    line: "#ffffff",
+    face: "#ffffff",
+    ink: mix(blueprint, "#000000", 0.45),
+    loose: "#ffffff",
+    hatch: mix(blueprint, "#ffffff", 0.35),
+    gearDark: mix(blueprint, "#ffffff", 0.15),
+    gearLight: mix(blueprint, "#ffffff", 0.8),
+    gearHatch: mix(blueprint, "#000000", 0.1),
   };
 }
 
@@ -95,6 +96,7 @@ function lockup(x, y, w) {
 export function createTitle(canvas, { width: W, height: H, letters: place, colors }) {
   const ctx = canvas.getContext("2d");
   const PAGE = pageLook(colors);
+  const SHEET = sheetLook(colors);
   let S; // where every line, letter and gear goes, worked out once by setUp()
   let shown = -1; // the last step drawn
 
@@ -378,7 +380,7 @@ export function createTitle(canvas, { width: W, height: H, letters: place, color
     c.beginPath();
     c.rect(0, 0, W, y);
     c.clip();
-    c.fillStyle = PAPER;
+    c.fillStyle = SHEET.bg;
     c.fillRect(0, 0, W, y);
     title(t, SHEET, true);
     c.restore();

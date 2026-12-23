@@ -1,44 +1,64 @@
 @import "tailwindcss";
 
 /*
-  Site palette: "Blueprint". Not approved yet; Coby is choosing the club's palette (2026-12-23).
+  Site palette: "Night workshop", after Coby's photo of a dark workshop with wood, sparks and blue light
+  (2026-12-23). Not approved yet. To change it, edit the hex colours below and nothing else.
 
-  To try another one, change only the three hex colours at the top of each mode: background, foreground (text)
-  and accent (links, buttons, the drawn title). Keep them as #rrggbb, because the title reads them too. The rest
-  is mixed from those three. After a change, check that text is still 4.5:1 or more against its background.
+    background, raised     the page, and what sits on it (cards, menus, dialogs)
+    foreground, muted      main text, quiet text
+    accent                 blue light: links, the drawn title and gears
+    spark                  copper: small highlights only, such as the main button
+    wood                   borders and decoration. Too low in contrast for text.
+    blueprint              the sheet the opening animation is drawn on
+
+  Keep them as #rrggbb, because the drawn title reads some of them too. After a change, check that text is
+  still 4.5:1 or more against both background and raised.
 
   Dark is the default. <html data-theme="light"> switches to light (src/lib/theme.js).
 */
 :root {
-  --background: #0b1b33;
-  --foreground: #eaf2ff;
-  --accent: #6fb1ff; /* 7.7:1 on the background */
-  --on-accent: #0b1b33; /* text on accent backgrounds */
+  --background: #121212;
+  --raised: #1d1b19;
+  --foreground: #e6e1d8;
+  --muted: #9c958a;
+  --accent: #7fa3c0;
+  --on-accent: #121212; /* text on accent backgrounds */
+  --spark: #cf8a55;
+  --on-spark: #121212; /* text on spark backgrounds */
+  --wood: #6b5140;
+  --blueprint: #2f4f66;
 
   /* W2D1-FE: status colours, only for form errors and Badge. They always
      come with words ("Overdue", the error text), never alone. */
-  --danger: #ffa198; /* errors, overdue, absent */
-  --success: #7edb9a; /* paid, done, present */
+  --danger: #e59a8c; /* errors, overdue, absent */
+  --success: #9dbf97; /* paid, done, present */
   color-scheme: dark; /* scrollbars, date pickers and dropdowns */
 }
 :root[data-theme="light"] {
-  --background: #f7faff;
-  --foreground: #0b1b33;
-  --accent: #1f5fbf; /* 5.8:1 on the background */
+  --background: #f4f1eb;
+  --raised: #e8e2d8;
+  --foreground: #1f1c19;
+  --muted: #635c52;
+  --accent: #3b627f;
   --on-accent: #ffffff;
-  --danger: #b42318;
-  --success: #116329;
+  --spark: #94501f;
+  --on-spark: #ffffff;
+  --wood: #a98b6d;
+  --danger: #a32d1c;
+  --success: #38602f;
   color-scheme: light;
 }
+/* Mixed from the colours above. */
 :root {
-  --muted: color-mix(in srgb, var(--foreground) 72%, var(--background)); /* secondary text */
-  --line: color-mix(in srgb, var(--foreground) 16%, var(--background)); /* hairline borders */
-  --field: color-mix(in srgb, var(--foreground) 52%, var(--background)); /* W5D5-FE: edges of form fields; 3:1 needed to see the box */
+  --line: color-mix(in srgb, var(--wood) 55%, var(--background)); /* hairline borders */
+  --field: color-mix(in srgb, var(--muted) 80%, var(--background)); /* W5D5-FE: edges of form fields; 3:1 needed to see the box */
   --accent-hover: color-mix(in srgb, var(--accent) 75%, var(--foreground));
+  --spark-hover: color-mix(in srgb, var(--spark) 80%, var(--foreground));
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-raised: var(--raised);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -46,6 +66,10 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);
+  --color-spark: var(--spark);
+  --color-spark-hover: var(--spark-hover);
+  --color-on-spark: var(--on-spark);
+  --color-blueprint: var(--blueprint);
   --color-danger: var(--danger);
   --color-success: var(--success);
   --font-sans: var(--font-geist-sans);
