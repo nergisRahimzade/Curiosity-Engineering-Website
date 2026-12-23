@@ -27,6 +27,7 @@
   --on-spark: #121212; /* text on spark backgrounds */
   --wood: #6b5140;
   --blueprint: #2f4f66;
+  --led: #5fa869; /* the green light in ProjectSketches.js, as in Coby's sketch */
 
   /* W2D1-FE: status colours, only for form errors and Badge. They always
      come with words ("Overdue", the error text), never alone. */
@@ -109,6 +110,44 @@ html:has(dialog[open]:modal) {
 .drawn-underline {
   text-decoration: underline 3px;
   text-underline-offset: 5px;
+}
+
+/* The drawings next to "Featured projects" (ProjectSketches.js). They wait, then pop up one after another
+   once the component has seen them on screen and set data-shown. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .sketch-pop {
+    transform-box: fill-box;
+    transform-origin: 50% 85%;
+    animation: sketch-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards paused;
+    animation-delay: calc(var(--turn) * 0.13s);
+  }
+  .sketch-light {
+    animation: sketch-light 0.7s steps(1) 0.9s backwards paused;
+  }
+  .project-sketches[data-shown] :is(.sketch-pop, .sketch-light) {
+    animation-play-state: running;
+  }
+}
+@keyframes sketch-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-14deg) scale(0.3);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+/* The LED flickers before it stays on. */
+@keyframes sketch-light {
+  0%,
+  35%,
+  60% {
+    opacity: 0;
+  }
+  20%,
+  45% {
+    opacity: 1;
+  }
 }
 
 /* The flat title that shows until BannerTitle.js has drawn the real one. */

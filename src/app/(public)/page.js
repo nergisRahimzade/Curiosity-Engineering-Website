@@ -13,6 +13,7 @@ import LoadingState from "@/components/LoadingState";
 import OpeningAnimation from "@/components/OpeningAnimation";
 import { JoinOrHomeButton } from "@/components/SessionActions";
 import { OfficerDenied } from "@/components/officer/ContentPage";
+import ProjectSketches from "@/components/ProjectSketches";
 import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
 import { getPublicProjects } from "@/lib/projects";
 import { getEvents } from "@/lib/events";
@@ -55,7 +56,10 @@ export default function HomePage({ searchParams }) {
       {/* Featured projects. The heading stays outside Suspense, so it doesn't
           jump in later and the section always says what happened. */}
       <Container as="section" className="py-8 sm:py-12">
-        <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
+        <div className="flex items-end gap-4 sm:gap-8">
+          <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
+          <ProjectSketches className="-mt-6 h-24 shrink-0 sm:h-40" />
+        </div>
         <div className="mt-6">
           <Suspense fallback={<ProjectGridSkeleton />}>
             <FeaturedProjects />
