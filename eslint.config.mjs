@@ -22,6 +22,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // W1D2-BE: Prisma generates this code; nobody edits it, so don't lint it.
     "src/generated/**",
+    // W5D3-BE: the reminders timer is its own small Azure app, not part of the site.
+    "azure-functions/**",
   ]),
 ]);
 
