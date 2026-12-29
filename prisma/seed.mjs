@@ -19,6 +19,7 @@
 import "dotenv/config";
 import bcrypt from "bcrypt";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { databaseConnectionOptions } from "../src/lib/database-ssl.js";
 
 // Set in main() once the client has loaded.
 let prisma;
@@ -34,8 +35,9 @@ async function loadPrismaClient() {
     const { PrismaClient } = await import("../src/generated/prisma/client.ts");
     // Same connection setup as src/lib/db.js. This script runs outside Next.js,
     // so it can't use the "@/lib/db" shortcut and makes its own client.
+    // Backend 1: the same encryption settings too (Supabase's certificate).
     return new PrismaClient({
-      adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+      adapter: new PrismaPg(databaseConnectionOptions(process.env.DATABASE_URL)),
     });
   } catch (error) {
     if (error.code === "ERR_UNKNOWN_FILE_EXTENSION") {
