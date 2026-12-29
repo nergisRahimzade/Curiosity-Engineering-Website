@@ -1,5 +1,5 @@
 // Shared Prisma client: the one object server code uses to talk to the
-// Azure PostgreSQL database. Added in W1D2-BE.
+// PostgreSQL database (Supabase since Backend 1). Added in W1D2-BE.
 //
 // Use it only in server code (route handlers, server components, scripts).
 // Never import it into a "use client" component: it needs DATABASE_URL,
@@ -10,17 +10,20 @@
 
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { databaseConnectionOptions } from "@/lib/database-ssl";
 
 // Prisma 7 connects through a "driver adapter". PrismaPg uses the `pg`
-// package and the DATABASE_URL from .env (Azure needs ?sslmode=require).
+// package and the DATABASE_URL from .env: the Supabase transaction pooler,
+// which suits serverless hosting like Vercel. Backend 1: database-ssl.js adds
+// Supabase's certificate so the connection is encrypted and checked.
 function createPrismaClient() {
-  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+  const adapter = new PrismaPg(databaseConnectionOptions(process.env.DATABASE_URL));
   return new PrismaClient({ adapter });
 }
 
 // In development, Next.js reloads files on every save. Without this check,
 // each reload would create a new client with its own database connections,
-// and Azure would soon refuse new ones. globalThis survives reloads, so we
+// and the database would soon refuse new ones. globalThis survives reloads, so we
 // keep one client there and reuse it.
 const globalForPrisma = globalThis;
 
