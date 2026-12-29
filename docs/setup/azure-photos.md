@@ -1,4 +1,6 @@
 <!-- W3D3-BE: Manual Azure development photo setup. -->
+> **Replaced in Backend 2.** The site no longer uses Azure for files. See [`file-storage.md`](file-storage.md).
+
 # Azure photo storage
 
 1. In your development Azure subscription, create or select a StorageV2 account. Keep anonymous blob access disabled. Do not reuse a production account for testing.

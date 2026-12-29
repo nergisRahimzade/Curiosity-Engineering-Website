@@ -2,7 +2,9 @@
 // W4D3-BE: the reading part is shared with receipt uploads (readReceipt), which
 // also accept PDF. Photos behave exactly as before.
 import { z } from "zod";
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+// Backend 2: 4 MB, because Vercel refuses requests over 4.5 MB. The storage
+// bucket has the same limit.
+export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 // Reads one "file" field without ever holding more than the limit in memory.
 // Throws RangeError when too large, Error otherwise.
@@ -46,7 +48,7 @@ export async function readPhoto(request) {
   return { bytes, ...format };
 }
 
-// W4D3-BE: an expense receipt: JPEG, PNG, WebP or PDF, up to 5 MiB (Nergis, Dec 13).
+// W4D3-BE: an expense receipt: JPEG, PNG, WebP or PDF, up to 4 MB.
 export async function readReceipt(request) {
   const { file, bytes } = await readOneFile(request, [...IMAGE_TYPES, "application/pdf"]);
   const format = imageFormat(bytes) ?? pdfFormat(bytes);

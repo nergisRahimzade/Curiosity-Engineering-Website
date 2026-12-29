@@ -34,7 +34,7 @@ export const expenseSelect = {
 export const expenseOrder = [{ date: "desc" }, { id: "desc" }];
 
 // Every expense reply goes through toExpense(), so routes and pages get one shape.
-// The blob link itself never leaves the server: officers open the receipt
+// The file's path itself never leaves the server: officers open the receipt
 // through /api/expenses/[id]/receipt, which checks the role first.
 export function toExpense(row) {
   const date = row.date.toISOString().slice(0, 10);
