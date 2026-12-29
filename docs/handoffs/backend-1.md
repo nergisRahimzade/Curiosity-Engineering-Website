@@ -1,8 +1,8 @@
 # Handoff — Backend 1: Supabase development database
 
-**Branch:** `backend-1-supabase-dev-db` (from `main` @ `f188d1d`)
+**Branch:** `backend-1-supabase-dev-db` (from `main` @ `f188d1d`, then updated to `6785785`)
 **Plan task:** "Set up the Supabase development database" (Vercel and Supabase finish plan, Dec 24, 2026)
-**Status:** In progress (what's left: PR 60 and PR 63, and a teammate logging in on their own computer)
+**Status:** In progress (what's left: a teammate logging in on their own computer). PR 60 is merged and PR 63 is closed, as the plan asks.
 
 ## What's done
 
