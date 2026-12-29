@@ -19,8 +19,8 @@ export default function NavItem({ href, label, pathname, onNavigate }) {
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
         // 44px tall in the phone menu, so it's easy to tap.
-        className={`block py-3 text-sm md:py-2 transition-colors motion-reduce:transition-none ${
-          active ? "font-medium text-foreground" : "text-muted hover:text-foreground"
+        className={`drawn block py-3 md:py-2 ${
+          active ? "drawn-underline" : ""
         }`}
       >
         {label}

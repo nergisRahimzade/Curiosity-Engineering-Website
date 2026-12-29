@@ -8,7 +8,7 @@ import Link from "next/link";
 //   <Button type="submit" disabled={saving}>Save</Button>
 //
 // Variants:
-//   primary   – the one main action on a screen (accent fill)
+//   primary   – the one main action on a screen (copper fill)
 //   secondary – other actions (outlined)
 //   ghost     – low-key actions such as "Cancel" (text only)
 
@@ -18,7 +18,7 @@ const base =
   "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 const variants = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
+  primary: "bg-spark text-on-spark hover:bg-spark-hover",
   secondary:
     "border border-line bg-background text-foreground hover:border-foreground",
   ghost: "text-muted hover:text-foreground",

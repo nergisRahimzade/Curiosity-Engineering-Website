@@ -5,12 +5,15 @@ import { Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import Badge from "@/components/Badge";
+import BannerTitle from "@/components/BannerTitle";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
+import OpeningAnimation from "@/components/OpeningAnimation";
 import { JoinOrHomeButton } from "@/components/SessionActions";
 import { OfficerDenied } from "@/components/officer/ContentPage";
+import ProjectSketches from "@/components/ProjectSketches";
 import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
 import { getPublicProjects } from "@/lib/projects";
 import { getEvents } from "@/lib/events";
@@ -25,16 +28,24 @@ const pitch =
 export default function HomePage({ searchParams }) {
   return (
     <>
-      {/* Hero: text only. "See projects" is the main action, Join (or your
-          dashboard, once you're logged in) sits next to it. */}
-      <Container as="section" className="py-12 sm:py-20">
-        <h1 className="text-4xl font-semibold tracking-tight">{site.name}</h1>
-        <p className="mt-4 max-w-xl text-muted">{pitch}</p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/projects">See projects</Button>
-          <JoinOrHomeButton />
-        </div>
-      </Container>
+      {/* Covers the page while it plays, once per visit. Nothing below depends on it. */}
+      <OpeningAnimation />
+
+      {/* The banner, laid out like apple.com/store (Coby's reference): the title on the left, the
+          pitch and the main actions on the right. "See projects" is the main action, Join
+          (or your dashboard, once you're logged in) sits next to it. */}
+      <section>
+        <Container className="flex flex-col gap-8 py-10 sm:py-14 md:flex-row md:items-center md:justify-between">
+          <BannerTitle />
+          <div className="max-w-md md:text-right">
+            <p className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{pitch}</p>
+            <div className="mt-6 flex flex-wrap gap-3 md:justify-end">
+              <Button href="/projects">See projects</Button>
+              <JoinOrHomeButton />
+            </div>
+          </div>
+        </Container>
+      </section>
 
       {/* Only for members sent here from an officer page. No fallback: everyone
           else would see a loading box flash for nothing. */}
@@ -45,7 +56,10 @@ export default function HomePage({ searchParams }) {
       {/* Featured projects. The heading stays outside Suspense, so it doesn't
           jump in later and the section always says what happened. */}
       <Container as="section" className="py-8 sm:py-12">
-        <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
+        <div className="flex items-end gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
+          <ProjectSketches className="-mt-4 h-16 shrink-0 sm:h-20" />
+        </div>
         <div className="mt-6">
           <Suspense fallback={<ProjectGridSkeleton />}>
             <FeaturedProjects />
