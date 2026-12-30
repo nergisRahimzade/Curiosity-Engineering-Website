@@ -19,6 +19,9 @@ This guide is for club officers. You don't need to know any code. The pictures u
 
 Everything below starts from this page. When you're done on a shared computer, choose **Profile**, then **Log out**.
 
+**At a glance**, at the top, shows the number of accounts, events that haven't ended, tasks not marked Done, and what's
+left of this term's budget. They're counted again each time you open the page.
+
 ## Add an event
 
 1. Choose **Manage events**.
@@ -121,7 +124,6 @@ These parts are still being worked on. Checked on December 22, 2026. For any of 
 | Publishing or archiving a project | Officers can't do it on the site. New projects stay private. |
 | Adding a member to a project | Officers can't do it on the site, so tasks and leads only work for people already on a project. |
 | Reminder emails | Look at the top of the Notifications page. If it says "Sending isn't connected yet", nobody gets an email. **If that message is gone, Send reminder emails real people.** |
-| Numbers on officer home | They're made up, and marked "Sample numbers". |
 | Forgotten passwords | There's no way to reset one yet. |
 | Deleting a project, activity or event | There's no button for it. You can still edit them. |
 
