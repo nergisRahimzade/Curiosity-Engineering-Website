@@ -2,7 +2,7 @@
 
 **Branch:** `frontend-6-publish-archive` (from `main` @ `a40a54c`)
 **Plan task:** "Add publish and archive buttons, then test the preview link (after Backend 3 and 5)" (Vercel and Supabase finish plan, Dec 24, 2026)
-**Status:** In progress (what's left: the preview link test, the second half of the task)
+**Status:** Done
 
 ## What's done
 
@@ -46,9 +46,17 @@ Nothing new: no packages, env variables, migrations or API changes.
   - Failed saves (no answer, 401, 403, 404, 500, wrong reply): each says what happened. A triple click sends once.
     Esc while saving closes the dialog, and a late failure shows on the page.
   - 32 page and role pairs at 375px and 1280px: no error screens, console errors or sideways scrolling.
-- **Not checked yet:** the preview link, real phones, and photos and receipts on real storage.
+- On the branch's Vercel preview (Supabase dev database), at 375px and 1280px:
+  - 8 public pages logged out and 16 dashboard, project and officer pages as the officer: no error screens, no
+    broken photos, no sideways scrolling.
+  - A test project: create, upload a photo (839 KB shrunk to 150 KB), publish, unpublish, archive, bring back.
+    A visitor got the project and photo only while it was published.
+  - A test expense with a PDF receipt: the same file came back, and a visitor got 401.
+  - **No bugs found.** The Esc fix (`ba7a7dc`) was only tested locally, because the preview ran `32def7c`.
+- **Left in the dev database:** "FE6 preview test (please ignore)", one project and one $0.01 expense, both archived.
+- **Not checked:** member and lead logins on the preview, sending a reminder, real phones, Safari and
+  Firefox (Frontend 8), and axe (Frontend 7).
 
 ## Next up
 
-The preview link test: every page at phone and desktop widths, including photos and receipts, with bugs
-listed by page, steps and screenshot. Then Frontend 7 fixes them.
+Frontend 7: fix preview bugs. This test found none, so what's left is the keyboard and axe recheck of the changed pages.
