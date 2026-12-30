@@ -265,11 +265,11 @@ export default function StyleguidePage() {
 
         <Section title="Container widths">
           <div className="space-y-3">
-            <div className="rounded-md bg-line py-3 text-center text-xs text-muted">
+            <div className="rounded-md bg-raised py-3 text-center text-xs text-muted">
               default · max-w-5xl (1024px)
             </div>
             <Container size="narrow" className="px-0!">
-              <div className="rounded-md bg-line py-3 text-center text-xs text-muted">
+              <div className="rounded-md bg-raised py-3 text-center text-xs text-muted">
                 narrow · max-w-2xl (672px)
               </div>
             </Container>

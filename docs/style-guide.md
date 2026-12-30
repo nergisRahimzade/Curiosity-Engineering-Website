@@ -28,7 +28,7 @@ Use the token, never a hex code in a component, so dark (the default) and light 
 | `foreground` | `#e6e1d8` | `#1f1c19` | Main text, card titles, borders on hover |
 | `muted` | `#9c958a` | `#635c52` | Small details, line drawings |
 | `spark` | `#cf8a55` | `#94501f` | The one main button, touches in drawings |
-| `line` | from `wood` | from `wood` | Card borders |
+| `line` | from `wood` | from `wood` | Card borders. Not behind text: `muted` text on it is too hard to read |
 
 Cream can't be read on the light background, so light mode uses copper. Keep text at 4.5:1 contrast or more.
 

@@ -189,6 +189,11 @@ body:has(.home-banner) > header {
     url("../components/home/map-lines.svg") center / cover no-repeat;
   mask-composite: intersect;
 }
+/* Frontend 7: fainter in light mode, where the lines made the sentence on top of them too hard to read (4.3:1;
+   text needs 4.5:1). */
+:root[data-theme="light"] .map-lines {
+  opacity: 0.12;
+}
 
 .dashed-line {
   background: var(--accent);
@@ -225,6 +230,11 @@ body:has(.home-banner) > header {
   .officer-photo:focus-visible ~ .officer-bio {
     opacity: 1;
     visibility: visible;
+  }
+  /* After Esc (OfficerItem.js). */
+  .officer[data-bio-hidden] .officer-bio {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 .officer:hover .officer-photo,

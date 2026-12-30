@@ -1,13 +1,14 @@
 // The officers on Home: a round photo, the name and the position. On a computer, pointing at a photo or reaching it
 // with the keyboard shows a short bio (the `officer-bio` rules in globals.css). Phones can't point, so there it's
-// always visible. The list itself is still made up: see src/lib/officers.js.
+// always visible. Esc hides it again (OfficerItem.js). The list itself is still made up: see src/lib/officers.js.
+import OfficerItem from "@/components/home/OfficerItem";
 import { officers } from "@/lib/officers";
 
 export default function OfficerList() {
   return (
     <ul className="grid gap-10 sm:grid-cols-3 sm:gap-6">
       {officers.map(({ id, name, position, photo, bio }) => (
-        <li key={id} className="officer relative text-center">
+        <OfficerItem key={id} className="relative text-center">
           {/* A button, so the keyboard can reach it. The bio is its description, so a screen reader reads it out. */}
           <button
             type="button"
@@ -30,7 +31,7 @@ export default function OfficerList() {
           <p id={`officer-${id}-bio`} className="officer-bio mx-auto mt-3 max-w-68 text-sm text-muted">
             {bio}
           </p>
-        </li>
+        </OfficerItem>
       ))}
     </ul>
   );
