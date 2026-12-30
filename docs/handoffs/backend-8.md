@@ -2,7 +2,7 @@
 
 **Branch:** `backend-8-backups` (from `main` @ `b8977cf`)
 **Plan task:** "First officer and backups" (Vercel and Supabase finish plan, Dec 24, 2026)
-**Status:** In progress. The guide and scripts are ready and tested locally. Everything on production waits for Backend 7.
+**Status:** The first officer exists and the first backup was restored and matched (Dec 30, 2026). Left: who backs up every week, and which private drive.
 
 ## What's done
 
@@ -10,12 +10,10 @@
 - `scripts/backup-files.mjs`: downloads every file in the `club-files` bucket. It only reads. It refuses to save inside this public repo or into a folder that isn't empty, and says so if any file fails.
 - `scripts/count-rows.sql`: counts the rows in every table, to compare the live database with the restored copy.
 
-## What's left (after Backend 7)
+## What's left
 
-1. Create the first officer on production.
-2. Make the first real backup, restore it locally and compare the row counts.
-3. Choose who backs up every week, and write their name in `backups.md`.
-4. Choose the private club drive.
+1. Choose who backs up every week, and write their name in `backups.md`.
+2. Choose the private club drive.
 
 ## Setup
 
@@ -39,7 +37,8 @@ No new packages, migrations or variables. The guide uses two temporary files, `.
 - Database, on a local PostgreSQL 16: backed up, restored into an empty database, and the row counts of all 14 tables matched.
 - First officer, on an empty local database, with sample data turned **on** in `.env`: created 1 officer and no sample data.
 - File download, against a small fake of Supabase's storage: 232 files in nested folders all saved. A wrong key, a failing file, a used folder and a folder inside the repo each stop with a clear message.
-- **Not checked:** the commands against Supabase itself, PostgreSQL 17, the Windows commands, and the real bucket.
+- First real backup of `ce-club-prod`, on Windows with PostgreSQL 17 (Dec 30, 2026): restored locally, all 15 tables matched, and all 4 files were saved. It ran the guide's steps from a small PowerShell script that isn't in the repo.
+- **Not checked:** typing the guide's commands one by one on Windows.
 
 ## Next up
 
