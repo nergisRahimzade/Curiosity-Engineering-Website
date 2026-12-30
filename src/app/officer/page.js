@@ -48,7 +48,7 @@ async function OfficerHome() {
         ["rsvp", "RSVP forms", "Ask members who is coming to an event, and read their answers.", "Manage RSVP forms"],
         // W5D1-FE: member list, club roles and project leads.
         ["members", "Members", "See who has an account, change club roles and set project leads."],
-        // W5D2-FE: upcoming reminders and manual send (sending is mocked until the email helper exists).
+        // W5D2-FE: upcoming reminders and manual send (real sends since PR 61, through src/lib/email.js).
         ["notifications", "Notifications", "See which event reminders are coming up, and send one yourself."],
       ].map(([path, title, description, action]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-5 sm:py-7">
         <div className="max-w-prose"><h2 className="text-xl font-semibold tracking-tight">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
