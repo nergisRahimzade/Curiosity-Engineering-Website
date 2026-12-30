@@ -1,7 +1,6 @@
 // W5D2-FE: The interactive part of /officer/notifications: upcoming events with
-// their two automatic reminders, and a button to send one by hand.
-//
-// sendReminder() comes from sample-notifications.js for now, so nothing is really sent.
+// their two automatic reminders, and a button to send one by hand
+// (POST /api/events/[id]/reminders).
 "use client";
 
 import { useState } from "react";
@@ -10,7 +9,7 @@ import Button from "@/components/Button";
 import Modal from "@/components/Modal";
 import useOnLeave from "@/components/officer/useOnLeave";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
-import { sendReminder } from "@/lib/sample-notifications";
+import { sendJson } from "@/lib/send-json";
 
 const people = (count) => `${count} ${count === 1 ? "person" : "people"}`;
 
@@ -29,17 +28,30 @@ function reminderTime(reminder, event) {
   return day === formatEventDate(event.startsAt) ? time : `${time} on ${day}`;
 }
 
-// What a refused send means for the officer.
-function problemText(status) {
+// What a refused or failed send means for the officer. `sent` only comes with our own 502.
+function problemText(status, sent) {
   if (status === 401) return "You're logged out. Log in again, then try again.";
   if (status === 403) return "You no longer have officer access, so nothing was sent.";
   if (status === 404) return "This event no longer exists. Reload the page.";
   if (status === 409) return "This event has already started, so nothing was sent.";
+  if (status === 502 && Number.isInteger(sent)) {
+    if (sent === 0) return "Sending failed, and no emails were confirmed as sent. Send it again in a few minutes.";
+    return `Sending failed after ${people(sent)} got the reminder. Send it again in a few minutes to reach the rest.`;
+  }
   // Some emails may have gone out before the failure, so don't promise that none did.
-  return "Something went wrong while sending. Reload the page before trying again.";
+  return "Something went wrong, and some emails may have gone out. Send it again in a few minutes to reach the rest.";
 }
 
-export default function NotificationsManager({ events, memberCount }) {
+// { error, text } for the server's reply. The server skips people who already
+// got a manual reminder for this start time, so `sent` can be 0.
+function resultMessage({ status, data }) {
+  const sent = data?.sent;
+  if (status !== 200 || !Number.isInteger(sent)) return { error: true, text: problemText(status, sent) };
+  if (sent === 0) return { error: false, text: "Everyone already has this reminder, so nobody new was emailed." };
+  return { error: false, text: `Reminder sent to ${people(sent)}.` };
+}
+
+export default function NotificationsManager({ events }) {
   const [pending, setPending] = useState(null); // the event waiting for a yes in the dialog
   const [sendingId, setSendingId] = useState(null);
   const [message, setMessage] = useState(null); // { id, error, text }
@@ -49,17 +61,10 @@ export default function NotificationsManager({ events, memberCount }) {
     if (sendingId !== null) return; // one send at a time
     const event = pending;
     setSendingId(event.id);
-    let status = 0; // 0 = the server couldn't be reached
-    try {
-      status = (await sendReminder({ eventId: event.id, startsAt: event.startsAt })).status;
-    } catch {
-      // Keep 0: problemText() has a message for it.
-    }
+    const reply = await sendJson(`/api/events/${event.id}/reminders`, "POST");
     setSendingId(null);
     setPending(null);
-    setMessage(status === 200
-      ? { id: event.id, error: false, text: "Practice run finished. No email was sent." }
-      : { id: event.id, error: true, text: problemText(status) });
+    setMessage({ id: event.id, ...resultMessage(reply) });
   }
 
   return (
@@ -82,7 +87,7 @@ export default function NotificationsManager({ events, memberCount }) {
                     {event.location ? ` · ${event.location}` : ""}
                   </p>
                 </div>
-                <Button
+                {event.recipientCount > 0 && <Button
                   variant="secondary"
                   // Many buttons share the same words, so the name says which event.
                   aria-label={`Send reminder for ${event.title}`}
@@ -94,16 +99,20 @@ export default function NotificationsManager({ events, memberCount }) {
                   onClick={() => { if (sendingId === null) { setMessage(null); setPending(event); } }}
                 >
                   Send reminder
-                </Button>
+                </Button>}
               </div>
-              <ul className="mt-4 space-y-2 text-sm">
+              {event.recipientCount === 0 ? (
+                <p className="mt-4 text-sm text-muted">
+                  Nobody gets reminders for this event. A project meeting only reminds the people on its project, and this one has {event.projectId ? "nobody on its project yet" : "no project"}.
+                </p>
+              ) : <ul className="mt-4 space-y-2 text-sm">
                 {event.reminders.map((reminder) => (
                   <li key={reminder.kind} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span>{reminder.minutes} minutes before, at {reminderTime(reminder, event)}</span>
                     <Badge tone={STATES[reminder.state].tone}>{STATES[reminder.state].text(reminder)}</Badge>
                   </li>
                 ))}
-              </ul>
+              </ul>}
               {/* role="status" announces the result without moving focus. */}
               <p role="status" className={`text-sm ${sendingId === event.id ? "text-muted" : message?.error ? "text-danger" : "text-success"}`}>
                 {sendingId === event.id
@@ -135,9 +144,9 @@ export default function NotificationsManager({ events, memberCount }) {
         {pending && (
           <>
             <p className="break-words">
-              This would email {people(memberCount)} with a club account about <strong className="font-semibold">{pending.title}</strong>, which starts {formatEventDate(pending.startsAt)} at {formatEventTime(pending.startsAt)}.
+              This emails {people(pending.recipientCount)} about <strong className="font-semibold">{pending.title}</strong>, which starts {formatEventDate(pending.startsAt)} at {formatEventTime(pending.startsAt)}.
             </p>
-            <p className="mt-3 text-muted">Sending isn&apos;t connected yet, so this is a practice run.</p>
+            <p className="mt-3 text-muted">Anyone already sent this reminder by hand is skipped.</p>
           </>
         )}
       </Modal>
