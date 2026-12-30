@@ -1,4 +1,4 @@
-// W3D1-BE: Shared request-time public project reads from Azure PostgreSQL.
+// W3D1-BE: Shared request-time public project reads from PostgreSQL.
 import { cache } from "react";
 import { isSiteImagePath } from "@/lib/project-images";
 import { connection } from "next/server";
@@ -53,8 +53,10 @@ export function toProject(row) {
     status: row.status ?? "",
     statusLabel: formatStatus(row.status),
     // W3D3-BE: Stored file paths are served through visibility-checked routes.
+    // Backend 9: an uploaded photo is saved as "projects/3/<random>.jpg" since
+    // Backend 2 (it was an https:// Azure link before), so look for that.
     // Existing site-relative photos continue to work.
-    imageUrl: row.imageUrl?.startsWith("https://") ? `/api/projects/${row.id}/image` : isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
+    imageUrl: row.imageUrl?.startsWith(`projects/${row.id}/`) ? `/api/projects/${row.id}/image` : isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
     startDate,
     endDate,
     dateLabel: formatDateRange(startDate, endDate),
