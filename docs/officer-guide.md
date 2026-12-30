@@ -60,7 +60,10 @@ This works for general meetings and project meetings. Add the meeting as an even
 
 1. Choose **Manage activities**.
 2. Fill in **Title**, **Description** and **Date**, then choose **Create activity**. It's public straight away.
-3. Now you can add a photo. Use a JPEG, PNG or WebP file, up to 4 MB.
+3. Now you can add a photo. Use a JPEG, PNG or WebP file. Large photos are made smaller before
+   they upload, so a photo straight from your phone is fine (the limit is 4 MB).
+   If the site says it can't open an iPhone photo, it's saved as HEIC: set the iPhone to
+   **Settings → Camera → Formats → Most Compatible**, or save the photo as a JPEG first.
 
 ## Add or edit a project
 
@@ -86,7 +89,8 @@ Officers can't publish a project on the site yet: see [Not ready yet](#not-ready
 1. Choose **Manage expenses**.
 2. Fill in the date, amount, category and description. Choose a project, or leave it as **Whole club**.
 3. Choose **Log expense**.
-4. Now you can upload the receipt. Use a photo or a PDF, up to 4 MB.
+4. Now you can upload the receipt. Use a photo (made smaller before it uploads) or a PDF of up
+   to 4 MB. PDFs can't be made smaller.
 
 - The date decides the term: January to May is spring, June and July are summer, August to December is fall.
 - To set the budget, open **Set or change term budget**, type the amount and choose **Save budget**.
