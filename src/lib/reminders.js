@@ -34,12 +34,6 @@ export function recipientFilter(event) {
   return { rsvpResponses: { some: { form: { eventId: event.id } } } };
 }
 
-// How many people this event's reminders go to (for the officer page's counts).
-export async function countRecipients(event) {
-  const where = recipientFilter(event);
-  return where ? prisma.user.count({ where }) : 0;
-}
-
 // The calendar day (YYYY-MM-DD) a moment falls on in Pacific time.
 function pacificDay(moment) {
   return Temporal.Instant.fromEpochMilliseconds(new Date(moment).getTime())

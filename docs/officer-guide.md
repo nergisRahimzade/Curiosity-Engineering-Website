@@ -6,7 +6,7 @@
 This guide is for club officers. You don't need to know any code. The pictures use made-up sample data.
 
 **Jump to:** [Open the officer pages](#open-the-officer-pages) · [Events](#add-an-event) · [RSVP forms](#make-an-rsvp-form) ·
-[Meetings](#mark-attendance-and-write-notes) · [Activities](#share-a-past-activity) · [Projects](#add-or-edit-a-project) ·
+[Reminders](#event-reminders) · [Meetings](#mark-attendance-and-write-notes) · [Activities](#share-a-past-activity) · [Projects](#add-or-edit-a-project) ·
 [Tasks](#assign-a-task) · [Expenses](#log-an-expense) · [Members](#make-someone-an-officer) ·
 [Not ready yet](#not-ready-yet) · [Common problems](#common-problems)
 
@@ -48,6 +48,25 @@ Add the event first. Each event can have one form.
 - Members find open forms on their dashboard. You see the answers when you open the form.
 - **Check the questions before you share the form.** Once someone answers, you can't change the questions or delete the form.
   You can still change its title and closing time.
+- **An RSVP form is also how reminder emails work.** See [Event reminders](#event-reminders).
+
+## Event reminders
+
+Each event gets one reminder email, on the morning of the day before it starts (between 8 and 9 AM Pacific time in winter,
+9 and 10 AM in summer). An event added later still gets one that morning if it hasn't started yet.
+
+- **Project meetings** go to everyone on the meeting's project.
+- **Every other event** goes to the people who answered its RSVP form, whatever they answered.
+  **No RSVP form means nobody is emailed.**
+
+Choose **Notifications** to see each upcoming event, when its reminder goes out and how many people get it.
+If nobody would be emailed, the page says why and links to the fix, such as **Add an RSVP form**.
+
+To email everyone on the list now, choose **Send reminder**, then **Send reminder** again in the box that opens.
+People who already got a reminder by hand for this event are skipped, so pressing it twice doesn't email them twice.
+
+- **"Won't be sent"** means the event was added after the last morning run before it starts. Use **Send reminder**.
+- A note at the top of the page may say it's a test copy of the site or that emails aren't really sent. Then nobody gets an email.
 
 ## Mark attendance and write notes
 
@@ -83,7 +102,7 @@ Officers can't publish a project on the site yet: see [Not ready yet](#not-ready
 2. Fill in the **Title**. You can also add a description, a due date and who it's **Assigned to**.
 3. Choose **Create task**.
 
-- You can only assign people who are already on the project.
+- You can only assign people who are already on the project. [Add someone to a project](#add-someone-to-a-project) first if needed.
 - They can change the status of their own tasks (To do, In progress, Done).
 - **Delete task** removes it for everyone and can't be undone. If the work is finished, set it to **Done** instead.
 
@@ -115,6 +134,17 @@ They need to register on the website first.
 - The club always needs at least one officer. **Before you leave the club, make the next person an officer.**
 - **Project leads**, further down the page, lets you choose who leads a project. A lead can edit that project only.
 
+## Add someone to a project
+
+They need to register on the website first. Only people on a project can be given its tasks.
+
+1. Choose **Manage members**, then go to **Add someone to a project**.
+2. Choose the **Project**, the **Person** and their **Project role** (**Member** or **Lead**), then choose **Add to project**.
+3. They now appear under **Project leads** for that project. Choose **Assign them a task** to give them work.
+
+- The **Person** list only shows people who aren't on that project yet.
+- To make a member a lead later, change their role under **Project leads**.
+
 ## Not ready yet
 
 These parts are still being worked on. Checked on December 22, 2026. For any of these, ask the website team.
@@ -134,5 +164,6 @@ These parts are still being worked on. Checked on December 22, 2026. For any of 
 | "Officer access required" | You're logged in as a member. If you were just made an officer, log out and back in. |
 | "You're logged out" when saving | Log in again, then save again. |
 | "Promote someone else first" | You're removing the last officer. Make someone else an officer, then try again. |
-| "Only people on this project can be assigned" | The person isn't on that project yet. See [Not ready yet](#not-ready-yet). |
+| "Only people on this project can be assigned" | The person isn't on that project yet. [Add them to it](#add-someone-to-a-project) first. |
+| "… is already on …" | Someone added them already. The page now shows them under **Project leads**. |
 | Something else | Take a screenshot, note what you clicked, and send both to the website team. |
