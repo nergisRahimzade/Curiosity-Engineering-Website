@@ -1,6 +1,4 @@
-// Where the words sit inside the banner's title box, as shares of the box's width. The space around them is for
-// the gears. Shared by BannerTitle.js, which draws there, and OpeningAnimation.js, which lands there.
-export const BOX = { height: 0.9, x: 0.049, y: 0.105, w: 0.886 };
+// Shared by the banner's title (BannerTitle.js) and the opening animation that lands on it (OpeningAnimation.js).
 
 // The opening starts to move at HOLD seconds after the title is finished, and FLIGHT seconds later it lands.
 export const HOLD = 0.12;

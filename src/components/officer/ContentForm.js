@@ -6,6 +6,7 @@ import ImageUpload from "@/components/ImageUpload";
 import { FormProblem, SaveBar } from "@/components/projects/SaveForm";
 import { CONTENT_LABELS, isRepeatedPacificTime } from "@/lib/officer-forms";
 import { EVENT_TYPE_LABELS } from "@/lib/event-types";
+import ProjectVisibility from "./ProjectVisibility";
 import useOfficerForm from "./useOfficerForm";
 
 export default function ContentForm({ kind, record, projects }) {
@@ -16,12 +17,9 @@ export default function ContentForm({ kind, record, projects }) {
   return (
     <section aria-labelledby="editor-heading" className="min-w-0">
       <h2 id="editor-heading" className="text-xl font-semibold tracking-tight">{heading}</h2>
-      {kind === "projects" && (
-        <p className="mt-3 text-sm text-muted">
-          {record ? (record.isPublic ? "This project is published." : "This project is private.") : "New projects start private."}{" "}
-          Publishing and archiving can&apos;t be changed on the site yet.
-        </p>
-      )}
+      {kind === "projects" && (record
+        ? <ProjectVisibility project={{ id: record.id, title: record.title, isPublic: record.isPublic }} />
+        : <p className="mt-3 text-sm text-muted">New projects start private. You can publish it once it&apos;s created.</p>)}
       {kind === "activities" && <p className="mt-3 text-sm text-muted">Saved activities appear on the public activities page.</p>}
       {kind === "events" && <p className="mt-3 text-sm text-muted">All times are Pacific (America/Los_Angeles), regardless of your device&apos;s time zone. Saved events appear on the public calendar.</p>}
       {/* POST prevents a pre-hydration submission from putting field text in a URL. */}

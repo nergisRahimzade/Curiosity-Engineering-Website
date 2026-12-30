@@ -1,10 +1,12 @@
-// W5D1-BE: The reminders job (architecture, "Notifications"). The Azure
-// Functions timer (W5D3-BE) calls this every minute with the secret header:
+// W5D1-BE: The reminders job (architecture, "Notifications").
+// Backend 4: Vercel Cron calls it once a day (vercel.json, 16:00 UTC = the
+// 8 AM hour Pacific in winter, 9 AM in summer). Vercel sends a GET with the
+// secret header when CRON_SECRET is set in its settings; POST stays for curl:
 //
-//   POST /api/cron/reminders
+//   GET or POST /api/cron/reminders
 //   Authorization: Bearer <CRON_SECRET>
 //
-// It sends every 30- and 5-minute reminder that is due and not yet logged.
+// It sends every day-before reminder that is due and not yet logged.
 // No user cookie: the secret is the only way in.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { findDueReminders, sendReminder } from "@/lib/reminders";
@@ -19,10 +21,10 @@ function secretMatches(given, expected) {
 }
 
 // → 200 { sent, reminders: [{ eventId, kind, sent }], failed }
-export async function POST(request) {
+async function runReminders(request) {
   const expected = process.env.CRON_SECRET;
   if (!expected) {
-    console.error("POST /api/cron/reminders: CRON_SECRET is missing");
+    console.error("/api/cron/reminders: CRON_SECRET is missing");
     return json({ error: "Reminders aren't set up." }, 500);
   }
   const given = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
@@ -32,12 +34,13 @@ export async function POST(request) {
   try {
     due = await findDueReminders();
   } catch (error) {
-    console.error("POST /api/cron/reminders failed:", error?.code ?? error?.name);
+    console.error("/api/cron/reminders failed:", error?.code ?? error?.name);
     return json({ error: "Unable to send reminders. Please try again later." }, 500);
   }
 
   // One event's failure mustn't stop the others. Only people who were emailed
-  // are logged, so the next minute's run tries the rest again.
+  // are logged, so the next morning's run tries the rest again (if the event
+  // hasn't started by then). An officer can also press Send reminder.
   const reminders = [];
   let failed = 0;
   for (const { event, kind } of due) {
@@ -55,3 +58,7 @@ export async function POST(request) {
   const sent = reminders.reduce((total, r) => total + r.sent, 0);
   return json({ sent, reminders, failed });
 }
+
+// Both methods run the same code, with the same secret check.
+export const GET = runReminders;
+export const POST = runReminders;

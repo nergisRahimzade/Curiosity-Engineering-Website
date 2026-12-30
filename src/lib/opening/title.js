@@ -1,5 +1,5 @@
 // The opening animation: "Curiosity Engineering Website" built from the bottom up out of blueprint lines.
-// Not a plan task; Coby asked for it on 2026-12-23. Call createTitle() once, then the draw(seconds) it returns every frame.
+// Not a plan task; Coby asked for it on 2026-12-23. Call createTitle() once, then draw(seconds) every frame, and land() at the end.
 // The letter shapes are outlines of Big Shoulders Display Black (SIL Open Font License), so no font has to load.
 import LINES from "./glyphs.json";
 import { gearLines, gears, solidGear, turn } from "./gears";
@@ -22,7 +22,7 @@ const mix = (a, b, share) =>
     .join("");
 const brightness = (hex) =>
   [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0);
-function pageLook({ background, foreground, accent }) {
+export function pageLook({ background, foreground, accent }) {
   const [dark, light] = [background, foreground].sort((a, b) => brightness(a) - brightness(b));
   return {
     line: accent,
@@ -73,7 +73,7 @@ const PEN = 8; // the pen lines are redrawn 8 times a second, like Present
 
 /* ---------- the title ----------
    Three lines set to one width, stacked like the floors of a building. */
-const GAP = 0.062;
+export const GAP = 0.062;
 export const ASPECT = LINES.reduce((s, l) => s + 1 / l.w, 0) + GAP * 2; // height / width
 function lockup(x, y, w) {
   let top = y;
@@ -91,7 +91,7 @@ function lockup(x, y, w) {
   return { x, y, w, h: w * ASPECT, rows };
 }
 
-/* Gets a title ready on one canvas and returns draw(seconds). `width` and `height` are the canvas's size on
+/* Gets a title ready on one canvas and returns { draw, land }. `width` and `height` are the canvas's size on
    the page, `letters` says where the words go ({ x, y, w }), and `colors` is explained at pageLook(). */
 export function createTitle(canvas, { width: W, height: H, letters: place, colors }) {
   const ctx = canvas.getContext("2d");
@@ -264,7 +264,7 @@ export function createTitle(canvas, { width: W, height: H, letters: place, color
 
   /* A finished line of letters only changes when the pen redraws it, so keep the drawing until then. */
   const kept = new Map();
-  function letters(look, i, r, L, seed, amp) {
+  function keep(look, i, r, L, seed, amp) {
     const m = 14,
       x = Math.floor(L.x - m),
       y = Math.floor(r.top - m),
@@ -289,12 +289,16 @@ export function createTitle(canvas, { width: W, height: H, letters: place, color
         amp,
       );
     }
+    return { image: k.c.canvas, x, y, w, h };
+  }
+  function letters(look, i, r, L, seed, amp) {
+    const k = keep(look, i, r, L, seed, amp);
     if (!look.bg) {
       // the kept drawing can't cut into the gears behind it, so that happens here
       trace(ctx, r.glyphs, amp, seed);
       clearRound(ctx, look, L);
     }
-    ctx.drawImage(k.c.canvas, x, y, w, h);
+    ctx.drawImage(k.image, k.x, k.y, k.w, k.h);
   }
   function title(t, look, linked) {
     const c = ctx,
@@ -394,6 +398,35 @@ export function createTitle(canvas, { width: W, height: H, letters: place, color
     }
   }
 
+  /* The finished words fly to the banner, each to its own place there: places[i] is { x, top, w } on this
+     canvas. `progress` runs from 0 to 1. The gears stay behind and shrink away in the first half. */
+  function land(t, places, progress) {
+    const { L, rows, trains } = S,
+      seed = Math.floor(t * PEN),
+      left = clamp(1 - progress * 2);
+    ctx.clearRect(0, 0, W, H);
+    if (left > 0)
+      trains.forEach((train, k) => {
+        turn(train, t, k ? -1 : 1);
+        train.forEach((g) => {
+          ctx.save();
+          ctx.translate(g.x, g.y);
+          ctx.scale(left, left);
+          ctx.translate(-g.x, -g.y);
+          solidGear(ctx, g, PAGE, L, seed);
+          ctx.restore();
+        });
+      });
+    rows.forEach(({ i, r }) => {
+      const k = keep(PAGE, i, r, L, seed, wob(L)),
+        to = places[i],
+        scale = 1 + (to.w / L.w - 1) * progress,
+        x = L.x + (to.x - L.x) * progress,
+        y = r.top + (to.top - r.top) * progress;
+      ctx.drawImage(k.image, x + (k.x - L.x) * scale, y + (k.y - r.top) * scale, k.w * scale, k.h * scale);
+    });
+  }
+
   setUp();
-  return draw;
+  return { draw, land };
 }

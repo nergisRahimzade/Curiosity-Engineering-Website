@@ -1,21 +1,22 @@
 // W5D1-BE: Event reminders: who gets them, the email itself, and sending each
-// one once. SERVER ONLY. Used by POST /api/cron/reminders (automatic) and
-// POST /api/events/[id]/reminders (an officer's manual send).
+// one once. SERVER ONLY. Used by /api/cron/reminders (automatic, once a day)
+// and POST /api/events/[id]/reminders (an officer's manual send).
+// Backend 4: one day-before reminder replaces the 30- and 5-minute ones.
 //
-// Rules (Nergis, Dec 21, 2026):
-//   - Project meetings → that project's people. Every other event → everyone
-//     with an account (architecture: "notifications to everyone about a
-//     meeting, conference or project").
+// Rules (Nergis, Dec 21 and Dec 24, 2026):
+//   - Project meetings → that project's people. Every other event → the people
+//     who answered its RSVP form, whatever they answered. No form → nobody.
+//     (Resend's free plan allows 100 emails a day, too few for the whole club.)
+//   - Automatic: kind "day_before", sent by the morning run for events from
+//     now until the end of tomorrow (Pacific), so each person gets it once.
 //   - Moved event → reminded again; the email opens with a bold "New time".
 //   - Manual send → kind "manual", at most once per person per start time, so
 //     a retry only emails the people who were missed.
 //   - Email first, log second: a rare second email beats never getting one.
 import { prisma } from "@/lib/db";
 import { MAX_BATCH, sendEmailBatch } from "@/lib/email";
-import { formatEventDate, formatEventTime } from "@/lib/calendar";
-import { site } from "@/lib/site";
-
-const MINUTE = 60_000;
+import { Temporal } from "temporal-polyfill";
+import { CALENDAR_TIME_ZONE, formatEventDate, formatEventTime } from "@/lib/calendar";
 
 // What a reminder needs to know about an event.
 export const reminderEventSelect = {
@@ -23,33 +24,40 @@ export const reminderEventSelect = {
 };
 
 // Prisma `where` for the people who get this event's reminders, or null for
-// nobody (a project meeting with no project attached).
+// nobody (a project meeting with no project attached). The manual send button
+// uses the same list, so officers add an RSVP form to any event that needs one.
 export function recipientFilter(event) {
-  if (event.type !== "project_meeting") return {};
-  return event.projectId ? { memberships: { some: { projectId: event.projectId } } } : null;
+  if (event.type === "project_meeting") {
+    return event.projectId ? { memberships: { some: { projectId: event.projectId } } } : null;
+  }
+  // An event without a form has no answers, so this matches nobody.
+  return { rsvpResponses: { some: { form: { eventId: event.id } } } };
 }
 
-// How many people this event's reminders go to (for the officer page's counts).
-export async function countRecipients(event) {
-  const where = recipientFilter(event);
-  return where ? prisma.user.count({ where }) : 0;
+// The calendar day (YYYY-MM-DD) a moment falls on in Pacific time.
+function pacificDay(moment) {
+  return Temporal.Instant.fromEpochMilliseconds(new Date(moment).getTime())
+    .toZonedDateTimeISO(CALENDAR_TIME_ZONE).toPlainDate();
 }
 
-// The automatic reminders due right now. The timer runs every minute:
-//   - starts in 5–30 minutes → the 30-minute reminder;
-//   - starts in 0–5 minutes  → the 5-minute reminder.
-// A late run still sends (late beats never); the log stops repeats.
+// Midnight at the end of tomorrow, Pacific time. Temporal handles the days
+// when the clocks change, which adding 48 hours would get wrong.
+export function endOfTomorrow(now = new Date()) {
+  const dayAfter = pacificDay(now).add({ days: 2 });
+  return new Date(dayAfter.toZonedDateTime(CALENDAR_TIME_ZONE).epochMilliseconds);
+}
+
+// The automatic reminders due right now. Vercel Cron runs once each morning:
+// everything from now until the end of tomorrow gets its "day_before"
+// reminder. Tomorrow's events are reminded today; an event added for later
+// today is still reminded. The log stops the next morning's run repeating it.
 export async function findDueReminders(now = new Date()) {
   const events = await prisma.event.findMany({
-    where: { startsAt: { gt: now, lte: new Date(now.getTime() + 30 * MINUTE) } },
+    where: { startsAt: { gt: now, lt: endOfTomorrow(now) } },
     select: reminderEventSelect,
     orderBy: [{ startsAt: "asc" }, { id: "asc" }],
   });
-  const fiveMinutesFromNow = now.getTime() + 5 * MINUTE;
-  return events.map((event) => ({
-    event,
-    kind: event.startsAt.getTime() <= fiveMinutesFromNow ? "five_minutes" : "thirty_minutes",
-  }));
+  return events.map((event) => ({ event, kind: "day_before" }));
 }
 
 // Send one kind of reminder for one event to everyone who hasn't had it for
@@ -110,28 +118,34 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-const LEAD = {
-  thirty_minutes: "starts in about 30 minutes",
-  five_minutes: "starts in about 5 minutes",
-  manual: "is coming up",
-};
+// Backend 4: "is today" or "is tomorrow" (Pacific), counted from when the email
+// goes out. A manual send for a later day says "is coming up"; the date follows.
+function lead(event, now) {
+  const day = pacificDay(event.startsAt);
+  const today = pacificDay(now);
+  if (day.equals(today)) return "is today";
+  if (day.equals(today.add({ days: 1 }))) return "is tomorrow";
+  return "is coming up";
+}
 
 // { to, subject, text, html } for one person. previousStartsAt is set when
 // they were reminded about an older time: then the email opens with a bold
-// "New time" box, so the change is hard to miss.
-export function reminderEmail(event, kind, person, previousStartsAt = null) {
+// "New time" box, so the change is hard to miss. `kind` is kept for callers;
+// every kind now uses the same wording.
+export function reminderEmail(event, kind, person, previousStartsAt = null, now = new Date()) {
   const title = event.title.length > 120 ? `${event.title.slice(0, 117)}…` : event.title;
   const newTime = when(event.startsAt);
-  const subject = previousStartsAt ? `NEW TIME: ${title} is now ${newTime}` : `Reminder: ${title}, ${newTime}`;
+  const soon = lead(event, now);
+  const subject = previousStartsAt ? `NEW TIME: ${title} is now ${newTime}` : `Reminder: ${title} ${soon}, ${newTime}`;
   const why = event.type === "project_meeting"
     ? "You get this because you're on this project."
-    : `You get this because you have an account with the ${site.name}.`;
+    : "You get this because you answered the RSVP form for this event.";
 
   const textLines = [
     ...(previousStartsAt ? [`*** NEW TIME: ${newTime} ***`, `(It was ${when(previousStartsAt)}.)`, ""] : []),
     `Hi ${person.name},`,
     "",
-    `${event.title} ${LEAD[kind]}.`,
+    `${event.title} ${soon}.`,
     `When: ${newTime}`,
     ...(event.location ? [`Where: ${event.location}`] : []),
     "",
@@ -146,7 +160,7 @@ export function reminderEmail(event, kind, person, previousStartsAt = null) {
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#111827;">`
     + changedBox
     + `<p>Hi ${h(person.name)},</p>`
-    + `<p><strong>${h(event.title)}</strong> ${LEAD[kind]}.</p>`
+    + `<p><strong>${h(event.title)}</strong> ${soon}.</p>`
     + `<p>When: <strong>${h(newTime)}</strong>${event.location ? `<br>Where: ${h(event.location)}` : ""}</p>`
     + `<p style="color:#4b5563;font-size:13px;">${h(why)}</p></div>`;
 

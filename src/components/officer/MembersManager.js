@@ -4,6 +4,8 @@
 // Club roles save through PATCH /api/members/[id] (W5D1-BE), project roles
 // through PATCH /api/projects/[id]/members/[userId] (W3D2-BE). Both APIs check
 // again that the person asking is an officer.
+// Frontend 3: the "Add someone to a project" form (AddToProject.js) sits between
+// the two sections, and the person it adds appears in "Project leads" at once.
 "use client";
 
 import { useState } from "react";
@@ -11,6 +13,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import FormField, { rowSelectClass } from "@/components/FormField";
 import Modal from "@/components/Modal";
+import AddToProject from "@/components/officer/AddToProject";
 import useOnLeave from "@/components/officer/useOnLeave";
 import useServerList from "@/components/officer/useServerList";
 import Table from "@/components/Table";
@@ -34,10 +37,26 @@ function problemText(status) {
 export default function MembersManager({ viewerId, members: serverMembers, projects: serverProjects }) {
   const [members, setMembers] = useServerList(serverMembers);
   const [projects, setProjects] = useServerList(serverProjects);
+  // The project shown under "Project leads". It lives here so that adding
+  // someone can switch that table to the project they were added to.
+  const [chosenId, setChosenId] = useState(null);
+
+  // Put a person on a project, or change their role there, in the page's list
+  // (after the server has saved it), so nothing needs a reload.
+  function onAdded(projectId, userId, projectRole) {
+    setProjects((list) => list.map((p) => {
+      if (p.id !== projectId) return p;
+      const others = p.people.filter((row) => row.userId !== userId);
+      return { ...p, people: [...others, { userId, projectRole }].sort((a, b) => a.userId - b.userId) };
+    }));
+    setChosenId(projectId);
+  }
+
   return (
     <>
       <ClubRoles viewerId={viewerId} members={members} setMembers={setMembers} />
-      <ProjectLeads members={members} projects={projects} setProjects={setProjects} />
+      <AddToProject members={members} projects={projects} onAdded={onAdded} />
+      <ProjectLeads members={members} projects={projects} setProjects={setProjects} chosenId={chosenId} setChosenId={setChosenId} />
     </>
   );
 }
@@ -157,10 +176,11 @@ function RoleChangeText({ person, promoting, isViewer }) {
   return <p>{person.name} will become a regular member and lose access to the officer pages. Their project roles stay the same.</p>;
 }
 
-function ProjectLeads({ members, projects, setProjects }) {
-  const [chosenId, setChosenId] = useState(null);
+function ProjectLeads({ members, projects, setProjects, chosenId, setChosenId }) {
   const [savingId, setSavingId] = useState(null);
-  const [message, setMessage] = useState(null); // { id, error, text }
+  // { id, projectId, error, text }: the projectId keeps a result on its own
+  // project if the table switches to another one (Frontend 3) meanwhile.
+  const [message, setMessage] = useState(null);
   useOnLeave(() => setMessage(null));
 
   // Nothing chosen yet, or the chosen project was archived since: show the first one.
@@ -178,15 +198,16 @@ function ProjectLeads({ members, projects, setProjects }) {
     const { status, data } = await sendJson(`/api/projects/${projectId}/members/${userId}`, "PATCH", { projectRole });
     setSavingId(null);
     if (status !== 200 || !data?.member) {
-      setMessage({ id: userId, error: true, text: problemText(status) });
+      setMessage({ id: userId, projectId, error: true, text: problemText(status) });
       return;
     }
     const saved = data.member.projectRole;
     setProjects((list) => list.map((p) => (p.id !== projectId ? p : {
       ...p, people: p.people.map((row) => (row.userId === userId ? { ...row, projectRole: saved } : row)),
     })));
-    setMessage({ id: userId, error: false, text: "Saved." });
+    setMessage({ id: userId, projectId, error: false, text: "Saved." });
   }
+  const shownMessage = message?.projectId === project?.id ? message : null;
 
   return (
     <section aria-labelledby="project-leads-heading" className="mt-16 border-t border-line pt-10">
@@ -229,7 +250,7 @@ function ProjectLeads({ members, projects, setProjects }) {
                     onPick={(role) => change(person.userId, role)}
                     savingId={savingId}
                     id={person.userId}
-                    message={message}
+                    message={shownMessage}
                   />
                 ),
               },

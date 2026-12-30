@@ -1,6 +1,9 @@
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
+import LineDrawing from "@/components/LineDrawing";
+import PictureCard, { PictureCards } from "@/components/PictureCard";
+import SectionHeading from "@/components/SectionHeading";
 import Badge from "@/components/Badge";
 import FormField from "@/components/FormField";
 import EmptyState from "@/components/EmptyState";
@@ -23,6 +26,7 @@ const colors = [
   { token: "foreground", use: "Text, headings" },
   { token: "background", use: "Page background" },
   { token: "raised", use: "Cards, menus, dialogs" },
+  { token: "heading", use: "Section headings" },
   { token: "accent", use: "Links, the drawn title, focus rings" },
   { token: "spark", use: "Main buttons" },
   { token: "wood", use: "Decoration (never text)" },
@@ -161,6 +165,24 @@ export default function StyleguidePage() {
           </div>
         </Section>
 
+        {/* The parts of the redesigned Home, for every public page: docs/style-guide.md */}
+        <Section title="Section heading and picture cards">
+          <SectionHeading>Next events</SectionHeading>
+          <PictureCards>
+            {[
+              ["chip", "Solar panel tracker", "Since Oct 2026. A panel that turns to follow the sun."],
+              ["talk", "General meeting", "Thu, Dec 3, 5:00 PM. Room 204."],
+              ["cup", "Robotics challenge", "Sat, Jan 23, 9:00 AM. Competition."],
+            ].map(([drawing, title, details]) => (
+              <li key={drawing}>
+                <PictureCard href="/projects" title={title} picture={<LineDrawing name={drawing} />}>
+                  {details}
+                </PictureCard>
+              </li>
+            ))}
+          </PictureCards>
+        </Section>
+
         <Section title="Badges">
           <div className="flex flex-wrap items-center gap-2">
             <Badge>Member</Badge>
@@ -243,11 +265,11 @@ export default function StyleguidePage() {
 
         <Section title="Container widths">
           <div className="space-y-3">
-            <div className="rounded-md bg-line py-3 text-center text-xs text-muted">
+            <div className="rounded-md bg-raised py-3 text-center text-xs text-muted">
               default · max-w-5xl (1024px)
             </div>
             <Container size="narrow" className="px-0!">
-              <div className="rounded-md bg-line py-3 text-center text-xs text-muted">
+              <div className="rounded-md bg-raised py-3 text-center text-xs text-muted">
                 narrow · max-w-2xl (672px)
               </div>
             </Container>

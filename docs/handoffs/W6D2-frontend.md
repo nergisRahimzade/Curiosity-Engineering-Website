@@ -41,40 +41,44 @@ Fill in the live URL and one column per device. Write ✅, or ❌ and a line und
 **Use test accounts and test records only, and delete or archive the records afterwards.** Nergis is looking into a test account with officer access.
 **Only test "Send reminder" with the team's own email addresses.** Check who will get it before pressing it.
 
-**Live URL:** _not deployed yet (expected around Jan 3 to 10, 2027)_
+**Live URL:** _not deployed yet (Backend 7)._ Until then, use Preview: https://curiosity-engineering-website-test.vercel.app
+(it uses the team's shared dev database).
+
+Frontend 8 filled in the Firefox and Chrome columns on Dec 30, 2026. **P** = on Preview. **L** = on a private local copy of `main`
+@ `9619698`. Repeat the main ones on the live URL. Empty = not checked yet. See `frontend-8.md`.
 
 | Check | iPhone Safari | Android Chrome | Mac Safari | Firefox | Edge or Chrome |
 | --- | --- | --- | --- | --- | --- |
-| Device and browser version |  |  |  |  |  |
+| Device and browser version |  |  |  | 162 on Linux | Chromium 159 on Linux |
 | **Everyone** |  |  |  |  |  |
-| Home, Projects, Activities and Calendar load, with photos |  |  |  |  |  |
-| Menu opens, closes, and its links work (phones) |  |  |  |  |  |
-| Nothing scrolls sideways, upright or sideways |  |  |  |  |  |
-| Calendar: change month, filter, times say PST or PDT |  |  |  |  |  |
+| Home, Projects, Activities and Calendar load, with photos |  |  |  | ✅ P | ✅ P |
+| Menu opens, closes, and its links work (phones) |  |  |  | ✅ L | ✅ L |
+| Nothing scrolls sideways, upright or sideways |  |  |  | ✅ L | ✅ L |
+| Calendar: change month, filter, times say PST or PDT |  |  |  | ✅ L | ✅ L |
 | **Member** |  |  |  |  |  |
-| Register, log out, log in again |  |  |  |  |  |
+| Register, log out, log in again |  |  |  | ✅ L | ✅ L |
 | Still logged in after closing and reopening the browser |  |  |  |  |  |
-| Wrong password shows a clear message |  |  |  |  |  |
-| Tapping a field doesn't zoom the page in (iPhone, bug 1) |  |  |  |  |  |
-| Send an RSVP, then change it |  |  |  |  |  |
-| Change a task's status |  |  |  |  |  |
-| Opening `/officer` explains that you need officer access |  |  |  |  |  |
+| Wrong password shows a clear message |  |  |  | ✅ L | ✅ L |
+| Tapping a field doesn't zoom the page in (iPhone, bug 1) |  | n/a | n/a | n/a | n/a |
+| Send an RSVP, then change it |  |  |  | ✅ L | ✅ L |
+| Change a task's status |  |  |  | ✅ L | ✅ L |
+| Opening `/officer` explains that you need officer access |  |  |  | ✅ L | ✅ L |
 | **Officer** |  |  |  |  |  |
-| Add an event with the date and time picker |  |  |  |  |  |
-| Tap the same saved record twice: jumps to the form (bug 2) |  |  |  |  |  |
-| Upload a photo from the phone's gallery (iPhone: try a HEIC one) |  |  |  |  |  |
-| Mark attendance and add a note |  |  |  |  |  |
+| Add an event with the date and time picker |  |  |  | ✅ L | ✅ L |
+| Tap the same saved record twice: jumps to the form (bug 2) |  |  |  | ✅ L | ✅ L |
+| Upload a photo from the phone's gallery (iPhone: try a HEIC one) |  |  | n/a | n/a | n/a |
+| Mark attendance and add a note |  |  |  | ✅ L | ✅ L |
 | Log an expense with a receipt |  |  |  |  |  |
-| Dialogs open and close, for example deleting a test task |  |  |  |  |  |
+| Dialogs open and close, for example deleting a test task |  |  |  | ✅ L | ✅ L |
 | **Accessibility** |  |  |  |  |  |
-| Text at 200% is still readable |  |  |  |  |  |
-| VoiceOver (iPhone, Mac): menu, log in, RSVP |  |  |  |  |  |
+| Text at 200% is still readable |  |  |  | ✅ L | ✅ L |
+| VoiceOver (iPhone, Mac): menu, log in, RSVP |  | n/a |  | n/a | n/a |
 
 ### Problems found
 
 | Device and browser | Page | What happened | What should happen | Screenshot |
 | --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| Safari's engine (WebKitGTK), not a real Safari yet | Every form with a date or time | The date sits against the top edge of the box | Centred, like the other fields | Fix in `frontend-8.md` |
 
 ## Next up
 

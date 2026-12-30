@@ -11,6 +11,15 @@ export const site = {
     "Projects, events and membership for the Curiosity Engineering Club.",
 };
 
+// The logos in Home's banner. PLACEHOLDERS: paste the club's real addresses into href, such as
+// "https://www.instagram.com/…" or "mailto:…", and delete the lines the club doesn't use.
+export const socials = [
+  { logo: "instagram", label: "Instagram", href: "" },
+  { logo: "discord", label: "Discord", href: "" },
+  { logo: "linkedin", label: "LinkedIn", href: "" },
+  { logo: "email", label: "Email", href: "" },
+];
+
 // Public pages everyone sees in the navbar.
 const publicLinks = [
   { href: "/", label: "Home" },
