@@ -1,7 +1,7 @@
 // W3D5-FE: Officer reads. Check the current database role before any content query.
 import { prisma } from "@/lib/db";
 import { requireOfficer } from "@/lib/permissions";
-import { publicProjectSelect, toProject } from "@/lib/projects";
+import { managedProjectSelect, publicProjectSelect, toManagedProject, toProject } from "@/lib/projects";
 import { getActivities } from "@/lib/activities";
 import { getEvents } from "@/lib/events";
 
@@ -26,5 +26,10 @@ export async function getOfficerContent(kind) {
   }
   const records = kind === "projects" ? projects
     : kind === "activities" ? await getActivities() : await getEvents();
-  return { records, projects: projects.map(({ id, title, isPublic }) => ({ id, title, isPublic })) };
+  // Frontend 6: every other page hides archived projects, so the editor lists
+  // them separately, where an officer can bring one back.
+  const archived = kind === "projects"
+    ? (await prisma.project.findMany({ where: { archived: true }, select: managedProjectSelect, orderBy: { id: "desc" } })).map(toManagedProject)
+    : [];
+  return { records, archived, projects: projects.map(({ id, title, isPublic }) => ({ id, title, isPublic })) };
 }
