@@ -9,9 +9,10 @@
 //   npm run dev                   # in one terminal
 //   node scripts/check-roles.mjs  # in another
 //
-// It logs in with the officer and sample accounts from .env. The only data it saves is
-// one temporary event, which it deletes again. Other writes send an empty body, so they
-// stop at validation. It refuses to run against anything but localhost.
+// It logs in with the officer and sample accounts from .env. It saves two things and
+// undoes both: a temporary event, and (Backend 5) publishing the archived sample project
+// for a moment. Other writes send an empty body, so they stop at validation. It refuses
+// to run against anything but localhost.
 
 import "dotenv/config";
 
@@ -69,7 +70,7 @@ async function call(cookie, method, path, body) {
 // [visitor, member, lead, officer]. A body of {} on a write is on purpose: a 400 then
 // proves the role got past the permission check without saving anything.
 function checks(ids) {
-  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent, memberUser, task } = ids;
+  const { publicProject, ledProject, privateProject, missingProject, activity, event, projectMeeting, competition, rsvpForm, rsvpEvent, memberUser, task, archivedProject } = ids;
   const newEvent = {
     title: "Route check event (temporary)", type: "general_meeting",
     startsAt: "2027-06-01T18:00:00-07:00", endsAt: "2027-06-01T19:00:00-07:00",
@@ -91,6 +92,15 @@ function checks(ids) {
     { name: "Create a project (empty body)", method: "POST", path: "/api/projects", body: {}, expect: [401, 403, 403, 400] },
     { name: "Edit the lead's project (empty body)", method: "PATCH", path: `/api/projects/${ledProject}`, body: {}, expect: [401, 403, 400, 400] },
     { name: "Edit a project the lead doesn't lead", method: "PATCH", path: `/api/projects/${publicProject}`, body: {}, expect: [401, 403, 403, 400] },
+    // Backend 5: only officers publish, archive and see archived projects. The officer isn't
+    // called in the first two (it would really change the project); the round trip covers that.
+    { name: "Publish the lead's project", method: "PATCH", path: `/api/projects/${ledProject}`, body: { isPublic: true }, expect: [401, 403, 403, null] },
+    { name: "Archive the lead's project", method: "PATCH", path: `/api/projects/${ledProject}`, body: { archived: true }, expect: [401, 403, 403, null] },
+    { name: "Un-archive a project", method: "PATCH", path: `/api/projects/${archivedProject}`, body: { archived: false }, expect: [401, 403, 403, null] },
+    { name: "Edit an archived project", method: "PATCH", path: `/api/projects/${archivedProject}`, body: { status: "active" }, expect: [401, 403, 403, 404] },
+    { name: "Publish with a bad value", method: "PATCH", path: `/api/projects/${ledProject}`, body: { isPublic: "yes" }, expect: [401, 403, 400, 400] },
+    { name: "List archived projects", method: "GET", path: "/api/projects?archived=1", expect: [401, 403, 403, 200] },
+    { name: "Un-archive, unpublish, publish, archive", roundTrip: (cookies) => projectRoundTrip(cookies, archivedProject), expect: [null, null, null, "ok"] },
     { name: "Read the lead's private overview", method: "GET", path: `/api/projects/${ledProject}/overview`, expect: [401, 403, 200, 200] },
     { name: "Save the lead's overview (empty body)", method: "PATCH", path: `/api/projects/${ledProject}/overview`, body: {}, expect: [401, 403, 400, 400] },
     { name: "List project members", method: "GET", path: `/api/projects/${ledProject}/members`, expect: [401, 403, 403, 200] },
@@ -114,7 +124,7 @@ function checks(ids) {
     { name: "Edit an event (empty body)", method: "PATCH", path: `/api/events/${event}`, body: {}, expect: [401, 403, 403, 400] },
     { name: "Delete a missing event", method: "DELETE", path: "/api/events/2147483647", expect: [401, 403, 403, 404] },
     // Officer-only round trip: create, edit and delete one real event, so nothing is left behind.
-    { name: "Create, edit and delete an event", officerRoundTrip: newEvent, expect: [null, null, null, "ok"] },
+    { name: "Create, edit and delete an event", roundTrip: (cookies) => eventRoundTrip(cookies, newEvent), expect: [null, null, null, "ok"] },
 
     // Tasks (W4D1-BE): officers and people on the project see its tasks; only officers
     // create, assign and delete; the assignee changes only the status of their own task.
@@ -223,8 +233,10 @@ async function findIds(cookies) {
   ids.task = titled(tasks, "Write the setup guide");
   // W5D1-BE: the sample member's own account id.
   ids.memberUser = (await call(cookies.member, "GET", "/api/auth/me")).body?.user?.id;
-  // The largest id an Int can hold: no real project has it. (The archived sample project
-  // can't be looked up here, because the API hides it everywhere; that's the point.)
+  // Backend 5: only officers can look up the archived sample project.
+  const archived = (await call(cookies.officer, "GET", "/api/projects?archived=1")).body?.projects ?? [];
+  ids.archivedProject = titled(archived, "Drone Mapping");
+  // The largest id an Int can hold: no real project has it.
   ids.missingProject = 2147483647;
   const missing = Object.entries(ids).filter(([, id]) => !id).map(([key]) => key);
   if (missing.length) throw new Error(`Couldn't find seeded data for: ${missing.join(", ")}. Run the seed with SEED_SAMPLE_DATA=true first.`);
@@ -251,6 +263,36 @@ async function eventRoundTrip(cookies, data) {
   }
 }
 
+// Backend 5: as the officer, bring the archived sample project back, hide it, publish it,
+// and check what a visitor sees at each step. It always ends published and archived again,
+// which is how the seed makes it.
+async function projectRoundTrip(cookies, id) {
+  const path = `/api/projects/${id}`;
+  const steps = [
+    [{ archived: false, isPublic: false }, 404],
+    [{ isPublic: true }, 200],
+    [{ isPublic: false }, 404],
+    [{ isPublic: true }, 200],
+    [{ archived: true }, 404],
+  ];
+  try {
+    for (const [change, visitorSees] of steps) {
+      const saved = await call(cookies.officer, "PATCH", path, change);
+      const label = JSON.stringify(change);
+      if (saved.status !== 200) return `${label} gave ${saved.status}`;
+      for (const [flag, value] of Object.entries(change)) {
+        if (saved.body.project[flag] !== value) return `${label} wasn't saved`;
+      }
+      const seen = (await call(null, "GET", path)).status;
+      if (seen !== visitorSees) return `visitor got ${seen} after ${label}`;
+    }
+    return "ok";
+  } finally {
+    const restored = await call(cookies.officer, "PATCH", path, { archived: true, isPublic: true });
+    if (restored.status !== 200) console.error(`Couldn't archive project ${id} again (status ${restored.status}). Do it by hand.`);
+  }
+}
+
 // --- Run ------------------------------------------------------------------------
 
 async function main() {
@@ -264,8 +306,8 @@ async function main() {
     const got = [];
     for (const [i, role] of ROLES.entries()) {
       if (check.expect[i] === null) { got.push("—"); continue; }
-      const result = check.officerRoundTrip
-        ? await eventRoundTrip(cookies, check.officerRoundTrip)
+      const result = check.roundTrip
+        ? await check.roundTrip(cookies)
         : (await call(cookies[role], check.method, check.path, check.body)).status;
       const ok = result === check.expect[i];
       if (!ok) failed += 1;
