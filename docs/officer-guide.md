@@ -94,7 +94,13 @@ This works for general meetings and project meetings. Add the meeting as an even
 3. Now you can add a photo, with the same rules as for activities.
 
 To change a project, pick it under **Saved projects**. **Private** means the public can't see it, and new projects start private.
-Officers can't publish a project on the site yet: see [Not ready yet](#not-ready-yet).
+
+With a project open, the buttons above its form change who can see it. Each one asks you to confirm.
+
+- **Publish** puts it on the public projects page. **Unpublish** takes it off again.
+- **Archive** hides it from everyone, including its members. Nothing is deleted.
+- To undo an archive, find it under **Archived projects**, below the list, and choose **Bring back**.
+  If it was published before, the public sees it again right away.
 
 ## Assign a task
 
@@ -151,7 +157,6 @@ These parts are still being worked on. Checked on December 22, 2026. For any of 
 
 | What | What happens now |
 | --- | --- |
-| Publishing or archiving a project | Officers can't do it on the site. New projects stay private. |
 | Adding a member to a project | Officers can't do it on the site, so tasks and leads only work for people already on a project. |
 | Reminder emails | Look at the top of the Notifications page. If it says "Sending isn't connected yet", nobody gets an email. **If that message is gone, Send reminder emails real people.** |
 | Forgotten passwords | There's no way to reset one yet. |

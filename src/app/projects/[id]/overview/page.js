@@ -82,7 +82,7 @@ async function Editor({ params }) {
         ) : (
           "This project isn't published yet, so only its leads and officers can see it."
         )}{" "}
-        Publishing and archiving can&apos;t be changed on the site yet.
+        Only officers can publish or archive a project.
       </p>
 
       <section aria-labelledby="photo-heading" className="mt-12 border-t border-line pt-10">
