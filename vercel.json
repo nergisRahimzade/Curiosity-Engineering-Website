@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sfo1"],
-  "buildCommand": "npx prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then npx prisma migrate deploy; fi && npx next build"
+  "buildCommand": "npx prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ]; then npx prisma migrate deploy; fi && npx next build",
+  "crons": [{ "path": "/api/cron/reminders", "schedule": "0 16 * * *" }]
 }
