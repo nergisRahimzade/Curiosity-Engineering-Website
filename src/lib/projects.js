@@ -17,8 +17,8 @@ export const publicProjectSelect = {
   endDate: true,
 };
 
-// A project is public when an officer or lead made it public and it
-// isn't archived. Use as Prisma's `where`.
+// A project is public when an officer published it and it isn't archived.
+// Use as Prisma's `where`.
 export const publicProjectWhere = { isPublic: true, archived: false };
 
 // W3D1-FE: Lead, Team and "Open to join" were removed from the public pages.
@@ -30,6 +30,13 @@ export const publicProjectWhere = { isPublic: true, archived: false };
 // select: { user: { select: { name: true } } } }` in the select above),
 // (3) add the field in toProject() and show it in ProjectGrid.js and the
 // detail page. The old versions are in git history before W3D1-FE.
+
+// Backend 5: for replies to officers and leads only, never a public page: the
+// same project plus whether it's published and archived.
+export const managedProjectSelect = { ...publicProjectSelect, isPublic: true, archived: true };
+export function toManagedProject(row) {
+  return { ...toProject(row), isPublic: row.isPublic, archived: row.archived };
+}
 
 // Every public page reads projects through toProject(), so the shape the
 // pages use stays the same whatever the database returns.

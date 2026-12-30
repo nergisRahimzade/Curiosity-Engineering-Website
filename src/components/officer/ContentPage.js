@@ -13,6 +13,7 @@ import { parseProjectId } from "@/lib/projects";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { formatActivityDate } from "@/components/activities/ActivityList";
 import ContentForm from "./ContentForm";
+import { ArchivedProjects } from "./ProjectVisibility";
 
 // Shown on every officer page to someone who isn't an officer. The message opens
 // to show what they can do about it (a teammate's suggestion after W5D5-FE).
@@ -65,6 +66,8 @@ async function Content({ kind, searchParams }) {
   const id = typeof query.edit === "string" ? parseProjectId(query.edit) : null;
   const record = editing ? result.records.find((row) => Number(row.id) === id) : undefined;
   const noun = CONTENT_LABELS[kind];
+  // Frontend 6: ?archived=5 is where the editor sends the officer after archiving.
+  const justArchived = result.archived.find((row) => row.id === query.archived);
   return <>
     <p className="mt-4 max-w-prose text-muted">Choose {CONTENT_ARTICLES[kind]} to edit, or add a new one.</p>
     <div className="mt-8 flex flex-wrap gap-3 border-b border-line pb-8">
@@ -79,6 +82,14 @@ async function Content({ kind, searchParams }) {
             {heading && <h3 className="mt-6 text-sm font-semibold">{heading}</h3>}
             <RecordList kind={kind} records={records} openId={id} />
           </div>)}
+        {result.archived.length > 0 && <div className="mt-12">
+          <JumpTarget id="archived">
+            <h2 className="text-xl font-semibold tracking-tight">Archived projects</h2>
+            {justArchived && <p className="mt-3 text-sm break-words text-success">{justArchived.title} is archived.</p>}
+            <p className="mt-3 text-sm text-muted">Only officers see these. Bring one back to edit it.</p>
+            <ArchivedProjects projects={result.archived.map(({ id, title, statusLabel, isPublic }) => ({ id, title, statusLabel, isPublic }))} />
+          </JumpTarget>
+        </div>}
       </section>
       {/* W5D3-FE: #editor. On phones the form sits below the whole list, so the
           links above jump to it instead of seeming to do nothing. */}

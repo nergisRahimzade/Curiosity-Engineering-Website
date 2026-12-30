@@ -36,15 +36,21 @@ export class EmailError extends Error {
   }
 }
 
+// Frontend 4: how email is set up here, as one word the officer notifications
+// page can show: "dry_run" (only logged), "live" or "not_set_up". It never
+// returns the key itself.
+export function emailMode() {
+  if (process.env.EMAIL_DRY_RUN === "true") return "dry_run";
+  return process.env.RESEND_API_KEY && process.env.EMAIL_FROM ? "live" : "not_set_up";
+}
+
 // Read the settings on each call, so a missing key shows up as a clear error.
 function settings() {
-  const dryRun = process.env.EMAIL_DRY_RUN === "true";
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!dryRun && (!apiKey || !from)) {
+  const mode = emailMode();
+  if (mode === "not_set_up") {
     throw new EmailError("Email isn't set up: set RESEND_API_KEY and EMAIL_FROM (or EMAIL_DRY_RUN=true).");
   }
-  return { dryRun, apiKey, from };
+  return { dryRun: mode === "dry_run", apiKey: process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM };
 }
 
 // One email. Returns { id } (null in a dry run).
