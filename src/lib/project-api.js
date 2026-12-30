@@ -12,9 +12,14 @@ const fields = z.object({
   endDate: date.optional(),
 }).strict();
 
-// Publication and archive fields await the project lead's policy decision.
+// A new project always starts private and active, so creating one takes no flags.
 export const createProjectSchema = fields;
-export const updateProjectSchema = fields.partial().refine(
+// Backend 5: edits may also publish (isPublic) or archive a project. Only officers
+// may send these two (Nergis, Dec 24, 2026); the PATCH route checks that.
+export const updateProjectSchema = fields.partial().extend({
+  isPublic: z.boolean().optional(),
+  archived: z.boolean().optional(),
+}).refine(
   (value) => Object.keys(value).length > 0, "Send at least one project field.",
 );
 export const projectDatesSchema = z.object({ startDate: date, endDate: date }).refine(
