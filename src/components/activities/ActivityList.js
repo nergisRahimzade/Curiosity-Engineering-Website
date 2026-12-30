@@ -50,7 +50,7 @@ function ActivityItem({ activity: a }) {
       }`}
     >
       {a.imageUrl && (
-        <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-line">
+        <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-raised">
           {/* No alt-text column exists yet (see the W3D3 handoffs), so the
               alt names the activity. */}
           <ActivityPhoto src={a.imageUrl} alt={`Photo from ${a.title}`} />

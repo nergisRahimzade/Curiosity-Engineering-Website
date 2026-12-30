@@ -289,7 +289,7 @@ export default function ImageUpload({
       <div className={`grid gap-5 ${file ? "sm:grid-cols-2" : ""}`}>
         <figure>
           <figcaption className="text-sm font-medium">Current photo</figcaption>
-          <div className="mt-2 aspect-[4/3] max-w-sm overflow-hidden rounded-lg border border-line bg-line">
+          <div className="mt-2 aspect-[4/3] max-w-sm overflow-hidden rounded-lg border border-line bg-raised">
             {shownUrl && !currentBroken ? (
               <Image
                 // key: a new address gives a fresh <img>, so an old error
@@ -316,7 +316,7 @@ export default function ImageUpload({
             <figcaption className="text-sm font-medium">
               Selected photo <span className="font-normal text-muted">(not uploaded yet)</span>
             </figcaption>
-            <div className="mt-2 aspect-[4/3] max-w-sm overflow-hidden rounded-lg border border-line bg-line">
+            <div className="mt-2 aspect-[4/3] max-w-sm overflow-hidden rounded-lg border border-line bg-raised">
               {previewBroken ? (
                 <p className="flex h-full items-center justify-center p-4 text-center text-sm text-muted">
                   Preview unavailable
