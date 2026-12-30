@@ -32,13 +32,14 @@ const sameTime = (a, b) => (a && b ? new Date(a).getTime() === new Date(b).getTi
 const savedQuestions = (questions) => JSON.stringify(toApiQuestions(questions.map(toBuilderQuestion)));
 
 // form: the saved form (edit), or null (new). events: the events a new form can use.
-export default function RsvpFormBuilder({ form = null, events = [] }) {
+// initialEventId: the event to start on (Frontend 4, from ?event=), or "".
+export default function RsvpFormBuilder({ form = null, events = [], initialEventId = "" }) {
   const router = useRouter();
   const isNew = !form;
   const locked = !isNew && form.responseCount > 0;
   const closes = closesAtInput(form?.closesAt);
 
-  const [eventId, setEventId] = useState("");
+  const [eventId, setEventId] = useState(initialEventId);
   const [title, setTitle] = useState(form?.title ?? "");
   const [closesAt, setClosesAt] = useState(closes.value);
   const [occurrence, setOccurrence] = useState(closes.occurrence);
