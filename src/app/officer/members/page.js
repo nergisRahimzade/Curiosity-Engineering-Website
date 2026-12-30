@@ -2,7 +2,8 @@
 // routes": "Member list, change roles, set project leads").
 //
 // Real data: reads through officer-members.js, saves through the members and
-// roles API (W5D1-BE) and the project members API (W3D2-BE).
+// roles API (W5D1-BE) and the project members API (W3D2-BE). Frontend 3 added
+// the "Add someone to a project" form.
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
@@ -33,7 +34,7 @@ async function Content() {
   if (result.status === 403) return <OfficerDenied />;
   return (
     <>
-      <p className="mt-4 max-w-prose text-muted">See everyone with an account, change club roles and set project leads.</p>
+      <p className="mt-4 max-w-prose text-muted">See everyone with an account, change club roles, add people to projects and set project leads.</p>
       <MembersManager viewerId={result.viewerId} members={result.members} projects={result.projects} />
     </>
   );
