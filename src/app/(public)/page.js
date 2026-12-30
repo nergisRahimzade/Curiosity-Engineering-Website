@@ -1,29 +1,35 @@
 // Home page (/). Added in W2D4-FE. Featured projects come from getPublicProjects()
 // (the same data layer as /projects). W3D4-FE connects the next three events.
 // W3D1-BE: Stream featured projects while the rest of Home renders immediately.
+//
+// Redesigned on 2026-12-29 from Coby's demo. The look is described in docs/style-guide.md, and what's still a
+// placeholder in docs/handoffs/home-redesign.md. Sections are separated by empty space only.
 import { Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
-import Badge from "@/components/Badge";
-import BannerTitle from "@/components/BannerTitle";
 import Button from "@/components/Button";
-import Card from "@/components/Card";
 import Container from "@/components/Container";
-import LoadingState from "@/components/LoadingState";
+import LineDrawing from "@/components/LineDrawing";
 import OpeningAnimation from "@/components/OpeningAnimation";
-import { JoinOrHomeButton } from "@/components/SessionActions";
+import PictureCard, { PictureCards, PictureCardsSkeleton } from "@/components/PictureCard";
+import SectionHeading from "@/components/SectionHeading";
+import { formatActivityDate } from "@/components/activities/ActivityList";
+import ActivityPhoto from "@/components/activities/ActivityPhoto";
+import Banner from "@/components/home/Banner";
+import HeadingSketch from "@/components/home/HeadingSketch";
+import OfficerList from "@/components/home/OfficerList";
 import { OfficerDenied } from "@/components/officer/ContentPage";
-import ProjectSketches from "@/components/ProjectSketches";
-import { ProjectGridSkeleton } from "@/components/projects/ProjectGrid";
-import { getPublicProjects } from "@/lib/projects";
-import { getEvents } from "@/lib/events";
+import { getActivities } from "@/lib/activities";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
-import { site } from "@/lib/site";
+import { getEvents } from "@/lib/events";
+import { getPublicProjects } from "@/lib/projects";
 
 // The one-line pitch. Kept here, not in site.js, so the shared site
 // description (used for search engines) stays unchanged.
-const pitch =
-  "Build real-world hardware and software projects together—from robotics to autonomous systems.";
+const pitch = "Build real-world hardware and software projects together, from robotics to autonomous systems.";
+
+// Plenty of empty space between the sections: 12rem on a computer, 7rem on a phone.
+const section = "py-14 sm:py-24";
 
 export default function HomePage({ searchParams }) {
   return (
@@ -31,21 +37,7 @@ export default function HomePage({ searchParams }) {
       {/* Covers the page while it plays, once per visit. Nothing below depends on it. */}
       <OpeningAnimation />
 
-      {/* The banner, laid out like apple.com/store (Coby's reference): the title on the left, the
-          pitch and the main actions on the right. "See projects" is the main action, Join
-          (or your dashboard, once you're logged in) sits next to it. */}
-      <section>
-        <Container className="flex flex-col gap-8 py-10 sm:py-14 md:flex-row md:items-center md:justify-between">
-          <BannerTitle />
-          <div className="max-w-md md:text-right">
-            <p className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{pitch}</p>
-            <div className="mt-6 flex flex-wrap gap-3 md:justify-end">
-              <Button href="/projects">See projects</Button>
-              <JoinOrHomeButton />
-            </div>
-          </div>
-        </Container>
-      </section>
+      <Banner>{pitch}</Banner>
 
       {/* Only for members sent here from an officer page. No fallback: everyone
           else would see a loading box flash for nothing. */}
@@ -53,29 +45,34 @@ export default function HomePage({ searchParams }) {
         <OfficerNotice searchParams={searchParams} />
       </Suspense>
 
-      {/* Featured projects. The heading stays outside Suspense, so it doesn't
-          jump in later and the section always says what happened. */}
-      <Container as="section" className="py-8 sm:py-12">
-        <div className="flex items-end gap-3">
-          <h2 className="text-2xl font-semibold tracking-tight">Featured projects</h2>
-          <ProjectSketches className="-mt-4 h-16 shrink-0 sm:h-20" />
-        </div>
-        <div className="mt-6">
-          <Suspense fallback={<ProjectGridSkeleton />}>
-            <FeaturedProjects />
-          </Suspense>
-        </div>
+      {/* The headings stay outside Suspense, so they don't jump in later and
+          each section always says what happened. */}
+      <Container as="section" aria-labelledby="featured-projects" className={section}>
+        <SectionHeading id="featured-projects" sketch={<HeadingSketch name="rocket" />}>Featured projects</SectionHeading>
+        <Suspense fallback={<PictureCardsSkeleton label="Loading projects…" />}>
+          <FeaturedProjects />
+        </Suspense>
       </Container>
 
-      {/* Next three events. Each row opens that event's month and details. */}
-      <Container as="section" className="py-8 sm:py-12">
-        <h2 className="text-2xl font-semibold tracking-tight">Next events</h2>
-        <Suspense fallback={<LoadingState label="Loading upcoming events…" className="mt-6" />}>
+      <Container as="section" aria-labelledby="recent-activities" className={section}>
+        <SectionHeading id="recent-activities" sketch={<HeadingSketch name="handAndLed" />}>Recent activities</SectionHeading>
+        <Suspense fallback={<PictureCardsSkeleton label="Loading activities…" />}>
+          <RecentActivities />
+        </Suspense>
+      </Container>
+
+      <Container as="section" aria-labelledby="next-events" className={section}>
+        <SectionHeading id="next-events" sketch={<HeadingSketch name="helmet" />}>Next events</SectionHeading>
+        <Suspense fallback={<PictureCardsSkeleton label="Loading upcoming events…" />}>
           <UpcomingEvents />
         </Suspense>
-        <div className="mt-6">
-          <Button href="/calendar" variant="ghost" className="-ml-5">See full calendar</Button>
-        </div>
+        <Button href="/calendar" variant="ghost" className="mt-6 -ml-5">See full calendar</Button>
+      </Container>
+
+      <Container as="section" aria-labelledby="officers" className={section}>
+        {/* The one heading that's centered and blue (Coby, 2026-12-29). */}
+        <SectionHeading id="officers" className="justify-center [&>h2]:text-accent">Meet the officers</SectionHeading>
+        <OfficerList />
       </Container>
     </>
   );
@@ -85,7 +82,7 @@ export default function HomePage({ searchParams }) {
 // It's only a message: typing that address yourself shows it, and gives nothing.
 async function OfficerNotice({ searchParams }) {
   if ((await searchParams).officer !== "required") return null;
-  return <Container className="pb-4"><OfficerDenied sentHome /></Container>;
+  return <Container className="pt-12"><OfficerDenied sentHome /></Container>;
 }
 
 // Keep the database wait inside the featured section's Suspense boundary.
@@ -103,21 +100,40 @@ async function FeaturedProjects() {
 
   if (!featured.length) return <p className="text-muted">No projects yet. The first ones will show up here.</p>;
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {featured.map((p) => (
+    <PictureCards>
+      {featured.map((p, i) => (
         <li key={p.id}>
-          {/* W3D1-FE: links to the project's page. The team line was
-              removed (names are membership data; see projects.js). */}
-          <Card
-            href={`/projects/${p.id}`}
-            eyebrow={p.dateLabel || null}
-            title={p.title}
-          >
-            <span className="line-clamp-4">{p.summary}</span>
-          </Card>
+          <PictureCard href={`/projects/${p.id}`} title={p.title} picture={<Picture src={p.imageUrl} drawing={projectDrawings[i]} />}>
+            {[p.dateLabel, p.summary].filter(Boolean).join(". ")}
+          </PictureCard>
         </li>
       ))}
-    </ul>
+    </PictureCards>
+  );
+}
+
+// The three latest activities, with their own loading and failure state like the other two sections.
+async function RecentActivities() {
+  let recent;
+  try {
+    recent = (await getActivities()).slice(0, 3);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Home activity read failed:", error?.code ?? error?.name);
+    return <p className="text-muted">Activities couldn&apos;t load. Try the activities page again in a few minutes.</p>;
+  }
+
+  if (!recent.length) return <p className="text-muted">No activities yet. The first ones will show up here.</p>;
+  return (
+    <PictureCards>
+      {recent.map((a, i) => (
+        <li key={a.id}>
+          <PictureCard href="/activities" title={a.title} picture={<Picture src={a.imageUrl} drawing={activityDrawings[i]} />}>
+            {formatActivityDate(a.date)}. {a.description}
+          </PictureCard>
+        </li>
+      ))}
+    </PictureCards>
   );
 }
 
@@ -132,28 +148,40 @@ async function UpcomingEvents() {
   } catch (error) {
     unstable_rethrow(error);
     console.error("Home event read failed:", error?.code ?? error?.name);
-    return <p className="mt-6 text-muted">Upcoming events couldn&apos;t load. Try the full calendar again in a few minutes.</p>;
+    return <p className="text-muted">Upcoming events couldn&apos;t load. Try the full calendar again in a few minutes.</p>;
   }
 
-  if (!events.length) return <p className="mt-6 text-muted">No upcoming events yet. Check back for the next club meeting.</p>;
+  if (!events.length) return <p className="text-muted">No upcoming events yet. Check back for the next club meeting.</p>;
   return (
-    <ul className="mt-6 divide-y divide-line border-y border-line">
+    <PictureCards>
       {events.map((event) => (
         <li key={event.id}>
-          {/* A full navigation resets a calendar Next may have kept alive
+          {/* `reload`: a full navigation resets a calendar Next may have kept alive
               after the visitor browsed away from this event's month. */}
-          <a
+          <PictureCard
+            reload
             href={`/calendar?event=${event.id}#calendar-event-${event.id}`}
-            className="-mx-3 flex flex-col gap-2 rounded-md px-3 py-4 hover:bg-line/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-row sm:items-center sm:gap-4"
+            title={event.title}
+            picture={<LineDrawing name={eventDrawings[event.type] ?? "talk"} />}
           >
-            <time dateTime={event.startsAt} className="text-sm text-muted sm:w-60 sm:shrink-0">
+            <time dateTime={event.startsAt}>
               {formatEventDate(event.startsAt)}, {formatEventTime(event.startsAt)}
             </time>
-            <span className="min-w-0 font-medium break-words [overflow-wrap:anywhere] sm:flex-1">{event.title}</span>
-            <Badge className="self-start">{event.typeLabel}</Badge>
-          </a>
+            . {event.typeLabel}.
+          </PictureCard>
         </li>
       ))}
-    </ul>
+    </PictureCards>
   );
+}
+
+// What a card shows without a photo. Events have no photos at all, so theirs says what kind of event it is.
+const projectDrawings = ["chip", "tools", "car"];
+const activityDrawings = ["solder", "lab", "talk"];
+const eventDrawings = { project_meeting: "tools", general_meeting: "talk", competition: "cup", conference: "screen" };
+
+function Picture({ src, drawing }) {
+  if (!src) return <LineDrawing name={drawing} />;
+  // alt="": the card's title right below already names it. ActivityPhoto also says so when a photo can't load.
+  return <ActivityPhoto src={src} alt="" />;
 }

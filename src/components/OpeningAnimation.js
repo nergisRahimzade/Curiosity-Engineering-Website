@@ -1,13 +1,13 @@
 "use client";
 
 // The opening animation on the Home page: a blueprint sheet where the title is built,
-// then the title moves into the Home page's banner (BannerTitle.js) and the page is revealed from the top.
+// then its words move into the Home page's banner (BannerTitle.js) and the page is revealed from the top.
 // Not a plan task; Coby asked for it on 2026-12-23. The drawing itself is in src/lib/opening/.
 //
 // It plays once per visit (per browser tab), and never for people who ask their device
 // for less motion. Any click or key press skips it.
 import { useEffect, useRef } from "react";
-import { BOX, FLIGHT, HOLD, OPENING_OVER, titleColors } from "@/lib/opening/placement";
+import { FLIGHT, HOLD, OPENING_OVER, titleColors } from "@/lib/opening/placement";
 
 // Runs while the page is still loading, before anything is painted, so the Home page never
 // flashes up before the blueprint sheet covers it (Next.js guide, "Preventing Flash").
@@ -60,19 +60,9 @@ export default function OpeningAnimation() {
       if (window.innerWidth !== startWidth) finish();
     }
 
-    // Moves the title from the middle of the screen (progress 0) into the banner (1).
-    function fly(progress, from) {
-      const target = bannerTitle.getBoundingClientRect();
-      const endScale = (target.width * BOX.w) / from.w;
-      const eased = progress * progress * (3 - 2 * progress);
-      const scale = 1 + (endScale - 1) * eased;
-      const left = from.x + (target.left + target.width * BOX.x - from.x) * eased;
-      const top = from.y + (target.top + target.width * BOX.y - from.y) * eased;
-      canvas.style.transform = `translate(${left - from.x * scale}px, ${top - from.y * scale}px) scale(${scale})`;
-
-      // Meanwhile the page-coloured sheet opens from the top, with a soft edge: first the header and
-      // the banner, then the rest of the page. The banner's own title stays hidden until this one
-      // lands on it, so there are never two.
+    // The page-coloured sheet opens from the top, with a soft edge: first the header and the banner, then the
+    // rest of the page. The banner's own title stays hidden until this one lands on it, so there are never two.
+    function reveal(progress) {
       const edge = -30 + 130 * progress * progress;
       const opening = `linear-gradient(transparent ${edge}%, black ${edge + 30}%)`;
       sheet.style.maskImage = opening;
@@ -82,7 +72,10 @@ export default function OpeningAnimation() {
 
     async function play() {
       // Loaded only when it's going to play, so other visits don't download it.
-      const { ASPECT, END, createTitle } = await import("@/lib/opening/title");
+      const [{ ASPECT, END, createTitle }, { wordPlaces }] = await Promise.all([
+        import("@/lib/opening/title"),
+        import("@/lib/opening/banner"),
+      ]);
       if (stopped) return;
       const width = window.innerWidth;
       const height = window.innerHeight;
@@ -92,7 +85,20 @@ export default function OpeningAnimation() {
       // The title sits in the middle of the screen, small enough to leave room for the gears.
       const w = Math.min(width * 0.8, 640, (height * 0.6) / ASPECT);
       const letters = { x: (width - w) / 2, y: (height - w * ASPECT) / 2, w };
-      const drawTitle = createTitle(canvas, { width, height, letters, colors: titleColors() });
+      const title = createTitle(canvas, { width, height, letters, colors: titleColors() });
+
+      // Moves each word from the middle of the screen (progress 0) to its own place in the banner (1).
+      function fly(time, progress) {
+        const box = bannerTitle.getBoundingClientRect();
+        const places = wordPlaces(box.width, box.height).map(({ x, top, w }) => ({
+          x: box.left + x,
+          top: box.top + top,
+          w,
+        }));
+        title.land(time, places, progress * progress * (3 - 2 * progress));
+        reveal(progress);
+      }
+
       let start;
 
       function draw(now) {
@@ -101,8 +107,8 @@ export default function OpeningAnimation() {
         const progress = (time - END - HOLD) / FLIGHT;
         if (progress >= 1 || (progress > 0 && !bannerTitle)) return finish();
         try {
-          drawTitle(Math.max(0, time));
-          if (progress > 0) fly(progress, letters);
+          if (progress > 0) fly(time, progress);
+          else title.draw(Math.max(0, time));
         } catch (error) {
           // A broken animation must never keep people out of the site.
           console.error("Opening animation stopped:", error);
@@ -137,7 +143,7 @@ export default function OpeningAnimation() {
         className="fixed inset-0 z-50 hidden overflow-hidden bg-blueprint data-playing:block"
       >
         <div ref={sheetRef} className="absolute inset-0 bg-background opacity-0" />
-        <canvas ref={canvasRef} className="absolute left-0 top-0 origin-top-left" />
+        <canvas ref={canvasRef} className="absolute left-0 top-0" />
       </div>
       {/* The browser only runs this on a full page load. "text/plain" stops React warning about
           it when the visitor comes from another page of the site. */}

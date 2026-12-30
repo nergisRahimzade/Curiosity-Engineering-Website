@@ -17,7 +17,7 @@ export default function Navbar() {
   return (
     <header className="relative border-b border-line">
       <Container className="flex h-16 items-center justify-between">
-        {/* The title itself is in the Home page's banner (BannerTitle.js). This gear from it leads back there. */}
+        {/* The title itself is in the Home page's banner (home/BannerTitle.js). This gear from it leads back there. */}
         <Link href="/" aria-label="Curiosity Engineering home" className="-ml-2 p-2 text-accent">
           <GearMark />
         </Link>

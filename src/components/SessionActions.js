@@ -4,7 +4,6 @@
 // Hiding a button is for looks only: the officer pages and the API check the role.
 import Button from "@/components/Button";
 import { useSession } from "@/lib/session";
-import { roleHome } from "@/lib/site";
 
 // "Join the club" for visitors. Someone logged in gets `children` instead, or nothing.
 export function JoinButton({ children = null }) {
@@ -16,17 +15,6 @@ export function JoinButton({ children = null }) {
     <Button href="/register" variant="secondary" className={session.status === "loading" ? "invisible" : ""}>
       Join the club
     </Button>
-  );
-}
-
-// Home's second button: Join for visitors, your own home page once you're logged in.
-export function JoinOrHomeButton() {
-  const { user } = useSession();
-  const home = roleHome[user?.role] ?? roleHome.member;
-  return (
-    <JoinButton>
-      <Button href={home.href} variant="secondary">{home.label}</Button>
-    </JoinButton>
   );
 }
 
