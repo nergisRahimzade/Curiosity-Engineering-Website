@@ -1,13 +1,12 @@
 # Curiosity Engineering Club Website — System Architecture & Design
 
-> Text copy of [`architecture.pdf`](architecture.pdf) (Nov 20, 2026, by Nergis), so coding agents
-> can read it cheaply. **The PDF is the source of truth.** If they ever differ, follow the PDF and
-> fix this file. The architecture diagram on PDF page 14 is described in words under
-> "Hosting and deployment".
+> **This file is the current version.** It started as a copy of [`architecture.pdf`](architecture.pdf)
+> (Nov 20, 2026, by Nergis). Backend 10 updated it for the "Vercel and Supabase finish plan" (Dec 24,
+> 2026, by Nergis), which replaced Azure. The PDF is kept as the original plan and still describes Azure.
 
 ## Overview
 
-The site is one Next.js app on Azure with a Postgres database. It serves five kinds of users, and
+The site is one Next.js app on Vercel with a Supabase Postgres database. It serves five kinds of users, and
 each sees only the pages their role allows. The design goal is minimalistic.
 
 ### Who uses the site
@@ -28,8 +27,7 @@ each sees only the pages their role allows. The design goal is minimalistic.
 - RSVP form creation
 - Task distribution (assigning tasks to project members)
 - Adding new projects, activities and events
-- Notifications to everyone about a meeting, conference or project, 30 minutes and 5 minutes
-  before it starts
+- Email reminders the day before an event, plus a button to send one by hand
 
 ## Tech stack
 
@@ -42,12 +40,13 @@ One Next.js app does both the pages and the API, so there is one codebase and on
 | Backend / API | Next.js Route Handlers (`app/api/.../route.js`) | No separate Express server, no CORS, one deployment |
 | Auth | Custom JWT, built by hand (`bcrypt` + `jose`, httpOnly cookie) | Learning goal |
 | Validation | Zod | Same rules check forms in the browser and requests on the server |
-| Database | PostgreSQL on Azure (Flexible Server) | Free for 12 months; standard SQL; common in jobs and tutorials |
+| Database | PostgreSQL on Supabase | Free plan covers a club site; standard SQL; common in jobs and tutorials |
 | Database access | Prisma (ORM) | Write JavaScript instead of raw SQL; easy schema changes (migrations) |
-| File storage | Azure Blob Storage | Project photos and expense receipts; files never go in the database |
-| Scheduled reminders | Azure Functions timer trigger | Runs every minute to send 30 and 5 minute reminders |
-| Hosting | Azure App Service (Linux, Node), B1 tier | Runs Next.js as a normal Node server; paid by student credit |
-| Code and deploys | GitHub + GitHub Actions | Push to `main` deploys to Azure |
+| File storage | Supabase Storage, one private bucket (`club-files`) | Project photos and expense receipts; files never go in the database |
+| Scheduled reminders | Vercel Cron | Runs once a day to send day-before reminders; the free plan allows one run a day |
+| Email | Resend | Free for 100 emails a day |
+| Hosting | Vercel (Hobby plan, region `sfo1`) | Made for Next.js; free for a non-commercial site with a public repo |
+| Code and deploys | GitHub + Vercel | Pull requests and `main` get a preview; the `production` branch updates the live site |
 
 ## Backend
 
@@ -90,26 +89,33 @@ Token contents: `userId`, `role` (`member` or `officer`), expiry of 1 day. The s
 
 ### Notifications
 
-In plain words: a small timer wakes up every minute and asks, "Does anything start in 30 or 5
-minutes? Then send reminders."
+In plain words: once each morning a timer asks, "Does anything start today or tomorrow? Then email
+the people going, unless they already got this reminder."
 
-1. An Azure Functions timer trigger runs every minute.
-2. It calls a protected route, `POST /api/cron/reminders`, with a secret header.
-3. The route finds events starting in 30 or 5 minutes and sends the messages.
-4. Each send is saved in the `notification_log` table, so nobody gets the same reminder twice if
-   the timer runs late or twice.
+1. Vercel Cron runs once a day, in the 16:00 UTC hour (8 AM in California in winter, 9 AM in summer).
+2. It calls a protected route, `GET /api/cron/reminders`, with `CRON_SECRET` in a header.
+3. The route finds events from now until the end of tomorrow and emails people through Resend. A
+   project meeting goes to that project's people. Every other event goes to the people who answered
+   its RSVP form.
+4. Each send is saved in the `notification_log` table, so nobody gets the same reminder twice. If an
+   event moves to a new time, people are reminded again.
 
-The channel (email, browser push or text) is still open. Email is the simplest start.
+Officers can also send a reminder by hand from `/officer/notifications`. Email only reaches other
+people from a domain the club controls. Without one, the daily schedule is switched off.
+
+### Login limit
+
+Too many wrong passwords in a row are refused for a while (`src/lib/login-limit.js`). Vercel can run
+several copies of the app and each copy counts on its own, so the limit is approximate.
 
 ### Later
 
 - Password reset (needs email sending, same as notifications)
-- Login rate limiting (stops password guessing)
 
 ## Data
 
-The database has 14 tables in Azure PostgreSQL, defined in one Prisma schema file. Photos and
-receipts live in Azure Blob Storage; the database stores only their links.
+The database has 14 tables in Supabase PostgreSQL, defined in one Prisma schema file. Photos and
+receipts live in a private Supabase Storage bucket; the database stores only their paths.
 
 ### Tables
 
@@ -129,7 +135,7 @@ In plain words: each table is one list of things, like a spreadsheet tab. `id` c
 | `rsvp_forms` | Forms officers create | `id`, `event_id`, `title`, `questions` (JSON), `closes_at` | Members can fill; officers create |
 | `rsvp_responses` | Answers to RSVP forms | `id`, `form_id`, `user_id`, `answers` (JSON), `created_at` | Officers; members see their own |
 | `expenses` | Budget log | `id`, `date`, `amount_cents`, `category`, `description`, `receipt_url`, `project_id` (optional), `recorded_by` | Officers |
-| `notification_log` | Reminders already sent | `event_id`, `user_id`, `kind` (30 min / 5 min), `sent_at` | System only |
+| `notification_log` | Reminders already sent | `event_id`, `user_id`, `kind` (day before / manual; old rows may say 30 or 5 min), `event_starts_at`, `sent_at` | System only |
 | `budget` | Budget per term | `id`, `term`, `total_cents` | Officers |
 
 ### How the tables connect
@@ -146,13 +152,14 @@ In plain words: each table is one list of things, like a spreadsheet tab. `id` c
   which avoids rounding errors.
 - **Times stored in UTC** (`timestamptz`), shown on screen in Pacific time. Reminders depend on
   this being right.
-- **Unique keys stop duplicates:** one row per (`event_id`, `user_id`, `kind`) in
+- **Unique keys stop duplicates:** one row per (`event_id`, `user_id`, `kind`, `event_starts_at`) in
   `notification_log`; one RSVP per user per form; one membership per user per project.
 - **Store as little personal data as possible:** name, email and role only. Never store plain
   passwords.
 - **Nothing important is truly deleted:** use an `archived` flag on projects and expenses, so the
   budget history stays correct.
-- **Backups:** Azure Postgres keeps automatic backups; restore once to test it before launch.
+- **Backups:** Supabase's free plan makes none, so the club makes its own every week
+  ([guide](../setup/backups.md)). Restore one to test it before launch.
 - **Schema changes go through Prisma migrations,** committed to GitHub, so every teammate's
   database matches.
 
@@ -307,56 +314,54 @@ or zoom use the site. All of these work with plain HTML, CSS and React; no extra
 
 ## Hosting and deployment
 
-Everything runs on Azure, paid by the Azure for Students credit ($100 a year, no credit card). The
-Postgres database is free for the first 12 months.
+The site runs on free plans: Vercel for hosting, Supabase for the database and files, and Resend for
+email.
 
-**Diagram (PDF page 14), in words:** one Next.js app on Azure App Service serves every page and API
+**In words:** one Next.js app on Vercel serves every page and API
 call. Inside it, requests from the browser (visitors, members, officers) over HTTPS pass an
 **auth check** (verifies JWT cookie and role), then reach **Pages** (React server and client
 components) or **API route handlers** (Zod validation, Prisma queries). The app talks to four
-supporting services: **Azure PostgreSQL** (14 tables via Prisma, automatic backups), **Azure Blob
-Storage** (photos and receipts), an **email service** (channel still open), and is called by an
-**Azure Functions timer** (every minute: `/api/cron/reminders`). **GitHub Actions** deploys on push.
+outside services: **Supabase PostgreSQL** (14 tables via Prisma), **Supabase Storage** (photos and
+receipts), **Resend** (email), and **Vercel Cron**, which calls `/api/cron/reminders` once a day.
 
 Every browser request passes the auth check before it reaches a page or the API. Only the API and
 server pages talk to the database, storage and email.
 
 ### Environments and secrets
 
-- **Local:** each teammate runs the Next.js app with a local or shared development database.
-- **Production:** Azure App Service + Azure PostgreSQL.
-- **Secrets** (`DATABASE_URL`, `JWT_SECRET`, `CRON_SECRET`, email key) live in `.env` locally and in
-  App Service settings on Azure. They are never committed to GitHub.
+- **Local:** each teammate runs the Next.js app with the shared development database
+  (`ce-club-dev`) or their own local one.
+- **Preview:** Vercel builds every pull request and `main`, using `ce-club-dev`.
+- **Production:** Vercel builds the `production` branch, using `ce-club-prod`.
+- **Secrets** (`DATABASE_URL`, `JWT_SECRET`, `CRON_SECRET`, storage key, email key) live in `.env`
+  locally and in Vercel's settings. They are never committed to GitHub.
 
 ### Deploys
 
-- A push to `main` makes GitHub Actions build the app and deploy it to App Service.
-- Teammates work on branches and open pull requests; the project lead reviews before merging.
-- Each deploy runs `prisma migrate deploy`, so the production database matches the schema.
+- Teammates work on branches and open pull requests into `main`; the project lead reviews before
+  merging.
+- The project lead merges `main` into `production` to update the live site.
+- Each production deploy runs `prisma migrate deploy`, so the production database matches the schema.
+  Previews never change the tables.
+- Settings, going live and undoing a release: [Hosting on Vercel](../setup/vercel.md).
 
 ## Handover
 
-- An Azure for Students subscription belongs to one student's school email. Ask college IT for a
-  club subscription, or plan a yearly transfer to a new officer.
-- Create every other account (GitHub org, email service) on a club email.
-- Keep a README with setup steps and a short user guide for officers.
+- Every account should belong to the club, not to one student. Who owns what, and how to move it:
+  [Accounts and handover](../setup/handover.md).
+- Setup steps are in the [README](../../README.md). Officers use the [officer guide](../officer-guide.md).
 
-## Open questions and next steps
+## Open questions
 
-### Open questions
+### Answered while building
 
-- [ ] Notification channel: email, browser push, or text message?
-- [ ] RSVP forms: custom questions, or a fixed Going / Not going form?
-- [ ] Registration: does a new member need officer approval, or is signup instant?
+- Notifications go by email.
+- Officers write their own questions for each RSVP form.
+- Signing up is instant. Everyone starts as a member.
+
+### Still open
+
+- [ ] Who is the first officer account on the live site?
+- [ ] Will the club get a domain? Reminder emails need one.
 - [ ] Can a project have two leads? Should a lead also see their project's meeting notes and attendance?
-- [ ] Who is the first officer account (seed script)?
-- [ ] After 12 months, does the club pay for Azure Postgres, or move to the free Azure SQL Database offer?
-- [ ] Can college IT give the club its own Azure subscription for handover?
-
-### Next steps
-
-- [ ] Answer the open questions with the club officers
-- [ ] Write the Prisma schema for the 14 tables
-- [ ] Sketch wireframes for the home, calendar and officer pages
-- [ ] Set up the repo: Next.js app, folder layout, Tailwind theme, shared components
-- [ ] Build auth (sign up, log in, log out, middleware, role checks)
+- [ ] Who makes the weekly backup, and where is it kept?

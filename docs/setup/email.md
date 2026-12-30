@@ -30,7 +30,7 @@ RESEND_API_KEY=re_...
 EMAIL_FROM=CE Club <reminders@your-verified-domain>
 ```
 
-- For production, add the same two names to the App Service settings (W6D1-BE).
+- For production, add the same two names in Vercel, for **Production** only ([Hosting on Vercel](vercel.md)).
 
 ## 4. Test it
 
