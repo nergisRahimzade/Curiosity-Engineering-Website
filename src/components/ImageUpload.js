@@ -21,6 +21,10 @@
 //
 // It uploads on its own button, separately from any text form on the page,
 // and never reloads the page, so unsaved edits elsewhere are kept.
+//
+// Frontend 2: a picked photo is made smaller first (src/lib/shrink-photo.js),
+// so a normal phone photo fits the 4 MB limit. The preview shows the smaller
+// copy, and that copy is what gets uploaded.
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
@@ -29,8 +33,10 @@ import { FormProblem } from "@/components/projects/SaveForm";
 // Prisma-free constant shared with the server's own check, so the limit is
 // written in one place.
 import { MAX_PHOTO_BYTES } from "@/lib/photo-upload";
+import { MAX_ORIGINAL_BYTES, UNREADABLE_PHOTO_TEXT, looksLikePhoto, shrinkPhoto } from "@/lib/shrink-photo";
 
-// Same list as the server's check in src/lib/photo-upload.js.
+// Same list as the server's check in src/lib/photo-upload.js. Also the file
+// picker's `accept`: with these types, iPhones hand over a JPEG copy of a HEIC photo.
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const LIMIT_TEXT = "4 MB";
 
@@ -54,8 +60,20 @@ function formatSize(bytes) {
   return `${(bytes / 1048576).toFixed(1)} MB`;
 }
 
-// Returns a message for a file we already know the server will refuse,
-// or null if it looks fine.
+// Frontend 2: a message for a picked file we can't even try to shrink, or null.
+function checkPicked(file) {
+  if (file.size === 0) return "This file is empty. Choose a different photo.";
+  if (!looksLikePhoto(file)) {
+    return "This file isn't a photo. Choose a JPEG, PNG or WebP photo (SVG drawings can't be uploaded).";
+  }
+  if (file.size > MAX_ORIGINAL_BYTES) {
+    return `This file is ${formatSize(file.size)}, too large to prepare for upload. Choose a smaller photo.`;
+  }
+  return null;
+}
+
+// Returns a message for a (shrunk) file we already know the server will
+// refuse, or null if it looks fine.
 export function checkPhoto(file) {
   if (!file) return "Choose a photo first.";
   if (file.size === 0) return "This file is empty. Choose a different photo.";
@@ -104,6 +122,10 @@ export default function ImageUpload({
   const [shownUrl, setShownUrl] = useState(currentImageUrl);
   const [currentBroken, setCurrentBroken] = useState(false);
   const [file, setFile] = useState(null);
+  // Frontend 2: the picked file's size before shrinking (null if unchanged),
+  // and whether the shrinking is still running.
+  const [originalSize, setOriginalSize] = useState(null);
+  const [preparing, setPreparing] = useState(false);
   const [previewBroken, setPreviewBroken] = useState(false);
   const [fileError, setFileError] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -113,6 +135,8 @@ export default function ImageUpload({
 
   // A ref, not state: it changes at once, so a double click can't send twice.
   const sendingRef = useRef(false);
+  // Counts picks, so a slow shrink can't replace a photo picked after it.
+  const pickRef = useRef(0);
   const inputRef = useRef(null);
   const problemRef = useRef(null);
   // A reply that lands after the page was left mustn't move focus
@@ -140,28 +164,48 @@ export default function ImageUpload({
   }
 
   function clearSelection() {
+    pickRef.current += 1; // any shrink still running is no longer wanted
+    setPreparing(false);
     setFile(null);
+    setOriginalSize(null);
     setPreviewBroken(false);
     setFileError(null);
     // Lets the same file be picked again (otherwise no change event fires).
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  function handleChange(event) {
+  async function handleChange(event) {
     if (sendingRef.current) return;
     const picked = event.target.files?.[0] ?? null;
+    const pick = ++pickRef.current;
     setProblem(null);
     setNotice("");
     setPreviewBroken(false);
-    if (!picked) {
-      setFile(null);
-      setFileError(null);
+    setFile(null);
+    setOriginalSize(null);
+    const early = picked ? checkPicked(picked) : null;
+    if (!picked || early) {
+      setPreparing(false);
+      setFileError(early);
       return;
     }
-    const error = checkPhoto(picked);
+
+    setFileError(null);
+    setPreparing(true);
+    let ready = null;
+    let error = null;
+    try {
+      ready = await shrinkPhoto(picked);
+      error = checkPhoto(ready);
+    } catch {
+      error = UNREADABLE_PHOTO_TEXT;
+    }
+    if (pick !== pickRef.current) return; // another photo was picked meanwhile
+    setPreparing(false);
     setFileError(error);
     // A file we know will be refused gets no preview and no Upload button.
-    setFile(error ? null : picked);
+    setFile(error ? null : ready);
+    setOriginalSize(!error && ready !== picked ? picked.size : null);
   }
 
   function handlePreviewError() {
@@ -236,7 +280,7 @@ export default function ImageUpload({
   }
 
   const describedBy = [fileError ? errorId : null, hintId].filter(Boolean).join(" ");
-  const statusText = uploading ? "Uploading photo…" : notice;
+  const statusText = uploading ? "Uploading photo…" : preparing ? "Preparing photo…" : notice;
 
   return (
     <div className="space-y-5">
@@ -283,6 +327,7 @@ export default function ImageUpload({
             </div>
             <p className="mt-2 text-sm break-all text-muted">
               {file.name} · {formatSize(file.size)}
+              {originalSize && ` (made smaller from ${formatSize(originalSize)})`}
             </p>
           </figure>
         )}
@@ -309,7 +354,7 @@ export default function ImageUpload({
           </p>
         )}
         <p id={hintId} className="mt-1.5 text-sm text-muted">
-          JPEG, PNG or WebP, up to {LIMIT_TEXT}. It replaces the current photo.
+          JPEG, PNG or WebP. Large photos are made smaller before upload, so they fit the {LIMIT_TEXT} limit. It replaces the current photo.
         </p>
       </div>
 

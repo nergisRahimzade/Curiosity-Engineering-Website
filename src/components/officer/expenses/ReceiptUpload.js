@@ -1,4 +1,6 @@
 // W4D4-FE: Separate private receipt upload; text edits remain in their own form.
+// Frontend 2: receipt photos are made smaller before upload, like other photos
+// (src/lib/shrink-photo.js). PDFs can't be made smaller, so they keep the 4 MB limit.
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -7,9 +9,22 @@ import Button from "@/components/Button";
 import FormField from "@/components/FormField";
 import { FormProblem } from "@/components/projects/SaveForm";
 import { MAX_PHOTO_BYTES } from "@/lib/photo-upload";
+import { MAX_ORIGINAL_BYTES, UNREADABLE_PHOTO_TEXT, looksLikePhoto, shrinkPhoto } from "@/lib/shrink-photo";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+const PDF = "application/pdf";
 
+// Frontend 2: before upload. A PDF must already fit; a photo is shrunk first.
+function checkPicked(file) {
+  if (!file) return "Choose a receipt first.";
+  if (!file.size) return "This file is empty. Choose another receipt.";
+  if (file.type === PDF) return file.size > MAX_PHOTO_BYTES ? "PDF receipts must be at most 4 MB. PDFs can't be made smaller here." : null;
+  if (!looksLikePhoto(file)) return "Choose a photo or a PDF of the receipt.";
+  if (file.size > MAX_ORIGINAL_BYTES) return "This photo is too large to prepare for upload. Choose a smaller one.";
+  return null;
+}
+
+// What the server accepts: checked on the file that is actually sent.
 function checkFile(file) {
   if (!file) return "Choose a receipt first.";
   if (!file.size) return "This file is empty. Choose another receipt.";
@@ -25,6 +40,7 @@ export default function ReceiptUpload({ expenseId, currentUrl }) {
   const [error, setError] = useState(null);
   const [problem, setProblem] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [notice, setNotice] = useState("");
   const [focusRequest, setFocusRequest] = useState(null);
   const inputRef = useRef(null);
@@ -55,10 +71,19 @@ export default function ReceiptUpload({ expenseId, currentUrl }) {
     event.preventDefault();
     if (sending.current) return;
     setProblem(null); setNotice("");
-    const bad = checkFile(file);
+    const bad = checkPicked(file);
     if (bad) return invalid(bad);
     setError(null); sending.current = true; setUploading(true);
-    const body = new FormData(); body.append("file", file);
+    // Shrink a photo now, at upload time; `sending` already blocks a second press.
+    let ready = file;
+    if (file.type !== PDF) {
+      setPreparing(true);
+      try { ready = await shrinkPhoto(file); } catch { ready = null; }
+      setPreparing(false);
+    }
+    const unfit = ready ? checkFile(ready) : UNREADABLE_PHOTO_TEXT;
+    if (unfit) { sending.current = false; setUploading(false); return invalid(unfit); }
+    const body = new FormData(); body.append("file", ready);
     let response, data;
     try {
       response = await fetch(`/api/expenses/${expenseId}/receipt`, { method: "POST", body, cache: "no-store" });
@@ -78,7 +103,7 @@ export default function ReceiptUpload({ expenseId, currentUrl }) {
   }
 
   return <div className="mt-3">
-    <p className="text-sm text-muted">JPEG, PNG, WebP or PDF, up to 4 MB. Uploads save separately and keep unsaved expense entries. A new receipt replaces the current one.</p>
+    <p className="text-sm text-muted">A photo (made smaller before upload) or a PDF of up to 4 MB. Uploads save separately and keep unsaved expense entries. A new receipt replaces the current one.</p>
     {receiptUrl && <Button href={receiptUrl} prefetch={false} target="_blank" variant="secondary" className="mt-4">Open receipt</Button>}
     <form method="post" encType="multipart/form-data" noValidate onSubmit={upload} aria-label="Upload expense receipt" className="mt-5 space-y-4">
       <FormProblem problem={problem} problemRef={problemRef} retryVerb="upload" />
@@ -86,11 +111,11 @@ export default function ReceiptUpload({ expenseId, currentUrl }) {
         onChange={(event) => {
           if (sending.current) return;
           const picked = event.target.files?.[0] ?? null;
-          setFile(picked); setError(picked ? checkFile(picked) : null); setProblem(null); setNotice("");
+          setFile(picked); setError(picked ? checkPicked(picked) : null); setProblem(null); setNotice("");
         }} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" aria-disabled={uploading || undefined}>Upload receipt</Button>
-        <p role="status" className="text-sm text-muted">{uploading ? "Uploading receipt…" : notice}</p>
+        <p role="status" className="text-sm text-muted">{preparing ? "Preparing photo…" : uploading ? "Uploading receipt…" : notice}</p>
       </div>
     </form>
   </div>;
