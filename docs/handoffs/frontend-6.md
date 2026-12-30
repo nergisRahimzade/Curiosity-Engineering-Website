@@ -39,9 +39,14 @@ Nothing new: no packages, env variables, migrations or API changes.
 ## Verification
 
 - `npm run lint`, `npm run build`: pass.
-- Publish, unpublish, archive and bring back were each clicked through once as the officer, for the demo,
-  on a throwaway local PostgreSQL with the sample data.
-- **Not checked yet:** the preview link, phones, `check-roles.mjs`, and failed saves.
+- On a throwaway local PostgreSQL with the sample data, with a production build:
+  - `node scripts/check-roles.mjs`: every row matches.
+  - Publish, unpublish, archive and bring back, as the officer; a visitor saw the project appear, disappear
+    and return. A lead has none of the buttons.
+  - Failed saves (no answer, 401, 403, 404, 500, wrong reply): each says what happened. A triple click sends once.
+    Esc while saving closes the dialog, and a late failure shows on the page.
+  - 32 page and role pairs at 375px and 1280px: no error screens, console errors or sideways scrolling.
+- **Not checked yet:** the preview link, real phones, and photos and receipts on real storage.
 
 ## Next up
 

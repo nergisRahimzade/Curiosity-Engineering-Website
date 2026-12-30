@@ -67,6 +67,7 @@ function useVisibilityAction(onDone) {
   useOnLeave(() => { leftRef.current = true; setPending(null); setProblem(""); });
 
   function ask(name, project) {
+    if (sendingRef.current) return; // one change at a time
     leftRef.current = false;
     setProblem("");
     setPending({ name, project });
@@ -90,8 +91,9 @@ function useVisibilityAction(onDone) {
     onDone(name, data.project);
   }
 
-  // Closing is blocked while saving, so a failure always has somewhere to show.
-  const close = () => { if (!sendingRef.current) setPending(null); };
+  // Esc or × close the dialog even while saving. The save still finishes, and
+  // <ClosedProblem> shows on the page if it failed.
+  const close = () => setPending(null);
   return { pending, saving, problem, ask, confirm, close };
 }
 
@@ -120,6 +122,11 @@ function ConfirmDialog({ action }) {
       <p role="alert" className="text-danger not-empty:mt-4">{problem}</p>
     </Modal>
   );
+}
+
+// A failure that arrived after the dialog was closed.
+function ClosedProblem({ action }) {
+  return <p role="alert" className="text-sm text-danger not-empty:mt-3">{action.pending ? "" : action.problem}</p>;
 }
 
 // Above the edit form: is this project published, and the buttons to change it.
@@ -162,15 +169,16 @@ export default function ProjectVisibility({ project }) {
             the database, so it can't be used in a browser component. */}
         {isPublic ? <Badge tone="success">Published</Badge> : <Badge>Not published</Badge>}
         {/* Secondary: "Save changes" stays the one main button on the page. */}
-        <Button variant="secondary" size="sm" onClick={() => ask(isPublic ? "unpublish" : "publish")}>
+        <Button variant="secondary" size="sm" aria-disabled={action.saving || undefined} onClick={() => ask(isPublic ? "unpublish" : "publish")}>
           {isPublic ? "Unpublish" : "Publish"}
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => ask("archive")}>Archive</Button>
+        <Button variant="secondary" size="sm" aria-disabled={action.saving || undefined} onClick={() => ask("archive")}>Archive</Button>
       </div>
       <p role="status" className="text-sm text-success not-empty:mt-3">
         {message}
         {message && isPublic && <>{" "}<Link href={`/projects/${project.id}`} className="text-accent underline underline-offset-2">See the public page</Link></>}
       </p>
+      <ClosedProblem action={action} />
       <ConfirmDialog action={action} />
     </div>
   );
@@ -197,12 +205,13 @@ export function ArchivedProjects({ projects }) {
               {project.statusLabel && <span className="mt-1 block text-sm text-muted">{project.statusLabel}</span>}
             </span>
             {/* The title is in the name, so screen readers can tell the buttons apart. */}
-            <Button variant="secondary" size="sm" onClick={() => action.ask("restore", project)}>
+            <Button variant="secondary" size="sm" aria-disabled={action.saving || undefined} onClick={() => action.ask("restore", project)}>
               Bring back<span className="sr-only"> {project.title}</span>
             </Button>
           </li>
         ))}
       </ul>
+      <ClosedProblem action={action} />
       <ConfirmDialog action={action} />
     </>
   );
