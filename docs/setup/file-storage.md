@@ -1,4 +1,4 @@
-<!-- Backend 2: replaces azure-photos.md. -->
+<!-- Backend 2: replaced the Azure photo guide. -->
 # File storage (Supabase)
 
 Photos and receipts are kept in a private Supabase Storage bucket. The site reads and writes them on the server, after checking who is asking.
@@ -27,7 +27,7 @@ The key is under **Project Settings → API Keys** and starts with `sb_secret_`.
 
 ## If a key leaks
 
-Create a new secret key on the same page, put it in `.env` (and later Vercel), check that a photo opens, then delete the old key. Tell everyone who runs the site.
+Create a new secret key on the same page, put it in `.env` and in [Vercel](vercel.md), check that a photo opens, then delete the old key. Tell everyone who runs the site.
 
 ## Accepting another file type
 

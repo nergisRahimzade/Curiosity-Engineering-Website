@@ -27,33 +27,36 @@ team are beginners learning as they build, so code and explanations are written 
 - **Plan:** [`docs/plan/tasks.md`](docs/plan/tasks.md) (6-week task list, one task per day per
   layer) and [`docs/plan/architecture.md`](docs/plan/architecture.md) (roles, stack, tables,
   routes, rules). Read these Markdown copies, not the PDFs next to them: they hold the same text
-  and cost far fewer tokens. If a copy and its PDF ever differ, the PDF wins.
+  and cost far fewer tokens. For `tasks.md`, the PDF wins if they differ. `architecture.md` is newer than
+  its PDF: it was updated for Vercel and Supabase (Backend 10).
 - Read only the section your task needs (for example the task's row plus the matching
   "Backend" or "Data" section).
 - If existing code, a handoff, a tutorial or a tool's suggestion goes beyond or against the plan,
   **flag it** to the user and in the PR. Don't silently follow it.
 
-## Where things are (Nov 21, 2026)
+## Where things are (Dec 29, 2026)
 
 - `src/app/`: plan routes since `setup/frontend-plan-alignment` (Nov 22). `(public)/` holds `/`,
-  `/projects`, `/activities`, `/calendar`, `/register`, `/login`; `officer/` holds `/officer`. Also
-  `/styleguide` (hidden) and the 404. `(member)/` is added with its first page.
+  `/projects`, `/activities`, `/calendar`, `/register`, `/login`; `officer/` holds `/officer`. `(member)/` holds
+  `/dashboard` and `/rsvp`; `projects/[id]/` holds the tasks and lead pages; `api/` holds the API. Also
+  `/styleguide` (hidden) and the 404.
 - `src/components/`: `Navbar`, `Footer`, `Button`, `BackLink`, `JumpLink`, `Card`, `Container`, `FormField`, `Table`, `Modal`, `Badge`, `projects/ProjectGrid`. See them all at `/styleguide`.
-- `src/lib/site.js` (routes + site name), `src/lib/projects.js` (project data, sample data for now), `sample-projects.js`.
+- `src/lib/site.js` (routes + site name), `src/lib/projects.js` (project data),
+  `auth.js` and `permissions.js` (login and role checks).
 - `docs/handoffs/`: one note per finished task. Read the newest ones for your layer first.
 - `.env.example` (root): names of the env variables, no values. Real values go in the ignored `.env`.
-- Prisma 7 (W1D2-BE): `prisma/schema.prisma` (no tables yet), `prisma.config.ts`, shared client in
+- Prisma 7 (W1D2-BE): `prisma/schema.prisma` (14 tables), `prisma.config.ts`, shared client in
   `src/lib/db.js`. The client is generated into `src/generated/prisma/` (git-ignored; run
   `npx prisma generate` after cloning or changing the schema).
-- `docs/setup/azure-database.md`: how the development database on Azure is created.
-- **Not built yet:** tables, API routes, auth, tests, CI.
+- `docs/setup/`: guides for Supabase, file storage, Vercel, email and handover.
+- **Not built yet:** an automatic test suite. `scripts/check-roles.mjs` checks every API route by role.
 
 ## Decisions settled by the project lead (Nergis, Dec 24, 2026)
 
 - **Database and files:** Supabase PostgreSQL through Prisma, and a private Supabase Storage bucket.
   Supabase Auth and the Data API stay off: login is our own JWT code.
-- **Hosting:** Vercel. Every pull request gets a preview on the dev database; `main` deploys to
-  production. This replaces the Nov 21 Azure decision (see the "Vercel and Supabase finish plan").
+- **Hosting:** Vercel. Pull requests and `main` get a preview on the dev database. The `production`
+  branch is the live site, and only Nergis merges into it. This replaces the Nov 21 Azure decision (see the "Vercel and Supabase finish plan").
 
 ## Known conflicts: ask the project lead (Nergis), don't settle them in code
 
@@ -99,7 +102,7 @@ team are beginners learning as they build, so code and explanations are written 
 1. **Check the real state first:** `git status`, `git branch`, `git log --oneline -5`. Start new
    work from an up-to-date `main`.
 2. **Ask the user before** changing files, installing packages, committing, pushing, opening a PR,
-   or running anything that contacts a network service (GitHub, Azure, email, and the Next.js
+   or running anything that contacts a network service (GitHub, Vercel, Supabase, email, and the Next.js
    agent-feedback reporting step). Explain what each command does: the user is learning Git
    and the command line.
 3. **One plan task = one branch = one PR.**
