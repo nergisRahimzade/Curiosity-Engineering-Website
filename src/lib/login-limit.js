@@ -8,8 +8,9 @@
 // A successful login clears its email's counter.
 //
 // Limits: the counts live in this server's memory (no new package, no table).
-// They reset when the app restarts, and each App Service instance counts on
-// its own. Fine for one small instance; a shared store would be needed to scale.
+// On Vercel, the site can run as several copies ("instances") that start and stop
+// by themselves, and each one counts on its own. So the limits are approximate:
+// they slow guessing down but don't stop it. Exact limits need a shared store.
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_PER_EMAIL = 5;
@@ -95,10 +96,11 @@ function makeRoom(now) {
   }
 }
 
-// Azure App Service adds the visitor's address as the LAST entry of
-// X-Forwarded-For (as "ip:port"). Earlier entries are whatever the browser
-// sent, so they can be faked and are ignored. No header (e.g. `npm run dev`)
-// = no IP counter, only the email one.
+// Vercel sets X-Forwarded-For itself: it replaces whatever the browser sent with
+// the visitor's real address, so it can't be faked. Taking the LAST entry also
+// stays right behind hosts that add to the list instead. The port handling below
+// is for hosts that send "ip:port". No header (e.g. `npm run dev`) = no IP
+// counter, only the email one.
 function clientIp(request) {
   const last = request.headers.get("x-forwarded-for")?.split(",").pop()?.trim();
   if (!last) return null;
