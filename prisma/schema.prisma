@@ -218,6 +218,10 @@ enum NotificationKind {
   five_minutes
   // W5D1-BE: an officer pressed "Send reminder" on /officer/notifications.
   manual
+  // Backend 4: the one automatic reminder, sent the morning of the day before
+  // (or the same morning, if the event was added late). thirty_minutes and
+  // five_minutes stay because old notification_log rows use them.
+  day_before
 
   @@map("notification_kind")
 }

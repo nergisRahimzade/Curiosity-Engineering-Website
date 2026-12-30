@@ -190,6 +190,8 @@ function checks(ids) {
     // only the CRON_SECRET header, never a login. Neither call sends anything.
     { name: "Send a reminder for a missing event", method: "POST", path: "/api/events/2147483647/reminders", expect: [401, 403, 403, 404] },
     { name: "Run reminders without the secret", method: "POST", path: "/api/cron/reminders", expect: [401, 401, 401, 401] },
+    // Backend 4: Vercel Cron calls it with GET, so GET needs the secret too.
+    { name: "Run reminders without the secret (GET)", method: "GET", path: "/api/cron/reminders", expect: [401, 401, 401, 401] },
   ];
 }
 
