@@ -6,8 +6,8 @@
 This guide is for club officers. You don't need to know any code. The pictures use made-up sample data.
 
 **Jump to:** [Open the officer pages](#open-the-officer-pages) · [Events](#add-an-event) · [RSVP forms](#make-an-rsvp-form) ·
-[Meetings](#mark-attendance-and-write-notes) · [Activities](#share-a-past-activity) · [Projects](#add-or-edit-a-project) ·
-[Tasks](#assign-a-task) · [Expenses](#log-an-expense) · [Members](#make-someone-an-officer) · [Add to a project](#add-someone-to-a-project) ·
+[Reminders](#event-reminders) · [Meetings](#mark-attendance-and-write-notes) · [Activities](#share-a-past-activity) · [Projects](#add-or-edit-a-project) ·
+[Tasks](#assign-a-task) · [Expenses](#log-an-expense) · [Members](#make-someone-an-officer) ·
 [Not ready yet](#not-ready-yet) · [Common problems](#common-problems)
 
 ## Open the officer pages
@@ -45,6 +45,25 @@ Add the event first. Each event can have one form.
 - Members find open forms on their dashboard. You see the answers when you open the form.
 - **Check the questions before you share the form.** Once someone answers, you can't change the questions or delete the form.
   You can still change its title and closing time.
+- **An RSVP form is also how reminder emails work.** See [Event reminders](#event-reminders).
+
+## Event reminders
+
+Each event gets one reminder email, on the morning of the day before it starts (between 8 and 9 AM Pacific time in winter,
+9 and 10 AM in summer). An event added later still gets one that morning if it hasn't started yet.
+
+- **Project meetings** go to everyone on the meeting's project.
+- **Every other event** goes to the people who answered its RSVP form, whatever they answered.
+  **No RSVP form means nobody is emailed.**
+
+Choose **Notifications** to see each upcoming event, when its reminder goes out and how many people get it.
+If nobody would be emailed, the page says why and links to the fix, such as **Add an RSVP form**.
+
+To email everyone on the list now, choose **Send reminder**, then **Send reminder** again in the box that opens.
+People who already got a reminder by hand for this event are skipped, so pressing it twice doesn't email them twice.
+
+- **"Won't be sent"** means the event was added after the last morning run before it starts. Use **Send reminder**.
+- A note at the top of the page may say it's a test copy of the site or that emails aren't really sent. Then nobody gets an email.
 
 ## Mark attendance and write notes
 
@@ -130,7 +149,8 @@ These parts are still being worked on. Checked on December 22, 2026. For any of 
 | What | What happens now |
 | --- | --- |
 | Publishing or archiving a project | Officers can't do it on the site. New projects stay private. |
-| Reminder emails | Look at the top of the Notifications page. If it says "Sending isn't connected yet", nobody gets an email. **If that message is gone, Send reminder emails real people.** |
+| Adding a member to a project | Officers can't do it on the site, so tasks and leads only work for people already on a project. |
+| Reminder emails | Look at the top of the Notifications page. If a note says emails are only written to the log, or email isn't set up, nobody gets an email. **If there's no note, Send reminder emails real people.** |
 | Numbers on officer home | They're made up, and marked "Sample numbers". |
 | Forgotten passwords | There's no way to reset one yet. |
 | Deleting a project, activity or event | There's no button for it. You can still edit them. |
