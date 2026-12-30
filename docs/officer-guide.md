@@ -99,7 +99,7 @@ Officers can't publish a project on the site yet: see [Not ready yet](#not-ready
 2. Fill in the **Title**. You can also add a description, a due date and who it's **Assigned to**.
 3. Choose **Create task**.
 
-- You can only assign people who are already on the project.
+- You can only assign people who are already on the project. [Add someone to a project](#add-someone-to-a-project) first if needed.
 - They can change the status of their own tasks (To do, In progress, Done).
 - **Delete task** removes it for everyone and can't be undone. If the work is finished, set it to **Done** instead.
 
@@ -131,6 +131,17 @@ They need to register on the website first.
 - The club always needs at least one officer. **Before you leave the club, make the next person an officer.**
 - **Project leads**, further down the page, lets you choose who leads a project. A lead can edit that project only.
 
+## Add someone to a project
+
+They need to register on the website first. Only people on a project can be given its tasks.
+
+1. Choose **Manage members**, then go to **Add someone to a project**.
+2. Choose the **Project**, the **Person** and their **Project role** (**Member** or **Lead**), then choose **Add to project**.
+3. They now appear under **Project leads** for that project. Choose **Assign them a task** to give them work.
+
+- The **Person** list only shows people who aren't on that project yet.
+- To make a member a lead later, change their role under **Project leads**.
+
 ## Not ready yet
 
 These parts are still being worked on. Checked on December 22, 2026. For any of these, ask the website team.
@@ -151,5 +162,6 @@ These parts are still being worked on. Checked on December 22, 2026. For any of 
 | "Officer access required" | You're logged in as a member. If you were just made an officer, log out and back in. |
 | "You're logged out" when saving | Log in again, then save again. |
 | "Promote someone else first" | You're removing the last officer. Make someone else an officer, then try again. |
-| "Only people on this project can be assigned" | The person isn't on that project yet. See [Not ready yet](#not-ready-yet). |
+| "Only people on this project can be assigned" | The person isn't on that project yet. [Add them to it](#add-someone-to-a-project) first. |
+| "… is already on …" | Someone added them already. The page now shows them under **Project leads**. |
 | Something else | Take a screenshot, note what you clicked, and send both to the website team. |
