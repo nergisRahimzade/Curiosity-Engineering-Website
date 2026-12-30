@@ -2,10 +2,9 @@
 // W4D1-FE: adds the task assignment page.
 // W4D4-FE: adds the expense log and term budget.
 // W4D5-FE: adds RSVP forms.
-// W6D4-FE: adds the stats (sample numbers for now, see src/lib/officer-stats.js).
+// W6D4-FE: adds the stats. Frontend 5: real numbers (src/lib/officer-stats.js).
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import LoadingState from "@/components/LoadingState";
@@ -33,7 +32,7 @@ async function OfficerHome() {
   if (result.status === 403) return <OfficerDenied />;
   return <>
     <p className="mt-4 max-w-prose text-muted">Manage the club&apos;s projects, activities, calendar, tasks, meetings, expenses, RSVP forms, members and notifications.</p>
-    <Stats {...await getOfficerStats()} />
+    <Stats result={await getOfficerStats()} />
     <ul className="mt-10 divide-y divide-line border-y border-line">
       {[
         ["projects", "Projects", "Add projects and update their summary, status, dates and photo."],
@@ -58,17 +57,20 @@ async function OfficerHome() {
   </>;
 }
 
-// The label stays until the numbers are real, so nobody plans around made-up ones.
-function Stats({ stats, isSample }) {
+// Frontend 5: the numbers are read from the database on every visit.
+// result is null if officer access ended between the two checks: show nothing.
+function Stats({ result }) {
+  if (!result) return null;
   return <section aria-labelledby="stats-heading" className="mt-10">
-    <div className="flex flex-wrap items-center gap-3">
-      <h2 id="stats-heading" className="text-xl font-semibold tracking-tight">At a glance</h2>
-      {isSample && <Badge>Sample numbers</Badge>}
-    </div>
+    <h2 id="stats-heading" className="text-xl font-semibold tracking-tight">At a glance</h2>
     <dl className="mt-6 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
-      {stats.map(({ label, value }) => <div key={label}>
+      {result.stats.map(({ label, value, note, danger }) => <div key={label}>
         <dt className="text-sm text-muted">{label}</dt>
-        <dd className="mt-2 text-2xl font-semibold tabular-nums">{value}</dd>
+        <dd className={`mt-2 text-2xl font-semibold tabular-nums ${danger ? "text-danger" : ""}`}>
+          {value}
+          {/* Spelled out, not only red, so it doesn't rely on colour. */}
+          {note && <span className={`mt-1 block text-sm font-normal ${danger ? "text-danger" : "text-muted"}`}>{note}</span>}
+        </dd>
       </div>)}
     </dl>
   </section>;
