@@ -1,12 +1,10 @@
 // W4D3-BE: An expense's receipt (officers only): open it, or upload a new one.
-// Receipts are JPEG, PNG, WebP or PDF up to 5 MiB (Nergis, Dec 13, 2026), kept
-// in the same private Blob Storage container as photos, under receipts/<id>/.
-// The blob's address never leaves the server; this route checks the role first.
-import { randomUUID } from "node:crypto";
-import { Readable } from "node:stream";
+// Receipts are JPEG, PNG, WebP or PDF up to 4 MB (Backend 2: Vercel refuses bigger
+// requests), kept in the same private storage bucket as photos, under
+// receipts/<id>/. The file's address never leaves the server; this route checks the role first.
 import { connection } from "next/server";
 import { prisma } from "@/lib/db";
-import { container, storedBlob } from "@/lib/blob-storage";
+import { deleteFile, downloadFile, storedPath, uploadFile } from "@/lib/blob-storage";
 import { readReceipt } from "@/lib/photo-upload";
 import { requireOfficer } from "@/lib/permissions";
 import { parseProjectId as parseId } from "@/lib/projects";
@@ -28,12 +26,12 @@ export async function GET(request, { params }) {
   try {
     const row = await prisma.expense.findUnique({ where: { id }, select: { receiptUrl: true } });
     if (!row) return expenseNotFound();
-    const blob = row.receiptUrl ? storedBlob(row.receiptUrl, "receipts", id) : null;
-    if (!blob) return receiptNotFound();
-    const file = await blob.download();
-    const type = file.contentType ?? "application/octet-stream";
-    const name = `receipt-${id}.${row.receiptUrl.split(".").pop()}`;
-    return new Response(file.readableStreamBody ? Readable.toWeb(file.readableStreamBody) : null, {
+    const path = storedPath(row.receiptUrl, "receipts", id);
+    const file = path ? await downloadFile(path) : null;
+    if (!file) return receiptNotFound();
+    const { type } = file;
+    const name = `receipt-${id}.${path.split(".").pop()}`;
+    return new Response(file.body, {
       headers: {
         "Content-Type": type,
         "Content-Disposition": `${type === "application/pdf" ? "attachment" : "inline"}; filename="${name}"`,
@@ -44,7 +42,6 @@ export async function GET(request, { params }) {
       },
     });
   } catch (error) {
-    if (error?.statusCode === 404) return receiptNotFound();
     return expenseFailure(error);
   }
 }
@@ -58,7 +55,7 @@ export async function POST(request, { params }) {
   const id = parseId((await params).id);
   if (!id) return badExpenseId();
 
-  let blob;
+  let path;
   try {
     // Check first, so nobody uploads a file for an expense that doesn't exist.
     if (!(await prisma.expense.findUnique({ where: { id }, select: { id: true } }))) return expenseNotFound();
@@ -66,25 +63,24 @@ export async function POST(request, { params }) {
     let receipt;
     try { receipt = await readReceipt(request); } catch (error) {
       return error instanceof RangeError
-        ? respond({ error: "The receipt must be at most 5 MiB." }, 413)
+        ? respond({ error: "The receipt must be at most 4 MB." }, 413)
         : respond({ error: "Send one JPEG, PNG, WebP or PDF file in the file field." }, 400);
     }
 
-    blob = container().getBlockBlobClient(`receipts/${id}/${randomUUID()}.${receipt.ext}`);
-    await blob.uploadData(receipt.bytes, { blobHTTPHeaders: { blobContentType: receipt.type, blobCacheControl: "private, no-store" } });
+    path = await uploadFile("receipts", id, receipt);
 
-    // The database and Blob Storage can't save together: if the database step
+    // The database and file storage can't save together: if the database step
     // refuses, delete the file just uploaded so no orphan is left.
     const reply = await prisma.$transaction(async (tx) => {
       const problem = (await lockExpense(tx, id)) ?? (await recheckOfficer(tx, auth.user.id));
       if (problem) return { problem };
-      const row = await tx.expense.update({ where: { id }, data: { receiptUrl: blob.url }, select: expenseSelect });
+      const row = await tx.expense.update({ where: { id }, data: { receiptUrl: path }, select: expenseSelect });
       return { row };
     });
-    if (reply.problem) { await blob.deleteIfExists(); return reply.problem; }
+    if (reply.problem) { await deleteFile(path); return reply.problem; }
     return respond({ expense: toExpense(reply.row) }, 201);
   } catch (error) {
-    if (blob) { try { await blob.deleteIfExists(); } catch (cleanup) { console.error("Receipt cleanup failed:", cleanup?.code ?? cleanup?.name); } }
+    if (path) { try { await deleteFile(path); } catch (cleanup) { console.error("Receipt cleanup failed:", cleanup?.code ?? cleanup?.name); } }
     return expenseFailure(error);
   }
 }

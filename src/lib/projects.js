@@ -45,7 +45,7 @@ export function toProject(row) {
     summary: row.summary ?? "",
     status: row.status ?? "",
     statusLabel: formatStatus(row.status),
-    // W3D3-BE: Stored blob locations are served through visibility-checked routes.
+    // W3D3-BE: Stored file paths are served through visibility-checked routes.
     // Existing site-relative photos continue to work.
     imageUrl: row.imageUrl?.startsWith("https://") ? `/api/projects/${row.id}/image` : isSiteImagePath(row.imageUrl) ? row.imageUrl : null,
     startDate,

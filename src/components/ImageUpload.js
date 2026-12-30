@@ -32,7 +32,7 @@ import { MAX_PHOTO_BYTES } from "@/lib/photo-upload";
 
 // Same list as the server's check in src/lib/photo-upload.js.
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const LIMIT_TEXT = "5 MB";
+const LIMIT_TEXT = "4 MB";
 
 const MESSAGES = {
   network:

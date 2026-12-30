@@ -5,7 +5,7 @@
 // a calm "Photo unavailable" box instead of the browser's broken-image icon.
 //
 // Photos come from /api/activities/[id]/image (W3D3-BE), which streams them
-// from private Azure Blob Storage. unoptimized: the app route serves the
+// from private file storage. unoptimized: the app route serves the
 // file itself; Next's image optimizer must not fetch or cache it.
 
 import { useState } from "react";

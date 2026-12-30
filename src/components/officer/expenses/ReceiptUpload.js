@@ -13,7 +13,7 @@ const TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 function checkFile(file) {
   if (!file) return "Choose a receipt first.";
   if (!file.size) return "This file is empty. Choose another receipt.";
-  if (file.size > MAX_PHOTO_BYTES) return "Receipts must be at most 5 MiB.";
+  if (file.size > MAX_PHOTO_BYTES) return "Receipts must be at most 4 MB.";
   if (!TYPES.includes(file.type)) return "Choose a JPEG, PNG, WebP or PDF receipt.";
   return null;
 }
@@ -70,7 +70,7 @@ export default function ReceiptUpload({ expenseId, currentUrl }) {
       setNotice("Receipt uploaded."); router.refresh(); return;
     }
     if (response?.status === 400) return invalid("The server couldn't accept this receipt. Choose a valid JPEG, PNG, WebP or PDF.");
-    if (response?.status === 413) return invalid("Receipts must be at most 5 MiB.");
+    if (response?.status === 413) return invalid("Receipts must be at most 4 MB.");
     if (response?.status === 401) return fail("session", "Your login has expired. Your selected file and unsaved expense entries are still here. Log in again before uploading.");
     if (response?.status === 403) return fail("denied", "You no longer have officer access. Your selected file and expense entries are still here.");
     if (response?.status === 404) return fail("missing", "This expense no longer exists. Copy any entries you need before leaving.");
@@ -78,7 +78,7 @@ export default function ReceiptUpload({ expenseId, currentUrl }) {
   }
 
   return <div className="mt-3">
-    <p className="text-sm text-muted">JPEG, PNG, WebP or PDF, up to 5 MiB. Uploads save separately and keep unsaved expense entries. A new receipt replaces the current one.</p>
+    <p className="text-sm text-muted">JPEG, PNG, WebP or PDF, up to 4 MB. Uploads save separately and keep unsaved expense entries. A new receipt replaces the current one.</p>
     {receiptUrl && <Button href={receiptUrl} prefetch={false} target="_blank" variant="secondary" className="mt-4">Open receipt</Button>}
     <form method="post" encType="multipart/form-data" noValidate onSubmit={upload} aria-label="Upload expense receipt" className="mt-5 space-y-4">
       <FormProblem problem={problem} problemRef={problemRef} retryVerb="upload" />
