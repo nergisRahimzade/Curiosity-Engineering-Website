@@ -32,7 +32,7 @@ export async function generateMetadata({ params }) {
   return { title: project.title, description: project.summary };
 }
 
-// params is a Promise in Next 16. loading.js shows a skeleton while this
+// params is a Promise in Next 16. loading.js shows a sketch while this
 // waits. A database error throws on purpose and reaches ../error.js.
 export default async function ProjectPage({ params }) {
   const project = await findProject(params);

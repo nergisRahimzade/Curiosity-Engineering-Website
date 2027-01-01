@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import RsvpFillForm from "@/components/rsvp/RsvpFillForm";
 import { formatEventDate, formatEventTime } from "@/lib/calendar";
 import { getRsvpToFill } from "@/lib/member-rsvp";
@@ -23,7 +24,7 @@ export default function RsvpPage({ params }) {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/dashboard">Dashboard</BackLink>
-      <Suspense fallback={<RsvpSkeleton />}>
+      <Suspense fallback={<LoadingState label="Loading RSVP form…" />}>
         <Rsvp params={params} />
       </Suspense>
     </Container>
@@ -86,17 +87,6 @@ function NotFound() {
       <h1 className="light-heading">RSVP form not found</h1>
       <p className="mt-4 text-muted">This form doesn&apos;t exist or was deleted. Check the link, or find open forms on your dashboard.</p>
       <Button href="/dashboard" className="mt-6">Go to your dashboard</Button>
-    </div>
-  );
-}
-
-function RsvpSkeleton() {
-  return (
-    <div className="mt-8" aria-busy="true">
-      <p role="status" className="sr-only">Loading RSVP form…</p>
-      <div className="h-8 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
-      <div className="mt-4 h-5 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-line/40" />
-      <div className="mt-10 h-64 max-w-2xl animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
     </div>
   );
 }

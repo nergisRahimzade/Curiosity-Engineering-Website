@@ -7,8 +7,9 @@
 // cacheComponents). A failed read reaches ./error.js.
 import { Suspense } from "react";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import PageBanner from "@/components/PageBanner";
-import ActivityList, { ActivityListSkeleton } from "@/components/activities/ActivityList";
+import ActivityList from "@/components/activities/ActivityList";
 
 export const metadata = {
   title: "Activities",
@@ -20,7 +21,7 @@ export default function ActivitiesPage() {
     <>
       <PageBanner title="Activities">What the club has been up to, newest first.</PageBanner>
       <Container as="section" className="py-14 sm:py-20">
-        <Suspense fallback={<ActivityListSkeleton />}>
+        <Suspense fallback={<LoadingState label="Loading activities…" className="" />}>
           <ActivityList />
         </Suspense>
       </Container>

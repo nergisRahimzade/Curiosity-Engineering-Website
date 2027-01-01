@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import RsvpFormBuilder from "@/components/officer/rsvp/RsvpFormBuilder";
 import RsvpResponses from "@/components/officer/rsvp/RsvpResponses";
@@ -23,7 +24,7 @@ export default function RsvpFormPage({ params, searchParams }) {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/officer/rsvp">All RSVP forms</BackLink>
-      <Suspense fallback={<FormSkeleton />}>
+      <Suspense fallback={<LoadingState label="Loading RSVP form…" />}>
         <Form params={params} searchParams={searchParams} />
       </Suspense>
     </Container>
@@ -68,17 +69,6 @@ function NotFound() {
       <h1 className="light-heading">RSVP form not found</h1>
       <p className="mt-4 text-muted">This form doesn&apos;t exist or was deleted.</p>
       <Button href="/officer/rsvp" className="mt-6">See all RSVP forms</Button>
-    </div>
-  );
-}
-
-function FormSkeleton() {
-  return (
-    <div className="mt-8" aria-busy="true">
-      <p role="status" className="sr-only">Loading RSVP form…</p>
-      <div className="h-8 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
-      <div className="mt-4 h-5 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-line/40" />
-      <div className="mt-12 h-64 animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
     </div>
   );
 }

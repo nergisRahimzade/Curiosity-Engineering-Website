@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import AttendanceList from "@/components/officer/AttendanceList";
 import { OfficerDenied } from "@/components/officer/ContentPage";
 import MeetingNotes from "@/components/officer/MeetingNotes";
@@ -23,7 +24,7 @@ export default function MeetingPage({ params }) {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/officer/meetings">All meetings</BackLink>
-      <Suspense fallback={<MeetingSkeleton />}>
+      <Suspense fallback={<LoadingState label="Loading meeting…" />}>
         <Meeting params={params} />
       </Suspense>
     </Container>
@@ -70,17 +71,6 @@ function NotFound() {
         This meeting doesn&apos;t exist, or the event isn&apos;t a general or project meeting.
       </p>
       <Button href="/officer/meetings" className="mt-6">See all meetings</Button>
-    </div>
-  );
-}
-
-function MeetingSkeleton() {
-  return (
-    <div className="mt-8" aria-busy="true">
-      <p role="status" className="sr-only">Loading meeting…</p>
-      <div className="h-8 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
-      <div className="mt-4 h-5 w-1/2 animate-pulse motion-reduce:animate-none rounded bg-line/40" />
-      <div className="mt-12 h-64 animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
     </div>
   );
 }

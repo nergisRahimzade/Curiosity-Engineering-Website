@@ -14,8 +14,7 @@ export default function PageBanner({ title, plain = false, above, children }) {
       <div aria-hidden="true" className="map-lines absolute inset-0" />
       <Container className="relative">
         {above && <div className="mb-6 text-left">{above}</div>}
-        {/* No title yet while a project loads (projects/[id]/loading.js). */}
-        {!title ? null : plain ? (
+        {plain ? (
           <h1 className="light-heading text-balance">
             {title}
           </h1>

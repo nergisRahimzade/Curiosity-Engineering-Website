@@ -55,11 +55,12 @@ export const wob = (L) => clamp(L.w * 0.0075, 2, 5.5);
 
 /* ---------- the pen ----------
    Flat fill, broken hatching for shade, then the outline gone over twice. */
-export function hatch(c, x, y, w, h, gap, slope, seed) {
+// `step`: how long each bit of a stroke is. Small drawings (src/lib/loading/) use a shorter one.
+export function hatch(c, x, y, w, h, gap, slope, seed, step = 9) {
   c.beginPath();
   for (let i = -h * Math.abs(slope); i < w + h * Math.abs(slope); i += gap) {
     let on = false;
-    for (let v = 0; v <= h; v += 9) {
+    for (let v = 0; v <= h; v += step) {
       const px = x + i + v * slope + noise(i * 0.7 + seed, v * 0.03) * gap * 0.9;
       if (noise(i * 3.1 + seed * 2.3, v * 0.04) > -0.16) {
         on ? c.lineTo(px, y + v) : c.moveTo(px, y + v);
