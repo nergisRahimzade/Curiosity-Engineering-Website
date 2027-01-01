@@ -1,6 +1,6 @@
 // W3D3-FE: The list of past activities on /activities, read on the server
 // with getActivities() (W3D3-BE). Wrap it in <Suspense> with
-// <ActivityListSkeleton /> as the fallback: the read waits for a request
+// <LoadingState /> as the fallback: the read waits for a request
 // (cacheComponents), so it can't be part of the page's static shell.
 //
 // A failed read is NOT caught here on purpose. It throws to
@@ -76,29 +76,5 @@ export function ActivitiesEmpty() {
     >
       Workshops, trips and competitions will show up here once officers add them.
     </EmptyState>
-  );
-}
-
-// Grey blocks in the same layout, shown while activities load.
-export function ActivityListSkeleton() {
-  return (
-    <div role="status">
-      <span className="sr-only">Loading activities…</span>
-      <ul aria-hidden="true" className="space-y-16 sm:space-y-20">
-        {[0, 1].map((i) => (
-          <li
-            key={i}
-            className="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center sm:gap-10"
-          >
-            <div className="aspect-[16/10] animate-pulse rounded-lg bg-line/40 motion-reduce:animate-none" />
-            <div>
-              <div className="h-6 w-2/3 animate-pulse rounded-md bg-line/60 motion-reduce:animate-none" />
-              <div className="mt-3 h-4 w-28 animate-pulse rounded-md bg-line/60 motion-reduce:animate-none" />
-              <div className="mt-6 h-20 animate-pulse rounded-md bg-line/40 motion-reduce:animate-none" />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

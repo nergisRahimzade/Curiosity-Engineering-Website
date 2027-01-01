@@ -150,6 +150,30 @@ html:has(dialog[open]:modal) {
     animation-play-state: running;
   }
 }
+/* The sketches shown while something loads (LoadingState.js, PageLoading.js). A part of a page waits 0.4 seconds
+   before its sketch fades in: the same number as WAIT in src/lib/loading/page-change.js. */
+@layer components {
+  .loading-sketch {
+    animation: loading-in 0.25s ease 0.4s backwards;
+  }
+  .loading-sheet {
+    animation: loading-in 0.25s ease;
+  }
+  .loading-sheet[data-leaving] {
+    animation: loading-out 0.25s ease forwards;
+  }
+}
+@keyframes loading-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes loading-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes sketch-pop {
   from {
     opacity: 0;

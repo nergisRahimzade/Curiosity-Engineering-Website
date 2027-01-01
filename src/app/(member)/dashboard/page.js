@@ -12,6 +12,7 @@ import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import Card from "@/components/Card";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid";
 import TaskTable from "@/components/tasks/TaskTable";
 import { getMyProjects } from "@/lib/member-tasks";
@@ -31,7 +32,7 @@ export default function DashboardPage() {
   return (
     <Container as="section" spacing="page">
       <h1 className="light-heading">Dashboard</h1>
-      <Suspense fallback={<DashboardSkeleton />}>
+      <Suspense fallback={<LoadingState label="Loading your dashboard…" />}>
         <DashboardContent />
       </Suspense>
     </Container>
@@ -200,21 +201,5 @@ function LeadProjects({ projects }) {
         ))}
       </ul>
     </section>
-  );
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="mt-4" aria-busy="true">
-      <p role="status" className="sr-only">
-        Loading your dashboard…
-      </p>
-      <div className="h-5 w-72 max-w-full animate-pulse motion-reduce:animate-none rounded bg-line/60" />
-      <div className="mt-12 grid gap-6 sm:grid-cols-2">
-        {[0, 1].map((i) => (
-          <div key={i} className="h-44 animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
-        ))}
-      </div>
-    </div>
   );
 }

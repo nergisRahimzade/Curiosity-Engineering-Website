@@ -20,6 +20,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import ImageUpload from "@/components/ImageUpload";
 import { ProjectStatus, PublishedBadge } from "@/components/projects/ProjectGrid";
 import { getProjectForEditing } from "@/lib/project-editor";
@@ -41,7 +42,7 @@ export default function ProjectOverviewPage({ params }) {
     <Container as="section" size="narrow" spacing="page">
       <BackLink href="/dashboard">Dashboard</BackLink>
       <h1 className="mt-8 light-heading">Edit project</h1>
-      <Suspense fallback={<EditorSkeleton />}>
+      <Suspense fallback={<LoadingState label="Loading project…" className="mt-6" />}>
         <Editor params={params} />
       </Suspense>
     </Container>
@@ -146,22 +147,6 @@ function Unavailable({ kind }) {
         <Button href="/projects" variant="secondary">
           See all projects
         </Button>
-      </div>
-    </div>
-  );
-}
-
-function EditorSkeleton() {
-  return (
-    <div className="mt-6" aria-busy="true">
-      <p role="status" className="sr-only">
-        Loading project…
-      </p>
-      <div className="h-6 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
-      <div className="mt-12 space-y-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-11 animate-pulse motion-reduce:animate-none rounded-md bg-line/40" />
-        ))}
       </div>
     </div>
   );

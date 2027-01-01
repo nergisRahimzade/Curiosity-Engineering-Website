@@ -15,6 +15,7 @@ import { redirect } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
+import LoadingState from "@/components/LoadingState";
 import TaskTable from "@/components/tasks/TaskTable";
 import { getProjectTasks } from "@/lib/member-tasks";
 import { parseProjectId } from "@/lib/projects";
@@ -31,7 +32,7 @@ export default function ProjectTasksPage({ params }) {
     <Container as="section" spacing="page">
       <BackLink href="/dashboard">Dashboard</BackLink>
       <h1 className="mt-8 light-heading">Project tasks</h1>
-      <Suspense fallback={<TasksSkeleton />}>
+      <Suspense fallback={<LoadingState label="Loading tasks…" className="mt-6" />}>
         <Tasks params={params} />
       </Suspense>
     </Container>
@@ -88,16 +89,6 @@ function Unavailable({ kind }) {
         <Button href="/dashboard">Go to your dashboard</Button>
         <Button href="/projects" variant="secondary">See all projects</Button>
       </div>
-    </div>
-  );
-}
-
-function TasksSkeleton() {
-  return (
-    <div className="mt-6" aria-busy="true">
-      <p role="status" className="sr-only">Loading tasks…</p>
-      <div className="h-6 w-2/3 animate-pulse motion-reduce:animate-none rounded bg-line/60" />
-      <div className="mt-8 h-48 animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-line/40" />
     </div>
   );
 }

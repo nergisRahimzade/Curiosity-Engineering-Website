@@ -66,6 +66,7 @@ The banner is centered; headings and cards line up on the left. Avoid a title on
 | Top of a main page | `src/components/PageBanner.js` | Title, one sentence, map lines and the dashed line. `plain` for a name people type in |
 | Section heading | `src/components/SectionHeading.js` | One optional drawing to its right, 4rem tall |
 | Card, row of cards, loading state | `src/components/PictureCard.js` | 16:10 picture, small footer, date first. The whole card is one link |
+| Loading sketch | `src/components/LoadingState.js` | For a part of a page that waits for data. `PageLoading.js` covers the wait between pages |
 | Picture when there's no photo | `src/components/LineDrawing.js` | Plain on purpose: it doesn't pretend to show the real thing |
 | Drawings beside headings | `src/components/home/HeadingSketch.js` | Traced from Coby's sketches. Stay true to them |
 
@@ -73,6 +74,8 @@ The banner is centered; headings and cards line up on the left. Avoid a title on
 
 - The drawn titles move all the time. Heading drawings pop in once, then stay still.
 - Hover changes a border or text colour in about 0.2 seconds. Nothing is tied to scrolling.
+- While something loads for more than 0.4 seconds, one of Coby's three small sketches loops (rocket, mask or hand, at
+  random). Use `<LoadingState>` for it, not grey blocks or a spinner. Home keeps its grey cards, because it has three lists.
 - Everything stays still for people who ask their device for less motion.
 
 ## Other pages

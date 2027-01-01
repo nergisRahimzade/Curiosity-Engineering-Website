@@ -223,7 +223,7 @@ export default function StyleguidePage() {
 
         {/* W5D4-FE: error screens use ErrorState, which only shows inside error.js. */}
         <Section title="Loading and empty">
-          <LoadingState label="Loading example…" rows={2} className="" />
+          <LoadingState label="Loading example…" className="" />
           <EmptyState title="No projects yet" titleAs="h3" className="mt-8">
             Say why it&apos;s empty, or what to do next.
           </EmptyState>

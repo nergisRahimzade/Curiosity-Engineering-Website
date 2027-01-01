@@ -7,13 +7,13 @@ import Badge from "@/components/Badge";
 import Button from "@/components/Button";
 import EmptyState from "@/components/EmptyState";
 import LineDrawing from "@/components/LineDrawing";
-import PictureCard, { PictureCards, PictureCardsSkeleton } from "@/components/PictureCard";
+import PictureCard, { PictureCards } from "@/components/PictureCard";
 import { JoinButton, OfficerAction } from "@/components/SessionActions";
 import ActivityPhoto from "@/components/activities/ActivityPhoto";
 import { getPublicProjects } from "@/lib/projects";
 
 // Fetches projects and lays them out as cards. Wrap in <Suspense> with
-// <ProjectGridSkeleton /> as the fallback.
+// <LoadingState /> as the fallback.
 export default async function ProjectGrid() {
   const projects = await getPublicProjects();
 
@@ -76,9 +76,4 @@ export function ProjectsEmpty() {
       Want to start one?
     </EmptyState>
   );
-}
-
-// Same grid with grey blocks, shown while projects load.
-export function ProjectGridSkeleton() {
-  return <PictureCardsSkeleton label="Loading projects…" />;
 }

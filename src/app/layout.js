@@ -3,6 +3,7 @@ import { Big_Shoulders, Geist } from "next/font/google";
 import DrawnEdges from "@/components/DrawnEdges";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PageLoading from "@/components/PageLoading";
 import RouteFocus from "@/components/RouteFocus";
 import { site } from "@/lib/site";
 import { applySavedTheme } from "@/lib/theme";
@@ -56,9 +57,10 @@ export default function RootLayout({ children }) {
           {children}
         </main>
         <Footer />
-        {/* Suspense: it reads the current path, like the navbar's links. */}
+        {/* Suspense: these read the current path, like the navbar's links. */}
         <Suspense fallback={null}>
           <RouteFocus />
+          <PageLoading />
         </Suspense>
       </body>
     </html>
