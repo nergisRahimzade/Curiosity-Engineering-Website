@@ -6,7 +6,7 @@
 export default function SectionHeading({ id, sketch, className = "", children }) {
   return (
     <div className={`mb-8 flex items-center gap-4 ${className}`}>
-      <h2 id={id} className="text-[clamp(1.75rem,4vw,2.25rem)] leading-tight font-light tracking-tight text-heading">
+      <h2 id={id} className="light-heading">
         {children}
       </h2>
       {sketch}

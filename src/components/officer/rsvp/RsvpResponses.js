@@ -38,7 +38,7 @@ export default function RsvpResponses({ form, responses }) {
 
   return (
     <section aria-labelledby="responses-heading" className="mt-16 border-t border-line pt-10">
-      <h2 id="responses-heading" className="text-xl font-semibold tracking-tight">Responses</h2>
+      <h2 id="responses-heading" className="light-heading-small">Responses</h2>
       <p className="mt-2 text-sm text-muted">
         {responses.length === 1 ? "1 person has answered." : `${responses.length} people have answered.`}
         {" "}Members can change their answers until the form closes.

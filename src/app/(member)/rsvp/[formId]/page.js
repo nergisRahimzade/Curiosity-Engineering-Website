@@ -40,7 +40,7 @@ async function Rsvp({ params }) {
   const { event } = form;
   return (
     <>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight break-words">{form.title}</h1>
+      <h1 className="mt-8 light-heading break-words">{form.title}</h1>
       <p className="mt-4 text-muted break-words">
         {event.title} · <time dateTime={event.startsAt}>{when(event.startsAt)}</time>
         {event.location ? ` · ${event.location}` : ""}
@@ -60,7 +60,7 @@ async function Rsvp({ params }) {
 function ClosedForm({ form, response }) {
   return (
     <section aria-labelledby="closed-heading" className="mt-10 max-w-2xl">
-      <h2 id="closed-heading" className="text-xl font-semibold tracking-tight">This form is closed</h2>
+      <h2 id="closed-heading" className="light-heading-small">This form is closed</h2>
       {response ? (
         <>
           <p className="mt-2 text-muted">These are the answers you sent. Ask an officer if something needs to change.</p>
@@ -83,7 +83,7 @@ function ClosedForm({ form, response }) {
 function NotFound() {
   return (
     <div className="mt-8">
-      <h1 className="text-3xl font-semibold tracking-tight">RSVP form not found</h1>
+      <h1 className="light-heading">RSVP form not found</h1>
       <p className="mt-4 text-muted">This form doesn&apos;t exist or was deleted. Check the link, or find open forms on your dashboard.</p>
       <Button href="/dashboard" className="mt-6">Go to your dashboard</Button>
     </div>

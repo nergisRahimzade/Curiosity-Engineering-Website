@@ -30,7 +30,7 @@ export default function ProjectTasksPage({ params }) {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/dashboard">Dashboard</BackLink>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Project tasks</h1>
+      <h1 className="mt-8 light-heading">Project tasks</h1>
       <Suspense fallback={<TasksSkeleton />}>
         <Tasks params={params} />
       </Suspense>
@@ -76,7 +76,7 @@ function Unavailable({ kind }) {
   const denied = kind === "denied";
   return (
     <div className="mt-6">
-      <h2 className="text-xl font-semibold tracking-tight">
+      <h2 className="light-heading-small">
         {denied ? "You're not on this project" : "Project not found"}
       </h2>
       <p className="mt-2 text-muted">

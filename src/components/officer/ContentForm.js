@@ -16,7 +16,7 @@ export default function ContentForm({ kind, record, projects }) {
   const heading = `${record ? "Edit" : "Add"} ${noun}`;
   return (
     <section aria-labelledby="editor-heading" className="min-w-0">
-      <h2 id="editor-heading" className="text-xl font-semibold tracking-tight">{heading}</h2>
+      <h2 id="editor-heading" className="light-heading-small">{heading}</h2>
       {kind === "projects" && (record
         ? <ProjectVisibility project={{ id: record.id, title: record.title, isPublic: record.isPublic }} />
         : <p className="mt-3 text-sm text-muted">New projects start private. You can publish it once it&apos;s created.</p>)}

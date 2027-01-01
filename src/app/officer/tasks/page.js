@@ -34,7 +34,7 @@ export default function TasksPage({ searchParams }) {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/officer">Officer home</BackLink>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Tasks</h1>
+      <h1 className="mt-8 light-heading">Tasks</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
       <Suspense fallback={<LoadingState label="Loading tasks…" />}>
         <Content searchParams={searchParams} />
@@ -95,7 +95,7 @@ function NoProject({ projects, chosen }) {
   if (chosen) {
     return (
       <div className="mt-8">
-        <h2 className="text-xl font-semibold tracking-tight">Project not found</h2>
+        <h2 className="light-heading-small">Project not found</h2>
         <p className="mt-3 text-muted">This link is invalid, or the project was archived. Choose another project above.</p>
       </div>
     );
@@ -112,7 +112,7 @@ function ProjectTasks({ project, members, tasks, query }) {
   return (
     <>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight break-words">{project.title}</h2>
+        <h2 className="light-heading-small break-words">{project.title}</h2>
         <JumpLink button href={`${base}#editor`}>Add task</JumpLink>
       </div>
       {/* W5D5-FE: always here, even empty: screen readers only announce text that
@@ -151,7 +151,7 @@ function ProjectTasks({ project, members, tasks, query }) {
         <JumpTarget id="editor">
           {editing && !task ? (
             <section>
-              <h2 className="text-xl font-semibold tracking-tight">Task not found</h2>
+              <h2 className="light-heading-small">Task not found</h2>
               <p className="mt-3 text-muted">This link is invalid, or the task was deleted. Choose another task or add a new one.</p>
             </section>
           ) : (

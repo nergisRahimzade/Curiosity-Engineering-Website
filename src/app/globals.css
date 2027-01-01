@@ -81,6 +81,23 @@
   --font-sans: var(--font-geist-sans);
 }
 
+/* Thin Geist headings (docs/style-guide.md): sections on Home and the names of quiet pages, and a smaller one for
+   the parts of a page. Kept here so every page changes together. */
+@utility light-heading {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.25;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: var(--heading);
+}
+@utility light-heading-small {
+  font-size: 1.5rem;
+  line-height: 1.3334;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  color: var(--heading);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -157,8 +174,8 @@ html:has(dialog[open]:modal) {
 
 /* ---- Home's banner (home/Banner.js) ---- */
 
-/* The dashed line under the banner closes the header, so Home doesn't need the navbar's line too. */
-body:has(.home-banner) > header {
+/* The dashed line under the banner closes the header, so a page with a banner doesn't need the navbar's line too. */
+body:has(.page-banner) > header {
   border-color: transparent;
 }
 
@@ -166,18 +183,25 @@ body:has(.home-banner) > header {
    title shows in it until BannerTitle.js has drawn the real one. The numbers are the letters' proportions,
    the same as wordPlaces() in src/lib/opening/banner.js gives. */
 .banner-title {
-  aspect-ratio: 1 / 0.74565;
+  aspect-ratio: 1 / 0.43710;
   --flat-title: url("../components/home/title-stack.svg");
 }
 @media (width >= 40rem) {
   .banner-title {
-    aspect-ratio: 15.785 / 1;
+    aspect-ratio: 11.269 / 1;
+    max-width: 52rem;
+    margin-inline: auto;
     --flat-title: url("../components/home/title-line.svg");
   }
 }
 .banner-title:not([data-drawn]) {
   background: var(--accent);
   mask: var(--flat-title) 0 0 / 100% 100% no-repeat;
+}
+
+/* The flat letters leave once the other pages' titles are drawn. */
+.page-title[data-drawn] > svg {
+  display: none;
 }
 
 /* Faint map lines behind the banner, fading out towards the navbar. */

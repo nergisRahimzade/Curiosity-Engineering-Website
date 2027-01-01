@@ -61,7 +61,7 @@ export default function ExpenseForm({ expense, projects, today, term, withArchiv
   });
   const oldProject = expense?.project && !projects.some((project) => project.id === expense.project.id);
   return <section aria-labelledby="expense-editor-heading" className="min-w-0">
-    <h2 id="expense-editor-heading" className="text-xl font-semibold tracking-tight">{isNew ? "Add expense" : "Edit expense"}</h2>
+    <h2 id="expense-editor-heading" className="light-heading-small">{isNew ? "Add expense" : "Edit expense"}</h2>
     <p className="mt-3 text-sm text-muted">Enter dollars, for example 12.50. The expense date determines its term: Jan–May is spring, Jun–Jul is summer, Aug–Dec is fall.</p>
     <form method="post" noValidate onSubmit={form.handleSubmit} aria-label={isNew ? "Add expense" : "Edit expense"} className="mt-6 space-y-5">
       <SaveProblem form={form} />

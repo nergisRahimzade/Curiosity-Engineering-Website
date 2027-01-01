@@ -20,7 +20,7 @@ export default function NewRsvpFormPage({ searchParams }) {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/officer/rsvp">All RSVP forms</BackLink>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">New RSVP form</h1>
+      <h1 className="mt-8 light-heading">New RSVP form</h1>
       <Suspense fallback={<LoadingState label="Loading events…" />}>
         <Builder searchParams={searchParams} />
       </Suspense>

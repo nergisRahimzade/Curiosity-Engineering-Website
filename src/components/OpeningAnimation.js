@@ -83,7 +83,7 @@ export default function OpeningAnimation() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       // The title sits in the middle of the screen, small enough to leave room for the gears.
-      const w = Math.min(width * 0.8, 640, (height * 0.6) / ASPECT);
+      const w = Math.min(width * 0.8, 720, (height * 0.6) / ASPECT);
       const letters = { x: (width - w) / 2, y: (height - w * ASPECT) / 2, w };
       const title = createTitle(canvas, { width, height, letters, colors: titleColors() });
 

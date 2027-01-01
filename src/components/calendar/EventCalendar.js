@@ -52,8 +52,8 @@ export default function EventCalendar({ events, initialMonth, typeLabels }) {
         </div>
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-        <h2 className="text-2xl font-semibold tracking-tight">{monthLabel}</h2>
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
+        <h2 className="light-heading">{monthLabel}</h2>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Choose month">
           <Button variant="secondary" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>Previous</Button>
           <Button variant="secondary" onClick={() => setMonth(pacificMonth(new Date()))}>Today</Button>

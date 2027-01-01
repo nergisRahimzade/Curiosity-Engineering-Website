@@ -34,14 +34,14 @@ async function Form({ params, searchParams }) {
   const id = parseProjectId((await params).formId);
   const result = id ? await getOfficerRsvpForm(id) : { status: 404 };
   if (result.status === 401) redirect("/login");
-  if (result.status === 403) return <><h1 className="mt-8 text-3xl font-semibold tracking-tight">RSVP form</h1><OfficerDenied /></>;
+  if (result.status === 403) return <><h1 className="mt-8 light-heading">RSVP form</h1><OfficerDenied /></>;
   if (result.status === 404) return <NotFound />;
 
   const { form, responses } = result;
   const { created } = await searchParams;
   return (
     <>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight break-words">{form.title}</h1>
+      <h1 className="mt-8 light-heading break-words">{form.title}</h1>
       <p className="mt-4 text-muted break-words">
         For {form.event.title}, <time dateTime={form.event.startsAt}>{formatEventDate(form.event.startsAt)}, {formatEventTime(form.event.startsAt)}</time>
         {form.event.project ? ` · ${form.event.project.title}` : ""}
@@ -65,7 +65,7 @@ async function Form({ params, searchParams }) {
 function NotFound() {
   return (
     <div className="mt-8">
-      <h1 className="text-3xl font-semibold tracking-tight">RSVP form not found</h1>
+      <h1 className="light-heading">RSVP form not found</h1>
       <p className="mt-4 text-muted">This form doesn&apos;t exist or was deleted.</p>
       <Button href="/officer/rsvp" className="mt-6">See all RSVP forms</Button>
     </div>

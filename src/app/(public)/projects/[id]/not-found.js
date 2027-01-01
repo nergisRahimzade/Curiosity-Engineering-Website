@@ -7,7 +7,7 @@ import Container from "@/components/Container";
 export default function ProjectNotFound() {
   return (
     <Container as="section" size="narrow" spacing="message">
-      <h1 className="text-3xl font-semibold tracking-tight">
+      <h1 className="light-heading">
         Project not found
       </h1>
       <p className="mt-4 text-muted">

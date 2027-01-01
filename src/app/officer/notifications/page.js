@@ -15,7 +15,7 @@ export default function NotificationsPage() {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/officer">Officer home</BackLink>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Notifications</h1>
+      <h1 className="mt-8 light-heading">Notifications</h1>
       {/* Everything that depends on who's asking streams in (cacheComponents). */}
       <Suspense fallback={<LoadingState label="Loading reminders…" />}>
         <Content />

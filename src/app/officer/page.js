@@ -19,7 +19,7 @@ export const metadata = {
 
 export default function OfficerPage() {
   return <Container as="section" spacing="page">
-    <h1 className="text-3xl font-semibold tracking-tight">Officer home</h1>
+    <h1 className="light-heading">Officer home</h1>
     <Suspense fallback={<LoadingState label="Checking officer access…" />}>
       <OfficerHome />
     </Suspense>
@@ -50,7 +50,7 @@ async function OfficerHome() {
         // W5D2-FE: upcoming reminders and manual send (real sends since PR 61, through src/lib/email.js).
         ["notifications", "Notifications", "See which event reminders are coming up, and send one yourself."],
       ].map(([path, title, description, action]) => <li key={path} className="flex flex-wrap items-center justify-between gap-4 py-5 sm:py-7">
-        <div className="max-w-prose"><h2 className="text-xl font-semibold tracking-tight">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
+        <div className="max-w-prose"><h2 className="light-heading-small">{title}</h2><p className="mt-2 text-sm text-muted">{description}</p></div>
         <Button href={`/officer/${path}`} variant="secondary">{action ?? `Manage ${path}`}</Button>
       </li>)}
     </ul>
@@ -62,7 +62,7 @@ async function OfficerHome() {
 function Stats({ result }) {
   if (!result) return null;
   return <section aria-labelledby="stats-heading" className="mt-10">
-    <h2 id="stats-heading" className="text-xl font-semibold tracking-tight">At a glance</h2>
+    <h2 id="stats-heading" className="light-heading-small">At a glance</h2>
     <dl className="mt-6 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
       {result.stats.map(({ label, value, note, danger }) => <div key={label}>
         <dt className="text-sm text-muted">{label}</dt>

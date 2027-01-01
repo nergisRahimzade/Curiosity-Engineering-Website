@@ -96,7 +96,7 @@ function Section({ title, children }) {
 export default function StyleguidePage() {
   return (
     <Container spacing="page">
-      <h1 className="text-3xl font-semibold tracking-tight">Style guide</h1>
+      <h1 className="light-heading">Style guide</h1>
       <p className="mt-4 max-w-xl text-muted">
         Shared components and colors. Change colors in{" "}
         <code className="text-foreground">src/app/globals.css</code>.

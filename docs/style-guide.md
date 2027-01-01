@@ -38,12 +38,15 @@ Two typefaces: Big Shoulders (`drawn` class) for the navbar, Geist for everythin
 
 | Text | Style |
 | --- | --- |
-| Section heading | Geist 300, 28 to 36px, sentence case, `text-heading`, no effects |
+| Title of a main page | `PageTitle`: the drawn letters, 56px tall, or smaller to fit a phone |
+| Section heading, or the name of a quiet page | `light-heading`: Geist 300, 28 to 36px, sentence case, no effects |
+| Heading of a part of a page | `light-heading-small`: the same at 24px |
 | Sentence under a title | Geist 300, 19px, at most 30rem wide, `text-heading` |
 | Card title / details | Geist 600 at 15px / 400 at 13px, `text-muted` |
 | Body | Geist 400, 16px |
 
-The big hatched title belongs to Home only.
+The big hatched title is Home's. Projects, Activities, Calendar, Join and Log in use the same letters, smaller. Names that
+people type in, such as a project's, use `light-heading`: they can be long or hold letters the drawn title doesn't have.
 
 ## Layout
 
@@ -60,6 +63,7 @@ The banner is centered; headings and cards line up on the left. Avoid a title on
 
 | Part | File | Notes |
 | --- | --- | --- |
+| Top of a main page | `src/components/PageBanner.js` | Title, one sentence, map lines and the dashed line. `plain` for a name people type in |
 | Section heading | `src/components/SectionHeading.js` | One optional drawing to its right, 4rem tall |
 | Card, row of cards, loading state | `src/components/PictureCard.js` | 16:10 picture, small footer, date first. The whole card is one link |
 | Picture when there's no photo | `src/components/LineDrawing.js` | Plain on purpose: it doesn't pretend to show the real thing |
@@ -67,21 +71,22 @@ The banner is centered; headings and cards line up on the left. Avoid a title on
 
 ## Motion
 
-- Home's title moves all the time. Heading drawings pop in once, then stay still.
+- The drawn titles move all the time. Heading drawings pop in once, then stay still.
 - Hover changes a border or text colour in about 0.2 seconds. Nothing is tied to scrolling.
 - Everything stays still for people who ask their device for less motion.
 
-## Other pages (suggestions, not decided)
+## Other pages
 
-Quieter than Home, so people get to what they came for.
+Coby approved these on 2026-12-31. They're quieter than Home, so people get to what they came for.
 
-| Page | Suggested treatment |
+| Page | Treatment |
 | --- | --- |
-| Projects, Activities | Short banner: page name as a light heading, one sentence, the dashed line. Then picture cards |
-| One project | The same short banner with the project's name, then its photo and plain text |
-| Calendar | The same short banner. The calendar keeps its layout, thin lines, blue for the selected day |
-| Join, Log in | A light heading and the form, one copper button, no backdrop |
-| Dashboard, officer pages | A light heading only. Tables and forms stay plain |
+| Projects | `PageBanner`, then picture cards |
+| Activities | `PageBanner`, then a list with the picture on the left: the full text has no page of its own |
+| One project | `PageBanner` with `plain`, then its photo and plain text |
+| Calendar | `PageBanner`. The calendar keeps its layout, with thin lines |
+| Join, Log in | `PageBanner`, then the form with one copper button |
+| Dashboard, officer pages, errors | `light-heading` only. Tables and forms stay plain |
 
 ## Before a page is done
 

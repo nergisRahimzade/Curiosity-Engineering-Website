@@ -27,7 +27,7 @@ export default function AttendanceList({ eventId, initialPeople, isProjectMeetin
 
   return (
     <section aria-labelledby="attendance-heading" className="mt-12 border-t border-line pt-10">
-      <h2 id="attendance-heading" className="text-xl font-semibold tracking-tight">Attendance</h2>
+      <h2 id="attendance-heading" className="light-heading-small">Attendance</h2>
       <p className="mt-2 text-sm text-muted">
         Mark who came. Each change saves straight away.
         {isProjectMeeting ? " People on the project are listed first." : ""}
