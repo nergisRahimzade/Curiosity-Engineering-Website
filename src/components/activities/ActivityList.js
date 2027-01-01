@@ -8,6 +8,7 @@
 // "Activities couldn't load" with Try again, never an empty list.
 
 import EmptyState from "@/components/EmptyState";
+import LineDrawing from "@/components/LineDrawing";
 import { OfficerAction } from "@/components/SessionActions";
 import { getActivities } from "@/lib/activities";
 import ActivityPhoto from "./ActivityPhoto";
@@ -30,35 +31,32 @@ export default async function ActivityList() {
   if (activities.length === 0) return <ActivitiesEmpty />;
 
   return (
-    <ul className="space-y-10">
-      {activities.map((activity) => (
+    <ul className="space-y-16 sm:space-y-20">
+      {activities.map((activity, index) => (
         <li key={activity.id}>
-          <ActivityItem activity={activity} />
+          <ActivityItem activity={activity} index={index} />
         </li>
       ))}
     </ul>
   );
 }
 
-function ActivityItem({ activity: a }) {
+// What shows without a photo, as on Home.
+const drawings = ["solder", "lab", "talk"];
+
+function ActivityItem({ activity: a, index }) {
   return (
     <article
-      className={`grid gap-5 border-t border-line pt-10 ${
-        // Only activities with a photo get the two-column layout; the rest
-        // use the full width instead of an empty grey box.
-        a.imageUrl ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8" : ""
-      }`}
+      className="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center sm:gap-10"
     >
-      {a.imageUrl && (
-        <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-raised">
-          {/* No alt-text column exists yet (see the W3D3 handoffs), so the
-              alt names the activity. */}
-          <ActivityPhoto src={a.imageUrl} alt={`Photo from ${a.title}`} />
-        </div>
-      )}
+      <div className="aspect-[16/10] overflow-hidden rounded-lg border border-line bg-raised">
+        {/* No alt-text column exists yet (see the W3D3 handoffs), so the
+            alt names the activity. */}
+        {a.imageUrl ? <ActivityPhoto src={a.imageUrl} alt={`Photo from ${a.title}`} /> : <LineDrawing name={drawings[index % drawings.length]} />}
+      </div>
 
       <div className="min-w-0">
-        <h2 className="text-xl font-semibold tracking-tight break-words">{a.title}</h2>
+        <h2 className="light-heading-small break-words">{a.title}</h2>
         <p className="mt-1 text-sm text-muted">
           <time dateTime={a.date}>{formatActivityDate(a.date)}</time>
         </p>
@@ -86,13 +84,13 @@ export function ActivityListSkeleton() {
   return (
     <div role="status">
       <span className="sr-only">Loading activities…</span>
-      <ul aria-hidden="true" className="space-y-10">
+      <ul aria-hidden="true" className="space-y-16 sm:space-y-20">
         {[0, 1].map((i) => (
           <li
             key={i}
-            className="grid gap-5 border-t border-line pt-10 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8"
+            className="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:items-center sm:gap-10"
           >
-            <div className="aspect-[4/3] animate-pulse rounded-lg bg-line/40 motion-reduce:animate-none" />
+            <div className="aspect-[16/10] animate-pulse rounded-lg bg-line/40 motion-reduce:animate-none" />
             <div>
               <div className="h-6 w-2/3 animate-pulse rounded-md bg-line/60 motion-reduce:animate-none" />
               <div className="mt-3 h-4 w-28 animate-pulse rounded-md bg-line/60 motion-reduce:animate-none" />

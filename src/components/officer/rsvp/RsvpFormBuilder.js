@@ -270,7 +270,7 @@ export default function RsvpFormBuilder({ form = null, events = [], initialEvent
       </div>
 
       <section aria-labelledby="questions-heading">
-        <h2 id="questions-heading" className="text-xl font-semibold tracking-tight">Questions</h2>
+        <h2 id="questions-heading" className="light-heading-small">Questions</h2>
         {locked ? (
           <LockedQuestions questions={form.questions} count={form.responseCount} />
         ) : (

@@ -6,7 +6,7 @@ import SocialLinks from "@/components/home/SocialLinks";
 
 export default function Banner({ children }) {
   return (
-    <section className="home-banner relative pt-14 pb-17 text-center">
+    <section className="page-banner relative pt-14 pb-17 text-center">
       <div aria-hidden="true" className="map-lines absolute inset-0" />
       <Container className="relative">
         <BannerTitle />

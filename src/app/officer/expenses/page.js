@@ -21,7 +21,7 @@ export const metadata = { title: "Expense log", robots: { index: false, follow: 
 export default function ExpensesPage({ searchParams }) {
   return <Container as="section" spacing="page">
     <BackLink href="/officer">Officer home</BackLink>
-    <h1 className="mt-8 text-3xl font-semibold tracking-tight">Expense log</h1>
+    <h1 className="mt-8 light-heading">Expense log</h1>
     <Suspense fallback={<LoadingState label="Loading expenses and budget…" />}>
       <ExpenseContent searchParams={searchParams} />
     </Suspense>
@@ -34,7 +34,7 @@ async function ExpenseContent({ searchParams }) {
   if (result.status === 401) redirect("/login");
   if (result.status === 403) return <OfficerDenied />;
   if (result.status === 400) return <div className="mt-8">
-    <h2 className="text-xl font-semibold tracking-tight">Invalid expense filter</h2>
+    <h2 className="light-heading-small">Invalid expense filter</h2>
     <p className="mt-3 text-muted">Choose one term such as 2027-spring. The archived filter must be 0 or 1.</p>
     <Button href="/officer/expenses" variant="secondary" className="mt-5">Show current term</Button>
   </div>;
@@ -56,7 +56,7 @@ async function ExpenseContent({ searchParams }) {
       <Button type="submit" className="sm:mt-6">Show expenses</Button>
     </form>
     <section aria-labelledby="budget-heading" className="mt-10">
-      <h2 id="budget-heading" className="text-xl font-semibold tracking-tight">{termLabel(term)} budget</h2>
+      <h2 id="budget-heading" className="light-heading-small">{termLabel(term)} budget</h2>
       <dl className="mt-6 grid gap-6 border-y border-line py-6 sm:grid-cols-3">
         <div><dt className="text-sm text-muted">Budget</dt><dd className="mt-2 text-2xl font-semibold tabular-nums">{summary.budgetCents === null ? "Not set" : formatCents(summary.budgetCents)}</dd></div>
         <div><dt className="text-sm text-muted">Spent</dt><dd className="mt-2 text-2xl font-semibold tabular-nums">{formatCents(summary.spentCents)}</dd></div>
@@ -74,7 +74,7 @@ async function ExpenseContent({ searchParams }) {
       <div className="min-w-0">
         <section aria-labelledby="expenses-heading">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <h2 id="expenses-heading" className="text-xl font-semibold tracking-tight">Logged expenses</h2>
+            <h2 id="expenses-heading" className="light-heading-small">Logged expenses</h2>
             <JumpLink button href={`${base}#expense-editor`} variant="secondary">Add expense</JumpLink>
           </div>
           <Table caption={`Expenses for ${termLabel(term)}${withArchived ? ", including archived" : ""}`} rows={expenses} rowHeader="description" empty="No expenses in this term. Log one using the form."
@@ -92,7 +92,7 @@ async function ExpenseContent({ searchParams }) {
             ]} />
         </section>
         <section aria-labelledby="project-spending-heading" className="mt-10">
-          <h2 id="project-spending-heading" className="mb-4 text-xl font-semibold tracking-tight">Spending by project</h2>
+          <h2 id="project-spending-heading" className="mb-4 light-heading-small">Spending by project</h2>
           <Table caption={`Active spending for ${termLabel(term)}`} hideCaption rowHeader="project" rows={summary.byProject.map((row) => ({ ...row, id: row.project?.id ?? "club" }))} empty="No active spending in this term."
             columns={[
               { key: "project", header: "Project", render: (row) => <span className="break-words">{row.project?.title ?? "Whole club"}</span> },
@@ -101,7 +101,7 @@ async function ExpenseContent({ searchParams }) {
         </section>
       </div>
       <JumpTarget id="expense-editor">{editing && !expense ? <section>
-        <h2 className="text-xl font-semibold tracking-tight">Expense unavailable</h2>
+        <h2 className="light-heading-small">Expense unavailable</h2>
         <p className="mt-3 text-muted">This expense is not in the selected log. It may belong to another term or be archived. Choose its term and include archived records to find it.</p>
       </section> : <ExpenseForm key={`${expense?.id ?? "new"}-${term}-${withArchived}`} expense={expense} projects={projects} today={today} term={term} withArchived={withArchived} />}</JumpTarget>
     </div>

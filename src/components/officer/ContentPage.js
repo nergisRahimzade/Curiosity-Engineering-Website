@@ -26,7 +26,7 @@ export function OfficerDenied({ sentHome = false }) {
     <details className="group rounded-lg border border-line">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg p-5 hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
-          <h2 className="text-xl font-semibold tracking-tight">Officer access required</h2>
+          <h2 className="light-heading-small">Officer access required</h2>
           <span className="mt-2 block text-sm font-medium text-accent">How to get access</span>
         </span>
         <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -50,7 +50,7 @@ export default function ContentPage({ kind, searchParams }) {
   const title = { projects: "Projects", activities: "Activities", events: "Events" }[kind];
   return <Container as="section" spacing="page">
     <BackLink href="/officer">Officer home</BackLink>
-    <h1 className="mt-8 text-3xl font-semibold tracking-tight">{title}</h1>
+    <h1 className="mt-8 light-heading">{title}</h1>
     <Suspense fallback={<LoadingState label={`Loading ${kind}…`} />}>
       <Content kind={kind} searchParams={searchParams} />
     </Suspense>
@@ -76,7 +76,7 @@ async function Content({ kind, searchParams }) {
     </div>
     <div className="mt-10 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <section aria-labelledby="records-heading" className="min-w-0">
-        <h2 id="records-heading" className="text-xl font-semibold tracking-tight">Saved {kind}</h2>
+        <h2 id="records-heading" className="light-heading-small">Saved {kind}</h2>
         {result.records.length === 0 ? <p className="mt-4 text-sm text-muted">No {kind} yet. Add the first {noun} using the form.</p> :
           groupRecords(kind, result.records).map(({ heading, records }) => <div key={heading ?? "all"}>
             {heading && <h3 className="mt-6 text-sm font-semibold">{heading}</h3>}
@@ -84,7 +84,7 @@ async function Content({ kind, searchParams }) {
           </div>)}
         {result.archived.length > 0 && <div className="mt-12">
           <JumpTarget id="archived">
-            <h2 className="text-xl font-semibold tracking-tight">Archived projects</h2>
+            <h2 className="light-heading-small">Archived projects</h2>
             {justArchived && <p className="mt-3 text-sm break-words text-success">{justArchived.title} is archived.</p>}
             <p className="mt-3 text-sm text-muted">Only officers see these. Bring one back to edit it.</p>
             <ArchivedProjects projects={result.archived.map(({ id, title, statusLabel, isPublic }) => ({ id, title, statusLabel, isPublic }))} />
@@ -94,7 +94,7 @@ async function Content({ kind, searchParams }) {
       {/* W5D3-FE: #editor. On phones the form sits below the whole list, so the
           links above jump to it instead of seeming to do nothing. */}
       <JumpTarget id="editor">{editing && !record ? <section>
-        <h2 className="text-xl font-semibold tracking-tight">{noun === "activity" ? "Activity" : noun === "project" ? "Project" : "Event"} not found</h2>
+        <h2 className="light-heading-small">{noun === "activity" ? "Activity" : noun === "project" ? "Project" : "Event"} not found</h2>
         <p className="mt-3 text-muted">This link is invalid, or the {noun} no longer exists or was archived. Choose another item or add a new one.</p>
       </section> : <ContentForm key={`${kind}-${record?.id ?? "new"}`} kind={kind} record={record} projects={result.projects} />}</JumpTarget>
     </div>

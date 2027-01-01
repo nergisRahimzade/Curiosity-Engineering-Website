@@ -2,6 +2,7 @@
 // A server component: the cards are built on the server from projects.js.
 import { Suspense } from "react";
 import Container from "@/components/Container";
+import PageBanner from "@/components/PageBanner";
 import ProjectGrid, {
   ProjectGridSkeleton,
 } from "@/components/projects/ProjectGrid";
@@ -13,18 +14,13 @@ export const metadata = {
 
 export default function ProjectsPage() {
   return (
-    <Container as="section" spacing="page">
-      <h1 className="text-3xl font-semibold tracking-tight">Projects</h1>
-      <p className="mt-4 max-w-xl text-muted">
-        What club members have built, tested and taken to competitions.
-        Open a project to read more about it.
-      </p>
-
-      <div className="mt-10">
+    <>
+      <PageBanner title="Projects">What club members have built, tested and taken to competitions. Open a project to read more about it.</PageBanner>
+      <Container as="section" className="py-14 sm:py-20">
         <Suspense fallback={<ProjectGridSkeleton />}>
           <ProjectGrid />
         </Suspense>
-      </div>
-    </Container>
+      </Container>
+    </>
   );
 }

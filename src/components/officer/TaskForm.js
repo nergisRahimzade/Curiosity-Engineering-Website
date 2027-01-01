@@ -100,7 +100,7 @@ export default function TaskForm({ projectId, task, members }) {
 
   return (
     <section aria-labelledby="task-editor-heading" className="min-w-0">
-      <h2 id="task-editor-heading" className="text-xl font-semibold tracking-tight">
+      <h2 id="task-editor-heading" className="light-heading-small">
         {isNew ? "Add task" : "Edit task"}
       </h2>
       <p className="mt-3 text-sm text-muted">

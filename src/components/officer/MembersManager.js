@@ -100,7 +100,7 @@ function ClubRoles({ viewerId, members, setMembers }) {
 
   return (
     <section aria-labelledby="club-roles-heading" className="mt-12">
-      <h2 id="club-roles-heading" className="text-xl font-semibold tracking-tight">Club members</h2>
+      <h2 id="club-roles-heading" className="light-heading-small">Club members</h2>
       <p className="mt-2 text-sm text-muted">
         {members.length} {members.length === 1 ? "account" : "accounts"}, {officers} with officer access.
       </p>
@@ -211,7 +211,7 @@ function ProjectLeads({ members, projects, setProjects, chosenId, setChosenId })
 
   return (
     <section aria-labelledby="project-leads-heading" className="mt-16 border-t border-line pt-10">
-      <h2 id="project-leads-heading" className="text-xl font-semibold tracking-tight">Project leads</h2>
+      <h2 id="project-leads-heading" className="light-heading-small">Project leads</h2>
       <p className="mt-2 max-w-prose text-sm text-muted">
         A lead can edit their project and its private overview. A project can have more than one lead.
       </p>

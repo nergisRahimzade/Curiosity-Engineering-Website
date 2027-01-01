@@ -21,7 +21,7 @@ export default function MeetingsPage() {
   return (
     <Container as="section" spacing="page">
       <BackLink href="/officer">Officer home</BackLink>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Meetings</h1>
+      <h1 className="mt-8 light-heading">Meetings</h1>
       <Suspense fallback={<LoadingState label="Loading meetings…" />}>
         <Meetings />
       </Suspense>
@@ -50,7 +50,7 @@ async function Meetings() {
 function MeetingList({ heading, id, meetings, empty }) {
   return (
     <section aria-labelledby={`${id}-heading`} className="mt-12">
-      <h2 id={`${id}-heading`} className="text-xl font-semibold tracking-tight">{heading}</h2>
+      <h2 id={`${id}-heading`} className="light-heading-small">{heading}</h2>
       {meetings.length === 0 ? <p className="mt-4 text-muted">{empty}</p> : (
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {meetings.map((meeting) => (

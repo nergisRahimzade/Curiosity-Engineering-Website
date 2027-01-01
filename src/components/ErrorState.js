@@ -33,7 +33,7 @@ export default function ErrorState({
       {/* Next sends no <title> when a page fails; React moves this into <head>. */}
       <title>{`${tabTitle} · ${site.name}`}</title>
       <div role="alert">
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="light-heading">{title}</h1>
         <p className="mt-4 text-muted">{message}</p>
       </div>
       <div className="mt-8 flex flex-wrap gap-3">

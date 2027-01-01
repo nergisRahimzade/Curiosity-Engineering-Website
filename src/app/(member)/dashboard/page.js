@@ -30,7 +30,7 @@ export const metadata = {
 export default function DashboardPage() {
   return (
     <Container as="section" spacing="page">
-      <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+      <h1 className="light-heading">Dashboard</h1>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent />
       </Suspense>
@@ -68,7 +68,7 @@ async function DashboardContent() {
 function MyRsvps({ forms }) {
   return (
     <section aria-labelledby="my-rsvps-heading" className="mt-12">
-      <h2 id="my-rsvps-heading" className="text-xl font-semibold tracking-tight">My RSVPs</h2>
+      <h2 id="my-rsvps-heading" className="light-heading-small">My RSVPs</h2>
       {forms.length === 0 ? (
         <p className="mt-2 max-w-xl text-sm text-muted">No upcoming events are asking for an RSVP right now.</p>
       ) : (
@@ -108,7 +108,7 @@ function MyRsvps({ forms }) {
 function MyTasks({ tasks, viewerId }) {
   return (
     <section aria-labelledby="my-tasks-heading" className="mt-12">
-      <h2 id="my-tasks-heading" className="text-xl font-semibold tracking-tight">My tasks</h2>
+      <h2 id="my-tasks-heading" className="light-heading-small">My tasks</h2>
       <p className="mt-2 max-w-xl text-sm text-muted">
         Soonest due first. Change a status with its dropdown; it saves straight away.
       </p>
@@ -132,7 +132,7 @@ function MyTasks({ tasks, viewerId }) {
 function MyProjects({ projects }) {
   return (
     <section aria-labelledby="my-projects-heading" className="mt-12">
-      <h2 id="my-projects-heading" className="text-xl font-semibold tracking-tight">My projects</h2>
+      <h2 id="my-projects-heading" className="light-heading-small">My projects</h2>
       {projects.length === 0 ? (
         <p className="mt-2 max-w-xl text-sm text-muted">
           You&apos;re not on a project yet. Officers add members to projects.
@@ -163,7 +163,7 @@ function MyProjects({ projects }) {
 function LeadProjects({ projects }) {
   return (
     <section aria-labelledby="lead-heading" className="mt-12">
-      <h2 id="lead-heading" className="text-xl font-semibold tracking-tight">
+      <h2 id="lead-heading" className="light-heading-small">
         Projects I lead
       </h2>
       <p className="mt-2 max-w-xl text-sm text-muted">

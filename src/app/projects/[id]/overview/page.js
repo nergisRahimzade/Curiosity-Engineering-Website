@@ -40,7 +40,7 @@ export default function ProjectOverviewPage({ params }) {
   return (
     <Container as="section" size="narrow" spacing="page">
       <BackLink href="/dashboard">Dashboard</BackLink>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Edit project</h1>
+      <h1 className="mt-8 light-heading">Edit project</h1>
       <Suspense fallback={<EditorSkeleton />}>
         <Editor params={params} />
       </Suspense>
@@ -86,7 +86,7 @@ async function Editor({ params }) {
       </p>
 
       <section aria-labelledby="photo-heading" className="mt-12 border-t border-line pt-10">
-        <h2 id="photo-heading" className="text-xl font-semibold tracking-tight">
+        <h2 id="photo-heading" className="light-heading-small">
           Photo
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -105,7 +105,7 @@ async function Editor({ params }) {
       </section>
 
       <section aria-labelledby="public-info-heading" className="mt-12 border-t border-line pt-10">
-        <h2 id="public-info-heading" className="text-xl font-semibold tracking-tight">
+        <h2 id="public-info-heading" className="light-heading-small">
           Public information
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -115,7 +115,7 @@ async function Editor({ params }) {
       </section>
 
       <section aria-labelledby="overview-heading" className="mt-12 border-t border-line pt-10">
-        <h2 id="overview-heading" className="text-xl font-semibold tracking-tight">
+        <h2 id="overview-heading" className="light-heading-small">
           Private overview
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -133,7 +133,7 @@ function Unavailable({ kind }) {
   const denied = kind === "denied";
   return (
     <div className="mt-6">
-      <h2 className="text-xl font-semibold tracking-tight">
+      <h2 className="light-heading-small">
         {denied ? "You can't edit this project" : "Project not found"}
       </h2>
       <p className="mt-2 text-muted">

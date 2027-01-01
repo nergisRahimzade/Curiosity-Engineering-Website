@@ -4,6 +4,7 @@
 //
 //   <Container>…</Container>                  → 1024px wide (default)
 //   <Container size="narrow">…</Container>    → 672px, for forms and long text
+//   <Container size="form">…</Container>      → 448px, for a short form under a centred title
 //   <Container as="section" className="mt-8"> → any element, extra classes
 //
 // W5D3-FE: `spacing` is the space above and below a page, kept here so every
@@ -12,6 +13,7 @@
 //   spacing="message" → a short page: "not found", "couldn't load"
 
 const sizes = {
+  form: "max-w-md",
   narrow: "max-w-2xl",
   default: "max-w-5xl",
 };

@@ -49,7 +49,7 @@ export default function MeetingNotes({ eventId, initialNotes }) {
 
   return (
     <section aria-labelledby="notes-heading" className="mt-12 border-t border-line pt-10">
-      <h2 id="notes-heading" ref={headingRef} tabIndex={-1} className="text-xl font-semibold tracking-tight">Meeting notes</h2>
+      <h2 id="notes-heading" ref={headingRef} tabIndex={-1} className="light-heading-small">Meeting notes</h2>
       <p className="mt-2 text-sm text-muted">Only officers can see these notes.</p>
       {/* Announces "Note added." and the like without moving focus. */}
       <p role="status" className="mt-2 text-sm font-medium text-success">{notice}</p>

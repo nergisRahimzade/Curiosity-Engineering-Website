@@ -1,4 +1,4 @@
-// The opening animation: "Curiosity Engineering Website" built from the bottom up out of blueprint lines.
+// The opening animation: "Curiosity Engineering" built from the bottom up out of blueprint lines.
 // Not a plan task; Coby asked for it on 2026-12-23. Call createTitle() once, then draw(seconds) every frame, and land() at the end.
 // The letter shapes are outlines of Big Shoulders Display Black (SIL Open Font License), so no font has to load.
 import LINES from "./glyphs.json";
@@ -6,7 +6,7 @@ import { gearLines, gears, solidGear, turn } from "./gears";
 import { clamp, clearRound, grow, hash, measure, scratch, size, sketch, trace, wob } from "./pen";
 import { LETTER, along, lines } from "./strokes";
 
-const WORDS = ["CURIOSITY", "ENGINEERING", "WEBSITE"];
+const WORDS = ["CURIOSITY", "ENGINEERING"];
 
 /* The finished title takes its colours from the site's palette (globals.css), so it follows dark and light
    mode. `colors` holds four hex colours: background, foreground, accent and blueprint. */
@@ -51,13 +51,13 @@ function sheetLook({ blueprint }) {
   };
 }
 
-/* Timeline in seconds. Order in each list: top line, middle line, bottom line. */
+/* Timeline in seconds. Order in each list: top line, bottom line. */
 export const END = 1.47;
 const ROOTS = 0.3; // trunks climb from the bottom edge and branch out to the first line
-const DRAW = [0.76, 0.53, 0.3],
-  DRAW_DUR = 0.24; // branches run through the letters
+const DRAW = [0.68, 0.3],
+  DRAW_DUR = 0.3; // branches run through the letters
 const HOP = 0.07; // branches cross the gap to the next line up
-const SET = [0.99, 0.76, 0.54],
+const SET = [0.99, 0.62],
   SET_DUR = 0.16; // lines thicken until the letters are solid
 const GEARS = [
   { link: 0.93, draw: 1.0, set: 1.17 },
@@ -72,9 +72,9 @@ const STEP = 12; // the building moves in steps, 12 a second, like Present
 const PEN = 8; // the pen lines are redrawn 8 times a second, like Present
 
 /* ---------- the title ----------
-   Three lines set to one width, stacked like the floors of a building. */
+   Two lines set to one width, stacked like the floors of a building. */
 export const GAP = 0.062;
-export const ASPECT = LINES.reduce((s, l) => s + 1 / l.w, 0) + GAP * 2; // height / width
+export const ASPECT = LINES.reduce((s, l) => s + 1 / l.w, 0) + GAP * (LINES.length - 1); // height / width
 function lockup(x, y, w) {
   let top = y;
   const rows = LINES.map((l) => {
@@ -161,7 +161,7 @@ export function createTitle(canvas, { width: W, height: H, letters: place, color
     size(ctx, W, H);
     const L = lockup(place.x, place.y, place.w),
       rows = [];
-    for (let i = 2; i >= 0; i--) {
+    for (let i = LINES.length - 1; i >= 0; i--) {
       const r = L.rows[i],
         parts = [],
         tops = [],
@@ -197,7 +197,7 @@ export function createTitle(canvas, { width: W, height: H, letters: place, color
       });
       ends.sort((a, b) => a.x - b.x);
       let link;
-      if (i === 2) link = roots(ends, r.base);
+      if (i === LINES.length - 1) link = roots(ends, r.base);
       else {
         // hop the gap from the nearest stroke below
         const under = rows[0].tops,

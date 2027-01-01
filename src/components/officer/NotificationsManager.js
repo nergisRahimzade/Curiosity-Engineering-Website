@@ -136,7 +136,7 @@ export default function NotificationsManager({ events }) {
 
   return (
     <section aria-labelledby="upcoming-heading" className="mt-12">
-      <h2 id="upcoming-heading" className="text-xl font-semibold tracking-tight">Upcoming reminders</h2>
+      <h2 id="upcoming-heading" className="light-heading-small">Upcoming reminders</h2>
       {events.length === 0 ? (
         <>
           <p className="mt-4 text-muted">No upcoming events, so there is nothing to remind anyone about.</p>

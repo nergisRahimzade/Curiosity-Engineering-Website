@@ -2,18 +2,18 @@
 // W2D3-FE: Login page with loading, error and success states. The page is a
 // server component so it can set the tab title; the form lives in LoginForm.js.
 import Container from "@/components/Container";
+import PageBanner from "@/components/PageBanner";
 import LoginForm from "./LoginForm";
 
 export const metadata = { title: "Log in" };
 
 export default function LoginPage() {
   return (
-    <Container as="section" size="narrow" spacing="page">
-      <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
-      <p className="mt-4 max-w-xl text-muted">
-        Members and officers log in here to see their dashboard.
-      </p>
-      <LoginForm />
-    </Container>
+    <>
+      <PageBanner title="Log in">Members and officers log in here to see their dashboard.</PageBanner>
+      <Container as="section" size="form" className="pt-4 pb-20">
+        <LoginForm />
+      </Container>
+    </>
   );
 }

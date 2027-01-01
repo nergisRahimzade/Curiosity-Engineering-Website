@@ -120,7 +120,7 @@ export default function AddToProject({ members, projects, onAdded }) {
 
   return (
     <section aria-labelledby="add-to-project-heading" className="mt-16 border-t border-line pt-10">
-      <h2 id="add-to-project-heading" className="text-xl font-semibold tracking-tight">Add someone to a project</h2>
+      <h2 id="add-to-project-heading" className="light-heading-small">Add someone to a project</h2>
       <p className="mt-2 max-w-prose text-sm text-muted">
         People on a project can be given its tasks. A lead can also edit the project. They need an account on the website first.
       </p>

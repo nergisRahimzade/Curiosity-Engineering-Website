@@ -34,13 +34,13 @@ async function Meeting({ params }) {
   const id = parseProjectId((await params).id);
   const result = id ? await getOfficerMeeting(id) : { status: 404 };
   if (result.status === 401) redirect("/login");
-  if (result.status === 403) return <><h1 className="mt-8 text-3xl font-semibold tracking-tight">Meeting</h1><OfficerDenied /></>;
+  if (result.status === 403) return <><h1 className="mt-8 light-heading">Meeting</h1><OfficerDenied /></>;
   if (result.status === 404) return <NotFound />;
 
   const { meeting, takesNotes, notes, people } = result;
   return (
     <>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight break-words">{meeting.title}</h1>
+      <h1 className="mt-8 light-heading break-words">{meeting.title}</h1>
       <p className="mt-4 text-muted">
         <time dateTime={meeting.startsAt}>{formatEventDate(meeting.startsAt)}, {formatEventTime(meeting.startsAt)}</time>
         {" · "}{meeting.typeLabel}
@@ -54,7 +54,7 @@ async function Meeting({ params }) {
         <MeetingNotes eventId={meeting.id} initialNotes={notes} />
       ) : (
         <section aria-labelledby="notes-heading" className="mt-12 border-t border-line pt-10">
-          <h2 id="notes-heading" className="text-xl font-semibold tracking-tight">Meeting notes</h2>
+          <h2 id="notes-heading" className="light-heading-small">Meeting notes</h2>
           <p className="mt-2 text-muted">Notes are kept for project meetings only. This is a general meeting.</p>
         </section>
       )}
@@ -65,7 +65,7 @@ async function Meeting({ params }) {
 function NotFound() {
   return (
     <div className="mt-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Meeting not found</h1>
+      <h1 className="light-heading">Meeting not found</h1>
       <p className="mt-4 text-muted">
         This meeting doesn&apos;t exist, or the event isn&apos;t a general or project meeting.
       </p>
